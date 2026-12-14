@@ -12,28 +12,31 @@ enum DSTheme {
     }
 
     static var softGradient: LinearGradient {
-        LinearGradient(colors: [accent.opacity(0.9), accent2.opacity(0.9)],
+        LinearGradient(colors: [accent.opacity(0.95), accent2.opacity(0.95)],
                        startPoint: .leading,
                        endPoint: .trailing)
     }
 }
 
+/// 背景：径向渐变堆叠，替代原来的大半径 blur（避免滚动时反复重算）
 struct AppBackground: View {
     var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                DSTheme.ink
-                Circle()
-                    .fill(DSTheme.accent.opacity(0.26))
-                    .frame(width: geo.size.width * 0.9)
-                    .blur(radius: 110)
-                    .offset(x: -geo.size.width * 0.35, y: -geo.size.height * 0.28)
-                Circle()
-                    .fill(DSTheme.accent2.opacity(0.20))
-                    .frame(width: geo.size.width * 0.8)
-                    .blur(radius: 120)
-                    .offset(x: geo.size.width * 0.38, y: -geo.size.height * 0.04)
-            }
+        ZStack {
+            DSTheme.ink
+
+            RadialGradient(colors: [DSTheme.accent.opacity(0.24), DSTheme.accent.opacity(0.0)],
+                           center: UnitPoint(x: 0.16, y: 0.10),
+                           startRadius: 8,
+                           endRadius: 520)
+
+            RadialGradient(colors: [DSTheme.accent2.opacity(0.18), DSTheme.accent2.opacity(0.0)],
+                           center: UnitPoint(x: 0.92, y: 0.46),
+                           startRadius: 6,
+                           endRadius: 480)
+
+            LinearGradient(colors: [Color.black.opacity(0.0), Color.black.opacity(0.45)],
+                           startPoint: .center,
+                           endPoint: .bottom)
         }
         .ignoresSafeArea()
     }

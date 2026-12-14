@@ -15,16 +15,17 @@ struct SettingsView: View {
     @State private var showAbout = false
     @State private var showKeyEditor = false
     @State private var draftKey = ""
+    @State private var historyCount = 0
 
     private var version: String {
-        let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
-        let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+        let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.0"
+        let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "4"
         return "\(v) (\(b))"
     }
 
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(spacing: 16) {
+            LazyVStack(spacing: 14) {
                 profileHeader
 
                 section(title: "解析设置") {
@@ -35,7 +36,7 @@ struct SettingsView: View {
                     }
                     divider
                     toggleRow(icon: "doc.on.clipboard.fill", tint: DSTheme.accent2,
-                              title: "自动读取剪贴板", subtitle: "进入主页时自动填入抖音链接",
+                              title: "自动读取剪贴板", subtitle: "进主页自动填入抖音链接",
                               value: $autoClipboard)
                     divider
                     toggleRow(icon: "arrow.down.to.line.circle.fill", tint: DSTheme.accent,
@@ -57,7 +58,7 @@ struct SettingsView: View {
                                 Text("优先接口")
                                     .font(.system(size: 15, weight: .medium))
                                     .foregroundStyle(.white.opacity(0.9))
-                                Text("自动 = 主接口失败后自动切备用接口")
+                                Text("自动 = 主接口失败后切备用")
                                     .font(.system(size: 11))
                                     .foregroundStyle(.white.opacity(0.35))
                             }
@@ -92,7 +93,7 @@ struct SettingsView: View {
                             Text("显示模式")
                                 .font(.system(size: 15, weight: .medium))
                                 .foregroundStyle(.white.opacity(0.9))
-                            Spacer()
+                            Spacer(minLength: 8)
                         }
                         Picker("显示模式", selection: $appearance) {
                             Text("深色").tag("dark")
@@ -106,8 +107,9 @@ struct SettingsView: View {
 
                 section(title: "通用") {
                     row(icon: "clock.arrow.circlepath", tint: DSTheme.accent2,
-                        title: "解析记录", detail: "\(HistoryStore.load().count) 条") {
+                        title: "解析记录", detail: "\(historyCount) 条") {
                         HistoryStore.clear()
+                        historyCount = 0
                         toast.show("解析记录已清空")
                     }
                     divider
@@ -124,7 +126,7 @@ struct SettingsView: View {
                     }
                     divider
                     row(icon: "person.2.fill", tint: DSTheme.accent2, title: "开发者",
-                        detail: "QQ 1628818830") {
+                        detail: "Greasy") {
                         openDeveloper()
                     }
                     divider
@@ -136,15 +138,21 @@ struct SettingsView: View {
                     }
                 }
 
-                Text("DSWatermark · 抖音去水印\n仅供个人学习交流使用")
+                Text("Greasy助手 · v\(version)\n仅用于个人学习与备份自己的作品")
                     .font(.system(size: 11))
                     .multilineTextAlignment(.center)
-                    .foregroundStyle(.white.opacity(0.3))
-                    .padding(.top, 6)
+                    .foregroundStyle(.white.opacity(0.28))
+                    .padding(.top, 4)
             }
             .padding(.horizontal, 20)
-            .padding(.top, 8)
+            .padding(.top, 6)
             .padding(.bottom, 130)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .onAppear {
+            if historyCount == 0 {
+                historyCount = HistoryStore.load().count
+            }
         }
         .sheet(isPresented: $showAbout) {
             AboutSheet(version: version)
@@ -158,18 +166,20 @@ struct SettingsView: View {
     }
 
     private var profileHeader: some View {
-        GlassCard {
+        GlassCard(padding: 16, corner: 24, style: .solid, shadow: false) {
             HStack(spacing: 14) {
                 Image(systemName: "play.slash.fill")
                     .font(.system(size: 24, weight: .bold))
                     .foregroundStyle(Color.black.opacity(0.85))
                     .frame(width: 58, height: 58)
                     .background(DSTheme.gradient, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .shadow(color: DSTheme.accent.opacity(0.28), radius: 12, y: 5)
+
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("DSWatermark")
+                    Text("Greasy助手")
                         .font(.system(size: 18, weight: .heavy))
                         .foregroundStyle(.white)
-                    Text("抖音无水印视频下载 · v\(version)")
+                    Text("无水印视频 · 直播拉流 · v\(version)")
                         .font(.system(size: 12))
                         .foregroundStyle(.white.opacity(0.5))
                 }
@@ -179,12 +189,12 @@ struct SettingsView: View {
     }
 
     private func section<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 7) {
             Text(title)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.4))
-                .padding(.leading, 6)
-            GlassCard(padding: 12) {
+                .foregroundStyle(.white.opacity(0.38))
+                .padding(.leading, 8)
+            GlassCard(padding: 12, corner: 20, style: .solid, shadow: false) {
                 VStack(spacing: 2) { content() }
             }
         }
@@ -192,9 +202,9 @@ struct SettingsView: View {
 
     private var divider: some View {
         Rectangle()
-            .fill(Color.white.opacity(0.07))
+            .fill(Color.white.opacity(0.06))
             .frame(height: 1)
-            .padding(.leading, 44)
+            .padding(.leading, 42)
     }
 
     private func iconBadge(_ name: String, _ tint: Color) -> some View {
@@ -222,7 +232,7 @@ struct SettingsView: View {
                 }
                 Image(systemName: "chevron.right")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(.white.opacity(0.25))
+                    .foregroundStyle(.white.opacity(0.22))
             }
             .padding(.vertical, 10)
             .contentShape(Rectangle())
@@ -270,6 +280,7 @@ struct SettingsView: View {
         sourceMode = "auto"
         liveBase = LiveAPI.defaultBase
         HistoryStore.clear()
+        historyCount = 0
         toast.show("已恢复默认设置")
     }
 }
@@ -282,32 +293,33 @@ struct AboutSheet: View {
         ZStack {
             AppBackground()
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 18) {
+                VStack(spacing: 16) {
                     Image(systemName: "play.slash.fill")
                         .font(.system(size: 30, weight: .bold))
                         .foregroundStyle(Color.black.opacity(0.85))
                         .frame(width: 78, height: 78)
                         .background(DSTheme.gradient, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                        .padding(.top, 34)
+                        .shadow(color: DSTheme.accent.opacity(0.3), radius: 16, y: 8)
+                        .padding(.top, 32)
 
-                    Text("DSWatermark")
+                    Text("Greasy助手")
                         .font(.system(size: 22, weight: .heavy))
                         .foregroundStyle(.white)
                     Text("版本 \(version)")
                         .font(.system(size: 12))
                         .foregroundStyle(.white.opacity(0.45))
 
-                    GlassCard {
+                    GlassCard(padding: 16, corner: 22, style: .solid, shadow: false) {
                         VStack(alignment: .leading, spacing: 10) {
                             Text("软件说明")
                                 .font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(DSTheme.accent)
-                            Text("粘贴抖音分享文案即可自动识别链接，解析出无水印视频与封面，支持保存相册、复制直链、系统分享；\n另支持抖音直播间拉流地址提取（HLS / FLV / RTMP）。\n视频解析走主接口 + 备用接口双线路，主接口失败自动切换。")
+                            Text("粘贴抖音分享文案会自动识别链接，解析无水印视频与封面，支持保存相册、复制直链、系统分享；另支持直播间拉流地址提取（HLS / FLV / RTMP）。")
                                 .font(.system(size: 13))
                                 .foregroundStyle(.white.opacity(0.75))
                                 .fixedSize(horizontal: false, vertical: true)
                             Divider().overlay(Color.white.opacity(0.08))
-                            Text("解析由第三方接口提供，仅用于个人学习与备份自己作品，请勿用于商业或侵权用途。")
+                            Text("视频解析走主接口 + 备用接口双线路，解析服务由第三方提供。")
                                 .font(.system(size: 12))
                                 .foregroundStyle(.white.opacity(0.45))
                                 .fixedSize(horizontal: false, vertical: true)
@@ -346,7 +358,7 @@ struct KeySheet: View {
                 Text("接口密钥")
                     .font(.system(size: 20, weight: .heavy))
                     .foregroundStyle(.white)
-                Text("默认 DYYY 为公共测试密钥，如失效可换成自己的。")
+                Text("默认 DYYY 为公共测试密钥，失效可换成自己的。")
                     .font(.system(size: 12))
                     .foregroundStyle(.white.opacity(0.45))
 

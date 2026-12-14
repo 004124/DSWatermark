@@ -5,8 +5,20 @@ SwiftUI 原生 App，输入/粘贴抖音分享链接 → 解析无水印视频�
 
 - 最低系统：iOS 16.0
 - Bundle ID：`com.dsh.nowatermark`（要改就改这里的 `PRODUCT_BUNDLE_IDENTIFIER`）
-- 接口：`https://api.qsy.ink/api/douyin?key=DYYY&url=<分享链接>`，返回字段 `data.title` `data.url` `data.cover` `data.video_list[]` `data.vid`
+- 视频解析（主）：`https://api.qsy.ink/api/douyin?key=<key>&url=<链接>`
+- 视频解析（备）：`https://pan.hlywlkjj.cn/sph/index.php?dy=<链接>`
+- 直播拉流：`https://pan.hlywlkjj.cn/sph/index.php?live=<直播间链接 或 19位 room_id>`
+- 两条视频线路同一套字段：`data.title` `data.url` `data.cover` `data.video_list[]` `data.vid`；`video_list` 里混有广告图，客户端按 URL 特征过滤只留 mp4
 - 密钥 `DYYY` 已实测可用；设置页「接口密钥」可换
+
+## v1.2.0 功能
+
+- 主页顶部切换 **视频解析 / 直播拉流**
+- 粘贴整段抖音分享文案 → 自动收敛成 `https://v.douyin.com/xxxx/` 再请求
+- 视频解析走主接口，失败自动切备用接口（设置里可锁定单一线路）
+- 结果卡片标注本次走的线路（主接口 / 备用接口）
+- 直播拉流：支持链接或 19 位 room_id，递归抓 HLS/FLV/RTMP，逐条复制或播放
+- 失败时出现「诊断」按钮，可看请求地址、HTTP 状态、接口原始 JSON
 
 ## 目录
 

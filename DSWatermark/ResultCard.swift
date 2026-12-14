@@ -17,7 +17,7 @@ struct ResultCard: View {
     }
 
     var body: some View {
-        GlassCard(padding: 16) {
+        GlassCard(padding: 16, corner: 24, style: .solid, shadow: false) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .top, spacing: 12) {
                     ZStack {

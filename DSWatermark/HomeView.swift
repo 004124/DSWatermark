@@ -105,10 +105,10 @@ struct HomeView: View {
                     .frame(width: 40, height: 40)
                     .background(DSTheme.gradient, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("去水印")
+                    Text("Greasy助手")
                         .font(.system(size: 26, weight: .heavy))
                         .foregroundStyle(DSTheme.softGradient)
-                    Text("粘贴分享链接，一键保存无水印视频")
+                    Text("无水印视频 · 直播拉流 · 一条链接搞定")
                         .font(.system(size: 12))
                         .foregroundStyle(.white.opacity(0.55))
                 }
@@ -228,7 +228,7 @@ struct HomeView: View {
     }
 
     private var historyCard: some View {
-        GlassCard(padding: 14) {
+        GlassCard(padding: 14, corner: 22, style: .solid, shadow: false) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Label("最近解析", systemImage: "clock.arrow.circlepath")

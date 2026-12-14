@@ -2,13 +2,26 @@ import SwiftUI
 import UIKit
 
 struct GlassCard<Content: View>: View {
+    enum Style {
+        case glass
+        case solid
+    }
+
     var padding: CGFloat
     var corner: CGFloat
+    var style: Style
+    var shadow: Bool
     let content: Content
 
-    init(padding: CGFloat = 18, corner: CGFloat = 24, @ViewBuilder content: () -> Content) {
+    init(padding: CGFloat = 18,
+         corner: CGFloat = 24,
+         style: Style = .glass,
+         shadow: Bool = true,
+         @ViewBuilder content: () -> Content) {
         self.padding = padding
         self.corner = corner
+        self.style = style
+        self.shadow = shadow
         self.content = content()
     }
 
@@ -16,21 +29,28 @@ struct GlassCard<Content: View>: View {
         content
             .padding(padding)
             .background {
-                RoundedRectangle(cornerRadius: corner, style: .continuous)
-                    .fill(.ultraThinMaterial)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: corner, style: .continuous)
-                            .fill(LinearGradient(colors: [Color.white.opacity(0.10), Color.white.opacity(0.02)],
-                                                 startPoint: .top, endPoint: .bottom))
+                let shape = RoundedRectangle(cornerRadius: corner, style: .continuous)
+                ZStack {
+                    if style == .glass {
+                        shape.fill(.ultraThinMaterial)
+                    } else {
+                        shape.fill(Color.white.opacity(0.055))
                     }
-                    .overlay {
-                        RoundedRectangle(cornerRadius: corner, style: .continuous)
-                            .strokeBorder(LinearGradient(colors: [Color.white.opacity(0.22), Color.white.opacity(0.05)],
-                                                         startPoint: .topLeading, endPoint: .bottomTrailing),
-                                          lineWidth: 1)
-                    }
+                    shape.fill(
+                        LinearGradient(colors: [Color.white.opacity(0.10), Color.white.opacity(0.015)],
+                                       startPoint: .top, endPoint: .bottom)
+                    )
+                    shape.strokeBorder(
+                        LinearGradient(colors: [Color.white.opacity(0.22), Color.white.opacity(0.04)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing),
+                        lineWidth: 1
+                    )
+                }
             }
-            .shadow(color: Color.black.opacity(0.35), radius: 22, x: 0, y: 12)
+            .shadow(color: Color.black.opacity(shadow ? 0.30 : 0.0),
+                    radius: shadow ? 16 : 0,
+                    x: 0,
+                    y: shadow ? 8 : 0)
     }
 }
 
