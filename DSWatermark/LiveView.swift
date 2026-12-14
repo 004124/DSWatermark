@@ -35,7 +35,7 @@ struct LiveSection: View {
 
             Text("支持 live.douyin.com 直播间链接，或直接粘 19 位 room_id")
                 .font(.system(size: 11))
-                .foregroundStyle(.white.opacity(0.30))
+                .foregroundStyle(Color.primary.opacity(0.50))
                 .frame(maxWidth: .infinity, alignment: .center)
         }
         .onChange(of: text) { newValue in
@@ -57,7 +57,7 @@ struct LiveSection: View {
                 HStack {
                     Label("直播间链接 / room_id", systemImage: "antenna.radiowaves.left.and.right")
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(Color.primary.opacity(0.7))
                     Spacer()
                     Button {
                         pasteClipboard()
@@ -75,14 +75,14 @@ struct LiveSection: View {
                             withAnimation { result = nil }
                         } label: {
                             Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(.white.opacity(0.4))
+                                .foregroundStyle(Color.primary.opacity(0.4))
                         }
                     }
                 }
 
                 TextField("https://live.douyin.com/… 或 19 位 room_id", text: $text, axis: .vertical)
                     .font(.system(size: 15))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.primary)
                     .lineLimit(2...4)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -100,10 +100,10 @@ struct LiveSection: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("这次没提取到拉流地址")
                     .font(.system(size: 12.5, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(Color.primary.opacity(0.8))
                 Text("HTTP \(d.httpStatus) · 点右边看接口原始返回")
                     .font(.system(size: 11))
-                    .foregroundStyle(.white.opacity(0.4))
+                    .foregroundStyle(Color.primary.opacity(0.4))
             }
             Spacer(minLength: 6)
             Button {
@@ -120,10 +120,10 @@ struct LiveSection: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.1), lineWidth: 1)
+                .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
         }
     }
 
@@ -138,7 +138,7 @@ struct LiveSection: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(result.title)
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.92))
+                            .foregroundStyle(Color.primary.opacity(0.92))
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
 
@@ -152,7 +152,7 @@ struct LiveSection: View {
                         if let room = result.roomID {
                             Text("ROOM \(room)")
                                 .font(.system(size: 10, design: .monospaced))
-                                .foregroundStyle(.white.opacity(0.3))
+                                .foregroundStyle(Color.primary.opacity(0.3))
                                 .lineLimit(1)
                         }
                         Spacer(minLength: 0)
@@ -166,10 +166,10 @@ struct LiveSection: View {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(stream.name)
                                     .font(.system(size: 12.5, weight: .semibold))
-                                    .foregroundStyle(.white.opacity(0.88))
+                                    .foregroundStyle(Color.primary.opacity(0.88))
                                 Text(stream.url)
                                     .font(.system(size: 10, design: .monospaced))
-                                    .foregroundStyle(.white.opacity(0.35))
+                                    .foregroundStyle(Color.primary.opacity(0.50))
                                     .lineLimit(1)
                                     .truncationMode(.middle)
                             }
@@ -181,9 +181,9 @@ struct LiveSection: View {
                             } label: {
                                 Image(systemName: "doc.on.doc")
                                     .font(.system(size: 15, weight: .semibold))
-                                    .foregroundStyle(.white.opacity(0.75))
+                                    .foregroundStyle(Color.primary.opacity(0.75))
                                     .frame(width: 34, height: 34)
-                                    .background(Color.white.opacity(0.07), in: Circle())
+                                    .background(Color.primary.opacity(0.07), in: Circle())
                             }
                             .buttonStyle(.plain)
 
@@ -200,10 +200,10 @@ struct LiveSection: View {
                         }
                         .padding(.vertical, 8)
                         .padding(.horizontal, 10)
-                        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         .overlay {
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
+                                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
                         }
                     }
                 }

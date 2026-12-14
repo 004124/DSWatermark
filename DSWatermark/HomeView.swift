@@ -35,12 +35,12 @@ struct HomeView: View {
                     LiveSection()
                     Text("直播拉流地址有时效，提取后请尽快播放或下载")
                         .font(.system(size: 11))
-                        .foregroundStyle(.white.opacity(0.32))
+                        .foregroundStyle(Color.primary.opacity(0.50))
                 }
 
                 Text(mode == .video ? "当前支持抖音 · 视频解析主备双线路" : "直播支持 HLS / FLV / RTMP")
                     .font(.system(size: 11))
-                    .foregroundStyle(.white.opacity(0.32))
+                    .foregroundStyle(Color.primary.opacity(0.50))
                     .padding(.top, 4)
             }
             .padding(.horizontal, 20)
@@ -110,7 +110,7 @@ struct HomeView: View {
                         .foregroundStyle(DSTheme.softGradient)
                     Text("无水印视频 · 直播拉流 · 一条链接搞定")
                         .font(.system(size: 12))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(Color.primary.opacity(0.55))
                 }
                 Spacer(minLength: 0)
             }
@@ -131,7 +131,7 @@ struct HomeView: View {
                         Text(item.title)
                             .font(.system(size: 13, weight: .semibold))
                     }
-                    .foregroundStyle(mode == item ? Color.black.opacity(0.85) : Color.white.opacity(0.55))
+                    .foregroundStyle(mode == item ? Color.black.opacity(0.85) : Color.primary.opacity(0.55))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 9)
                     .background {
@@ -144,9 +144,9 @@ struct HomeView: View {
             }
         }
         .padding(4)
-        .background(Color.white.opacity(0.06), in: Capsule())
+        .background(Color.primary.opacity(0.06), in: Capsule())
         .overlay {
-            Capsule().strokeBorder(Color.white.opacity(0.1), lineWidth: 1)
+            Capsule().strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
         }
     }
 
@@ -158,10 +158,10 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("这次没解析出来")
                     .font(.system(size: 12.5, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(Color.primary.opacity(0.8))
                 Text("HTTP \(d.httpStatus) · 点右边看接口原始返回")
                     .font(.system(size: 11))
-                    .foregroundStyle(.white.opacity(0.4))
+                    .foregroundStyle(Color.primary.opacity(0.4))
             }
             Spacer(minLength: 6)
             Button {
@@ -178,10 +178,10 @@ struct HomeView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.1), lineWidth: 1)
+                .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
         }
         .transition(.opacity)
     }
@@ -192,7 +192,7 @@ struct HomeView: View {
                 HStack {
                     Label("视频链接", systemImage: "link")
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(Color.primary.opacity(0.7))
                     Spacer()
                     Button {
                         fillFromClipboard(force: true)
@@ -210,14 +210,14 @@ struct HomeView: View {
                             withAnimation { result = nil }
                         } label: {
                             Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(.white.opacity(0.4))
+                                .foregroundStyle(Color.primary.opacity(0.4))
                         }
                     }
                 }
 
                 TextField("https://v.douyin.com/…", text: $text, axis: .vertical)
                     .font(.system(size: 15))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.primary)
                     .lineLimit(2...5)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -233,14 +233,14 @@ struct HomeView: View {
                 HStack {
                     Label("最近解析", systemImage: "clock.arrow.circlepath")
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(Color.primary.opacity(0.7))
                     Spacer()
                     Button("清空") {
                         HistoryStore.clear()
                         withAnimation { history = [] }
                     }
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.45))
+                    .foregroundStyle(Color.primary.opacity(0.55))
                 }
 
                 ForEach(history.prefix(5)) { item in
@@ -254,17 +254,17 @@ struct HomeView: View {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(item.title)
                                     .font(.system(size: 13, weight: .medium))
-                                    .foregroundStyle(.white.opacity(0.85))
+                                    .foregroundStyle(Color.primary.opacity(0.85))
                                     .lineLimit(1)
                                 Text(item.link.replacingOccurrences(of: "https://", with: ""))
                                     .font(.system(size: 11))
-                                    .foregroundStyle(.white.opacity(0.35))
+                                    .foregroundStyle(Color.primary.opacity(0.50))
                                     .lineLimit(1)
                             }
                             Spacer(minLength: 0)
                             Image(systemName: "arrow.up.right")
                                 .font(.system(size: 11, weight: .bold))
-                                .foregroundStyle(.white.opacity(0.3))
+                                .foregroundStyle(Color.primary.opacity(0.3))
                         }
                         .padding(.vertical, 4)
                     }
@@ -438,16 +438,16 @@ struct DiagSheet: View {
                 .foregroundStyle(DSTheme.accent)
             Text(body)
                 .font(.system(size: 11.5, design: .monospaced))
-                .foregroundStyle(.white.opacity(0.75))
+                .foregroundStyle(Color.primary.opacity(0.75))
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.1), lineWidth: 1)
+                .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
         }
     }
 }

@@ -34,14 +34,14 @@ struct GlassCard<Content: View>: View {
                     if style == .glass {
                         shape.fill(.ultraThinMaterial)
                     } else {
-                        shape.fill(Color.white.opacity(0.055))
+                        shape.fill(Color.primary.opacity(0.055))
                     }
                     shape.fill(
-                        LinearGradient(colors: [Color.white.opacity(0.10), Color.white.opacity(0.015)],
+                        LinearGradient(colors: [Color.primary.opacity(0.10), Color.primary.opacity(0.015)],
                                        startPoint: .top, endPoint: .bottom)
                     )
                     shape.strokeBorder(
-                        LinearGradient(colors: [Color.white.opacity(0.22), Color.white.opacity(0.04)],
+                        LinearGradient(colors: [Color.primary.opacity(0.22), Color.primary.opacity(0.04)],
                                        startPoint: .topLeading, endPoint: .bottomTrailing),
                         lineWidth: 1
                     )
@@ -90,7 +90,7 @@ struct GradientButton: View {
 struct ActionChip: View {
     let title: String
     let systemImage: String
-    var tint: Color = .white
+    var tint: Color = .primary
     var busy: Bool = false
     let action: () -> Void
 
@@ -107,10 +107,10 @@ struct ActionChip: View {
             .foregroundStyle(tint)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
-            .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
+                    .strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)
             }
         }
         .buttonStyle(PressableStyle())
@@ -132,12 +132,12 @@ struct ToastView: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "checkmark.circle.fill").foregroundStyle(DSTheme.accent)
-            Text(text).font(.system(size: 14, weight: .medium)).foregroundStyle(.white)
+            Text(text).font(.system(size: 14, weight: .medium)).foregroundStyle(Color.primary)
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 12)
         .background(.ultraThinMaterial, in: Capsule())
-        .overlay { Capsule().strokeBorder(Color.white.opacity(0.15), lineWidth: 1) }
+        .overlay { Capsule().strokeBorder(Color.primary.opacity(0.12), lineWidth: 1) }
         .shadow(color: .black.opacity(0.4), radius: 16, y: 8)
     }
 }

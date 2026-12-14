@@ -48,7 +48,7 @@ struct CoverImage: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color.white.opacity(0.06))
+                .fill(Color.primary.opacity(0.06))
 
             if let image {
                 Image(uiImage: image)
@@ -57,14 +57,14 @@ struct CoverImage: View {
             } else {
                 Image(systemName: "photo")
                     .font(.system(size: 26, weight: .light))
-                    .foregroundStyle(.white.opacity(0.35))
+                    .foregroundStyle(Color.primary.opacity(0.50))
             }
         }
         .aspectRatio(aspect, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+                .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
         }
         .task(id: urlString) {
             guard let urlString else {

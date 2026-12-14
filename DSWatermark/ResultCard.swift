@@ -29,7 +29,7 @@ struct ResultCard: View {
                             } label: {
                                 Image(systemName: "play.fill")
                                     .font(.system(size: 15, weight: .bold))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(Color.white)
                                     .frame(width: 34, height: 34)
                                     .background(Color.black.opacity(0.45), in: Circle())
                                     .overlay { Circle().strokeBorder(Color.white.opacity(0.5), lineWidth: 1) }
@@ -41,7 +41,7 @@ struct ResultCard: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(result.title)
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.92))
+                            .foregroundStyle(Color.primary.opacity(0.92))
                             .lineLimit(3)
                             .fixedSize(horizontal: false, vertical: true)
 
@@ -56,7 +56,7 @@ struct ResultCard: View {
                         if let vid = result.vid {
                             Text("ID \(vid)")
                                 .font(.system(size: 10, design: .monospaced))
-                                .foregroundStyle(.white.opacity(0.3))
+                                .foregroundStyle(Color.primary.opacity(0.3))
                                 .lineLimit(1)
                         }
                         Spacer(minLength: 0)
@@ -108,7 +108,7 @@ struct ResultCard: View {
                                     .font(.system(size: 10, weight: .bold))
                             }
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.55))
+                            .foregroundStyle(Color.primary.opacity(0.55))
                         }
                         .buttonStyle(.plain)
 
@@ -120,14 +120,14 @@ struct ResultCard: View {
                                             .font(.system(size: 11, weight: .bold, design: .monospaced))
                                             .foregroundStyle(DSTheme.accent)
                                             .frame(width: 22, height: 22)
-                                            .background(Color.white.opacity(0.08), in: Circle())
+                                            .background(Color.primary.opacity(0.08), in: Circle())
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text(item.quality)
                                                 .font(.system(size: 12, weight: .semibold))
-                                                .foregroundStyle(.white.opacity(0.85))
+                                                .foregroundStyle(Color.primary.opacity(0.85))
                                             Text(item.sizeText)
                                                 .font(.system(size: 10))
-                                                .foregroundStyle(.white.opacity(0.35))
+                                                .foregroundStyle(Color.primary.opacity(0.50))
                                         }
                                         Spacer(minLength: 0)
                                         Button {
@@ -141,7 +141,7 @@ struct ResultCard: View {
                                                         .font(.system(size: 18))
                                                 }
                                             }
-                                            .foregroundStyle(.white.opacity(0.8))
+                                            .foregroundStyle(Color.primary.opacity(0.8))
                                             .frame(width: 30, height: 30)
                                         }
                                         .buttonStyle(.plain)
@@ -168,9 +168,9 @@ struct Pill: View {
             Image(systemName: icon).font(.system(size: 9, weight: .bold))
             Text(text).font(.system(size: 10, weight: .semibold))
         }
-        .foregroundStyle(.white.opacity(0.7))
+        .foregroundStyle(Color.primary.opacity(0.7))
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
-        .background(Color.white.opacity(0.09), in: Capsule())
+        .background(Color.primary.opacity(0.09), in: Capsule())
     }
 }

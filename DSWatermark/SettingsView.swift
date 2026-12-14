@@ -57,10 +57,10 @@ struct SettingsView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("优先接口")
                                     .font(.system(size: 15, weight: .medium))
-                                    .foregroundStyle(.white.opacity(0.9))
+                                    .foregroundStyle(Color.primary.opacity(0.9))
                                 Text("自动 = 主接口失败后切备用")
                                     .font(.system(size: 11))
-                                    .foregroundStyle(.white.opacity(0.35))
+                                    .foregroundStyle(Color.primary.opacity(0.50))
                             }
                             Spacer(minLength: 8)
                         }
@@ -74,13 +74,13 @@ struct SettingsView: View {
                     .padding(.vertical, 4)
                     divider
                     row(icon: "externaldrive.connected.to.line.below", tint: DSTheme.accent2,
-                        title: "备用接口", detail: "pan.hlywlkjj.cn") {
+                        title: "备用接口", detail: "") {
                         UIPasteboard.general.string = DouyinAPI.backupBase
                         toast.show("备用接口地址已复制")
                     }
                     divider
                     row(icon: "dot.radiowaves.left.and.right", tint: DSTheme.accent,
-                        title: "直播接口", detail: "pan.hlywlkjj.cn") {
+                        title: "直播接口", detail: "") {
                         UIPasteboard.general.string = liveBase
                         toast.show("直播接口地址已复制")
                     }
@@ -92,7 +92,7 @@ struct SettingsView: View {
                             iconBadge("circle.lefthalf.filled", DSTheme.accent)
                             Text("显示模式")
                                 .font(.system(size: 15, weight: .medium))
-                                .foregroundStyle(.white.opacity(0.9))
+                                .foregroundStyle(Color.primary.opacity(0.9))
                             Spacer(minLength: 8)
                         }
                         Picker("显示模式", selection: $appearance) {
@@ -129,19 +129,12 @@ struct SettingsView: View {
                         detail: "Greasy") {
                         openDeveloper()
                     }
-                    divider
-                    row(icon: "text.bubble.fill", tint: DSTheme.accent, title: "接口来源",
-                        detail: "api.qsy.ink") {
-                        if let url = URL(string: "https://api.qsy.ink") {
-                            UIApplication.shared.open(url)
-                        }
-                    }
                 }
 
                 Text("Greasy助手 · v\(version)\n仅用于个人学习与备份自己的作品")
                     .font(.system(size: 11))
                     .multilineTextAlignment(.center)
-                    .foregroundStyle(.white.opacity(0.28))
+                    .foregroundStyle(Color.primary.opacity(0.50))
                     .padding(.top, 4)
             }
             .padding(.horizontal, 20)
@@ -178,10 +171,10 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Greasy助手")
                         .font(.system(size: 18, weight: .heavy))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.primary)
                     Text("无水印视频 · 直播拉流 · v\(version)")
                         .font(.system(size: 12))
-                        .foregroundStyle(.white.opacity(0.5))
+                        .foregroundStyle(Color.primary.opacity(0.5))
                 }
                 Spacer(minLength: 0)
             }
@@ -192,7 +185,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 7) {
             Text(title)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.38))
+                .foregroundStyle(Color.primary.opacity(0.53))
                 .padding(.leading, 8)
             GlassCard(padding: 12, corner: 20, style: .solid, shadow: false) {
                 VStack(spacing: 2) { content() }
@@ -202,7 +195,7 @@ struct SettingsView: View {
 
     private var divider: some View {
         Rectangle()
-            .fill(Color.white.opacity(0.06))
+            .fill(Color.primary.opacity(0.06))
             .frame(height: 1)
             .padding(.leading, 42)
     }
@@ -222,17 +215,17 @@ struct SettingsView: View {
                 iconBadge(icon, tint)
                 Text(title)
                     .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.9))
+                    .foregroundStyle(Color.primary.opacity(0.9))
                 Spacer(minLength: 8)
                 if !detail.isEmpty {
                     Text(detail)
                         .font(.system(size: 13))
-                        .foregroundStyle(.white.opacity(0.42))
+                        .foregroundStyle(Color.primary.opacity(0.55))
                         .lineLimit(1)
                 }
                 Image(systemName: "chevron.right")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(.white.opacity(0.22))
+                    .foregroundStyle(Color.primary.opacity(0.50))
             }
             .padding(.vertical, 10)
             .contentShape(Rectangle())
@@ -247,10 +240,10 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.9))
+                    .foregroundStyle(Color.primary.opacity(0.9))
                 Text(subtitle)
                     .font(.system(size: 11))
-                    .foregroundStyle(.white.opacity(0.35))
+                    .foregroundStyle(Color.primary.opacity(0.50))
             }
             Spacer(minLength: 8)
             Toggle("", isOn: value)
@@ -304,10 +297,10 @@ struct AboutSheet: View {
 
                     Text("Greasy助手")
                         .font(.system(size: 22, weight: .heavy))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.primary)
                     Text("版本 \(version)")
                         .font(.system(size: 12))
-                        .foregroundStyle(.white.opacity(0.45))
+                        .foregroundStyle(Color.primary.opacity(0.55))
 
                     GlassCard(padding: 16, corner: 22, style: .solid, shadow: false) {
                         VStack(alignment: .leading, spacing: 10) {
@@ -316,12 +309,12 @@ struct AboutSheet: View {
                                 .foregroundStyle(DSTheme.accent)
                             Text("粘贴抖音分享文案会自动识别链接，解析无水印视频与封面，支持保存相册、复制直链、系统分享；另支持直播间拉流地址提取（HLS / FLV / RTMP）。")
                                 .font(.system(size: 13))
-                                .foregroundStyle(.white.opacity(0.75))
+                                .foregroundStyle(Color.primary.opacity(0.75))
                                 .fixedSize(horizontal: false, vertical: true)
-                            Divider().overlay(Color.white.opacity(0.08))
+                            Divider().overlay(Color.primary.opacity(0.08))
                             Text("视频解析走主接口 + 备用接口双线路，解析服务由第三方提供。")
                                 .font(.system(size: 12))
-                                .foregroundStyle(.white.opacity(0.45))
+                                .foregroundStyle(Color.primary.opacity(0.55))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -357,19 +350,19 @@ struct KeySheet: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text("接口密钥")
                     .font(.system(size: 20, weight: .heavy))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.primary)
                 Text("默认 DYYY 为公共测试密钥，失效可换成自己的。")
                     .font(.system(size: 12))
-                    .foregroundStyle(.white.opacity(0.45))
+                    .foregroundStyle(Color.primary.opacity(0.55))
 
                 TextField("DYYY", text: $key)
                     .font(.system(size: 16, design: .monospaced))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.primary)
                     .padding(14)
-                    .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+                            .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
                     }
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
@@ -380,10 +373,10 @@ struct KeySheet: View {
                     } label: {
                         Text("取消")
                             .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.7))
+                            .foregroundStyle(Color.primary.opacity(0.7))
                             .frame(maxWidth: .infinity)
                             .frame(height: 50)
-                            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
                     .buttonStyle(PressableStyle())
 
