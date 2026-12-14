@@ -117,10 +117,10 @@ struct LiveSection: View {
             } label: {
                 Text("诊断")
                     .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(Color.black.opacity(0.85))
+                    .foregroundStyle(.white)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 7)
-                    .background(DSTheme.gradient, in: Capsule())
+                    .background(DSTheme.systemBlue, in: Capsule())
             }
             .buttonStyle(.plain)
         }

@@ -32,13 +32,15 @@ struct RootView: View {
         ZStack(alignment: .bottom) {
             AppBackground()
 
-            Group {
-                switch tab {
-                case .home:
-                    HomeView(mode: $homeMode)
-                case .settings:
-                    SettingsView()
-                }
+            // 两个页面常驻：切 tab 只切显示，解析结果/输入内容/滚动位置都保留
+            ZStack {
+                HomeView(mode: $homeMode)
+                    .opacity(tab == .home ? 1 : 0)
+                    .allowsHitTesting(tab == .home)
+
+                SettingsView()
+                    .opacity(tab == .settings ? 1 : 0)
+                    .allowsHitTesting(tab == .settings)
             }
 
             TabBar(selection: $tab)

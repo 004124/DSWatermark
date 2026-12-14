@@ -17,6 +17,7 @@ struct SettingsView: View {
     @State private var draftKey = ""
     @State private var historyCount = 0
     @State private var showHistory = false
+    @State private var showTip = false
 
     private var version: String {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.0"
@@ -128,6 +129,11 @@ struct SettingsView: View {
                         detail: "Greasy") {
                         openDeveloper()
                     }
+                    divider
+                    row(icon: "heart.fill", tint: Color(red: 0.95, green: 0.30, blue: 0.42),
+                        title: "赞赏作者", detail: "为爱发电") {
+                        showTip = true
+                    }
                 }
 
                 Text("Greasy助手 · v\(version)\n仅用于个人学习与备份自己的作品")
@@ -148,6 +154,9 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $showAbout) {
             AboutSheet(version: version)
+        }
+        .sheet(isPresented: $showTip) {
+            TipSheet()
         }
         .sheet(isPresented: $showHistory) {
             HistorySheet()
