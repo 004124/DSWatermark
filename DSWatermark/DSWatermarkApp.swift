@@ -2,7 +2,7 @@ import SwiftUI
 
 @main
 struct DSWatermarkApp: App {
-    @AppStorage("appearance") private var appearance: String = "dark"
+    @AppStorage("appearance") private var appearance: String = "system"
 
     var body: some Scene {
         WindowGroup {

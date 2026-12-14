@@ -32,7 +32,18 @@ struct LaunchContainer: View {
                     .transition(.opacity)
             }
         }
-        .onAppear(perform: scheduleSplashEnd)
+        .onAppear {
+            migrateAppearanceOnce()
+            scheduleSplashEnd()
+        }
+    }
+
+    private func migrateAppearanceOnce() {
+        let key = "didMigrateAppearance142"
+        if !UserDefaults.standard.bool(forKey: key) {
+            UserDefaults.standard.set("system", forKey: "appearance")
+            UserDefaults.standard.set(true, forKey: key)
+        }
     }
 
     private func scheduleSplashEnd() {

@@ -8,7 +8,7 @@ struct SettingsView: View {
     @AppStorage("apiBase") private var apiBase = DouyinAPI.defaultBase
     @AppStorage("autoClipboard") private var autoClipboard = true
     @AppStorage("autoSave") private var autoSave = false
-    @AppStorage("appearance") private var appearance = "dark"
+    @AppStorage("appearance") private var appearance = "system"
     @AppStorage("sourceMode") private var sourceMode = "auto"
     @AppStorage("liveBase") private var liveBase = LiveAPI.defaultBase
 
@@ -85,8 +85,8 @@ struct SettingsView: View {
                             Spacer(minLength: 8)
                         }
                         Picker("显示模式", selection: $appearance) {
-                            Text("深色").tag("dark")
                             Text("浅色").tag("light")
+                            Text("深色").tag("dark")
                             Text("跟随系统").tag("system")
                         }
                         .pickerStyle(.segmented)
@@ -128,11 +128,6 @@ struct SettingsView: View {
                     }
                 }
 
-                Text("Greasy Tool · v\(version)\n仅用于个人学习与备份自己的作品")
-                    .font(.system(size: 11))
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(Color.primary.opacity(0.50))
-                    .padding(.top, 4)
             }
             .padding(.horizontal, 20)
             .padding(.top, 6)
@@ -270,7 +265,7 @@ struct SettingsView: View {
         apiBase = DouyinAPI.defaultBase
         autoClipboard = true
         autoSave = false
-        appearance = "dark"
+        appearance = "system"
         sourceMode = "auto"
         liveBase = LiveAPI.defaultBase
         HistoryStore.clear()

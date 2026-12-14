@@ -97,6 +97,61 @@ struct ToolSaveButton: View {
     }
 }
 
+struct ToolChip: Identifiable {
+    let id: Int
+    let title: String
+    var icon: String? = nil
+    var color: Color? = nil
+    var swatch: Color? = nil
+}
+
+struct ToolChipPicker: View {
+    let options: [ToolChip]
+    @Binding var selection: Int
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(options) { opt in
+                let active = selection == opt.id
+                Button {
+                    selection = opt.id
+                } label: {
+                    HStack(spacing: 5) {
+                        if let swatch = opt.swatch {
+                            Circle()
+                                .fill(swatch)
+                                .frame(width: 13, height: 13)
+                                .overlay {
+                                    Circle().strokeBorder(Color.primary.opacity(0.28), lineWidth: 1)
+                                }
+                        } else if let icon = opt.icon {
+                            Image(systemName: icon)
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(opt.color ?? DSTheme.systemBlue)
+                        }
+                        Text(opt.title)
+                            .font(.system(size: 12.5, weight: .semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    }
+                    .foregroundStyle(active ? Color.primary : Color.primary.opacity(0.55))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 9)
+                    .padding(.horizontal, 4)
+                    .background(Color.primary.opacity(active ? 0.10 : 0.04),
+                                in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder((opt.color ?? DSTheme.systemBlue).opacity(active ? 0.55 : 0),
+                                          lineWidth: 1)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+}
+
 private let toolHorizontalPadding: CGFloat = 20
 
 // MARK: - 1. 证件照制作
@@ -121,16 +176,16 @@ struct IDPhotoTool: View {
             VStack(spacing: 14) {
                 PickImageButton(image: $image, title: "选择一张正面照")
 
-                Picker("规格", selection: $specIndex) {
-                    ForEach(specs.indices, id: \.self) { i in
-                        Text(specs[i].name).tag(i)
-                    }
-                }
-                .pickerStyle(.segmented)
+                ToolChipPicker(options: [
+                    ToolChip(id: 0, title: "1寸", icon: "person.crop.rectangle", color: Color(red: 0.10, green: 0.47, blue: 0.95)),
+                    ToolChip(id: 1, title: "小2寸", icon: "person.crop.rectangle", color: Color(red: 0.55, green: 0.36, blue: 0.96)),
+                    ToolChip(id: 2, title: "2寸", icon: "person.crop.rectangle", color: Color(red: 0.13, green: 0.72, blue: 0.45))
+                ], selection: $specIndex)
 
                 ToolPreviewBox(image: result, placeholder: "选一张人像照片，自动居中裁切到证件照比例")
 
-                Text("输出尺寸 \(Int(specs[specIndex].size.width)) × \(Int(specs[specIndex].size.height)) px")
+                Label("输出尺寸 \(Int(specs[specIndex].size.width)) × \(Int(specs[specIndex].size.height)) px",
+                      systemImage: "ruler")
                     .font(.system(size: 11))
                     .foregroundStyle(Color.primary.opacity(0.45))
 
@@ -163,12 +218,13 @@ struct IDPhotoBGTool: View {
             VStack(spacing: 14) {
                 PickImageButton(image: $image, title: "选择需要换底的照片")
 
-                Picker("底色", selection: $bgIndex) {
-                    ForEach(colors.indices, id: \.self) { i in
-                        Text(colors[i].name).tag(i)
-                    }
-                }
-                .pickerStyle(.segmented)
+                ToolChipPicker(options: [
+                    ToolChip(id: 0, title: "白底", color: Color.primary.opacity(0.55), swatch: .white),
+                    ToolChip(id: 1, title: "蓝底", color: Color(red: 0.10, green: 0.47, blue: 0.95),
+                             swatch: Color(red: 0.10, green: 0.47, blue: 0.95)),
+                    ToolChip(id: 2, title: "红底", color: Color(red: 0.85, green: 0.15, blue: 0.18),
+                             swatch: Color(red: 0.85, green: 0.15, blue: 0.18))
+                ], selection: $bgIndex)
 
                 if working {
                     ProgressView().padding(.vertical, 6)
@@ -248,7 +304,7 @@ struct CompressTool: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text("压缩质量")
+                        Label("压缩质量", systemImage: "slider.horizontal.3")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(Color.primary.opacity(0.75))
                         Spacer()
@@ -303,7 +359,7 @@ struct ResizeTool: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text("缩放比例")
+                        Label("缩放比例", systemImage: "aspectratio")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(Color.primary.opacity(0.75))
                         Spacer()
@@ -346,16 +402,16 @@ struct ConvertTool: View {
             VStack(spacing: 14) {
                 PickImageButton(image: $image, title: "选择图片")
 
-                Picker("目标格式", selection: $toPNG) {
-                    Text("PNG").tag(true)
-                    Text("JPEG").tag(false)
-                }
-                .pickerStyle(.segmented)
+                ToolChipPicker(options: [
+                    ToolChip(id: 0, title: "PNG", icon: "photo", color: Color(red: 0.10, green: 0.47, blue: 0.95)),
+                    ToolChip(id: 1, title: "JPEG", icon: "photo.fill", color: Color(red: 0.95, green: 0.55, blue: 0.15))
+                ], selection: Binding(get: { toPNG ? 0 : 1 }, set: { toPNG = ($0 == 0) }))
 
                 ToolPreviewBox(image: image, placeholder: "选一张图，选择输出格式后保存")
 
                 HStack {
-                    Text("目标格式")
+                    Label("目标格式", systemImage: "doc")
+                        .foregroundStyle(DSTheme.systemBlue)
                     Spacer()
                     Text(toPNG ? "PNG（无损，可透明）" : "JPEG（质量 92%，体积小）")
                         .foregroundStyle(DSTheme.systemBlue)
@@ -365,7 +421,8 @@ struct ConvertTool: View {
                 .padding(.horizontal, 4)
 
                 HStack {
-                    Text("转换后大小")
+                    Label("转换后大小", systemImage: "internaldrive")
+                        .foregroundStyle(DSTheme.systemBlue)
                     Spacer()
                     Text(ImageOps.fileSizeText(outputData))
                         .foregroundStyle(DSTheme.systemBlue)
@@ -405,12 +462,12 @@ struct CropTool: View {
             VStack(spacing: 14) {
                 PickImageButton(image: $image, title: "选择图片")
 
-                Picker("比例", selection: $ratioIndex) {
-                    ForEach(ratios.indices, id: \.self) { i in
-                        Text(ratios[i].name).tag(i)
-                    }
-                }
-                .pickerStyle(.segmented)
+                ToolChipPicker(options: [
+                    ToolChip(id: 0, title: "1:1", icon: "square", color: Color(red: 0.10, green: 0.47, blue: 0.95)),
+                    ToolChip(id: 1, title: "4:3", icon: "rectangle", color: Color(red: 0.13, green: 0.72, blue: 0.45)),
+                    ToolChip(id: 2, title: "3:4", icon: "rectangle.portrait", color: Color(red: 0.55, green: 0.36, blue: 0.96)),
+                    ToolChip(id: 3, title: "16:9", icon: "rectangle", color: Color(red: 0.95, green: 0.55, blue: 0.15))
+                ], selection: $ratioIndex)
 
                 ToolPreviewBox(image: result ?? image, placeholder: "选一张图，选择比例后居中裁切")
 
@@ -444,6 +501,11 @@ struct WatermarkTool: View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
                 PickImageButton(image: $image, title: "选择图片")
+
+                Label("水印文字", systemImage: "textformat.alt")
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(DSTheme.systemBlue)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
                 TextField("水印文字", text: $text)
                     .font(.system(size: 15))
@@ -485,12 +547,11 @@ struct ScanTool: View {
             VStack(spacing: 14) {
                 PickImageButton(image: $image, title: "选择文档 / 纸张照片")
 
-                Picker("风格", selection: $style) {
-                    Text("原图").tag(0)
-                    Text("黑白").tag(1)
-                    Text("增强").tag(2)
-                }
-                .pickerStyle(.segmented)
+                ToolChipPicker(options: [
+                    ToolChip(id: 0, title: "原图", icon: "photo", color: Color(red: 0.10, green: 0.47, blue: 0.95)),
+                    ToolChip(id: 1, title: "黑白", icon: "circle.lefthalf.filled", color: Color.primary.opacity(0.65)),
+                    ToolChip(id: 2, title: "增强", icon: "wand.and.stars", color: Color(red: 0.95, green: 0.55, blue: 0.15))
+                ], selection: $style)
 
                 ToolPreviewBox(image: result, placeholder: "选一张纸质文件照片，试试扫描滤镜")
 
@@ -750,12 +811,11 @@ struct VideoCompressTool: View {
                 }
                 .buttonStyle(.plain)
 
-                Picker("压缩档位", selection: $presetIndex) {
-                    ForEach(presets.indices, id: \.self) { i in
-                        Text(presets[i].name).tag(i)
-                    }
-                }
-                .pickerStyle(.segmented)
+                ToolChipPicker(options: [
+                    ToolChip(id: 0, title: "中等", icon: "film", color: Color(red: 0.58, green: 0.40, blue: 0.85)),
+                    ToolChip(id: 1, title: "低质量", icon: "arrow.down.right.and.arrow.up.left", color: Color(red: 0.13, green: 0.72, blue: 0.45)),
+                    ToolChip(id: 2, title: "640×480", icon: "aspectratio", color: Color(red: 0.10, green: 0.47, blue: 0.95))
+                ], selection: $presetIndex)
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text(status)
