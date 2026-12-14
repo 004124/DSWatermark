@@ -156,7 +156,7 @@ struct HomeView: View {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 13))
-                .foregroundStyle(DSTheme.systemBlue2)
+                .foregroundStyle(DSTheme.systemBlue)
             VStack(alignment: .leading, spacing: 2) {
                 Text("这次没解析出来")
                     .font(.system(size: 12.5, weight: .semibold))
