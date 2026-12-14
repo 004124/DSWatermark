@@ -2,6 +2,7 @@ import SwiftUI
 
 enum AppTab: String, CaseIterable, Identifiable {
     case home
+    case tools
     case history
     case settings
 
@@ -10,6 +11,7 @@ enum AppTab: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .home: return "主页"
+        case .tools: return "工具"
         case .history: return "记录"
         case .settings: return "设置"
         }
@@ -18,6 +20,7 @@ enum AppTab: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .home: return "house.fill"
+        case .tools: return "wrench.and.screwdriver.fill"
         case .history: return "clock.arrow.circlepath"
         case .settings: return "gearshape.fill"
         }
@@ -41,6 +44,10 @@ struct RootView: View {
                     .opacity(tab == .home ? 1 : 0)
                     .allowsHitTesting(tab == .home)
 
+                ToolsTabView()
+                    .opacity(tab == .tools ? 1 : 0)
+                    .allowsHitTesting(tab == .tools)
+
                 HistoryTabView(isActive: tab == .history)
                     .opacity(tab == .history ? 1 : 0)
                     .allowsHitTesting(tab == .history)
@@ -51,7 +58,7 @@ struct RootView: View {
             }
 
             TabBar(selection: $tab)
-                .padding(.horizontal, 56)
+                .padding(.horizontal, 34)
         }
         .overlay(alignment: .top) {
             if download.active {

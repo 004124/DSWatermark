@@ -128,7 +128,7 @@ struct SettingsView: View {
                     }
                 }
 
-                Text("Greasy助手 · v\(version)\n仅用于个人学习与备份自己的作品")
+                Text("Greasy Tool · v\(version)\n仅用于个人学习与备份自己的作品")
                     .font(.system(size: 11))
                     .multilineTextAlignment(.center)
                     .foregroundStyle(Color.primary.opacity(0.50))
@@ -170,7 +170,7 @@ struct SettingsView: View {
                     .shadow(color: DSTheme.systemBlue.opacity(0.26), radius: 12, y: 5)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Greasy助手")
+                    Text("Greasy Tool")
                         .font(.system(size: 18, weight: .heavy))
                         .foregroundStyle(Color.primary)
                     Text("无水印视频 · 直播拉流 · v\(version)")
@@ -296,7 +296,7 @@ struct AboutSheet: View {
                         .shadow(color: DSTheme.systemBlue.opacity(0.26), radius: 16, y: 8)
                         .padding(.top, 32)
 
-                    Text("Greasy助手")
+                    Text("Greasy Tool")
                         .font(.system(size: 22, weight: .heavy))
                         .foregroundStyle(Color.primary)
                     Text("版本 \(version)")

@@ -96,7 +96,7 @@ struct SplashView: View {
                 }
 
                 VStack(spacing: 6) {
-                    Text("Greasy助手")
+                    Text("Greasy Tool")
                         .font(.system(size: 23, weight: .heavy))
                         .foregroundStyle(Color.primary)
                     Text("无水印视频 · 直播拉流")
@@ -244,7 +244,7 @@ struct TermsContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             block(title: "一、服务说明",
-                  body: "Greasy助手是一款本地运行的视频工具，提供抖音视频无水印地址解析、封面下载、直播间拉流地址提取、本地保存与分享功能。解析服务由第三方接口提供，本软件不对第三方接口的可用性、稳定性作任何承诺。")
+                  body: "Greasy Tool是一款本地运行的视频工具，提供抖音视频无水印地址解析、封面下载、直播间拉流地址提取、本地保存与分享功能。解析服务由第三方接口提供，本软件不对第三方接口的可用性、稳定性作任何承诺。")
 
             block(title: "二、使用规范",
                   body: "你承诺仅将解析结果用于个人学习、研究与备份自己拥有权利的作品。不得将本软件用于侵犯他人著作权、肖像权、隐私权或其他合法权益的行为，不得用于商业转售、批量抓取或任何违反法律法规的用途。因使用本软件产生的全部法律责任由使用者自行承担。")

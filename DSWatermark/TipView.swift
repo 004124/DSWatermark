@@ -138,7 +138,7 @@ struct TipSheet: View {
                 .background(DSTheme.systemBlue, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .shadow(color: DSTheme.systemBlue.opacity(0.25), radius: 12, y: 6)
 
-            Text("赞赏 Greasy助手")
+            Text("赞赏 Greasy Tool")
                 .font(.system(size: 18, weight: .heavy))
                 .foregroundStyle(Color.primary)
             Text("如果这个 App 对你有用，欢迎扫码支持")

@@ -108,7 +108,7 @@ struct HomeView: View {
                     .background(DSTheme.systemBlue, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                     .shadow(color: DSTheme.systemBlue.opacity(0.28), radius: 8, x: 0, y: 3)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Greasy助手")
+                    Text("Greasy Tool")
                         .font(.system(size: 26, weight: .heavy))
                         .foregroundStyle(Color.primary)
                     Text("无水印视频 · 直播拉流 · 一条链接搞定")
