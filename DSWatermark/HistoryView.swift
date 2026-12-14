@@ -1,0 +1,123 @@
+import SwiftUI
+import UIKit
+
+struct HistorySheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var toast: ToastCenter
+
+    @State private var items: [HistoryItem] = HistoryStore.load()
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                AppBackground()
+
+                if items.isEmpty {
+                    VStack(spacing: 12) {
+                        Image(systemName: "clock.arrow.circlepath")
+                            .font(.system(size: 34, weight: .light))
+                            .foregroundStyle(Color.primary.opacity(0.25))
+                        Text("还没有解析记录")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(Color.primary.opacity(0.45))
+                        Text("回主页解析一条视频就会出现在这里")
+                            .font(.system(size: 11))
+                            .foregroundStyle(Color.primary.opacity(0.3))
+                    }
+                } else {
+                    ScrollView(showsIndicators: false) {
+                        LazyVStack(spacing: 8) {
+                            ForEach(items) { item in
+                                row(item)
+                            }
+                        }
+                        .padding(18)
+                        .padding(.bottom, 20)
+                    }
+                }
+            }
+            .navigationTitle("解析记录")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    if !items.isEmpty {
+                        Button("清空") {
+                            HistoryStore.clear()
+                            items = []
+                            toast.show("解析记录已清空")
+                        }
+                        .foregroundStyle(DSTheme.accent2)
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("完成") { dismiss() }
+                        .fontWeight(.semibold)
+                        .foregroundStyle(DSTheme.accent)
+                }
+            }
+        }
+    }
+
+    private func row(_ item: HistoryItem) -> some View {
+        HStack(spacing: 12) {
+            CoverImage(urlString: item.cover, aspect: 1)
+                .frame(width: 56, height: 56)
+                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.title)
+                    .font(.system(size: 13.5, weight: .medium))
+                    .foregroundStyle(Color.primary.opacity(0.9))
+                    .lineLimit(2)
+                HStack(spacing: 6) {
+                    Text(item.date.formatted(date: .numeric, time: .shortened))
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(Color.primary.opacity(0.35))
+                    Text(shortLink(item.link))
+                        .font(.system(size: 10.5, design: .monospaced))
+                        .foregroundStyle(DSTheme.accent.opacity(0.9))
+                        .lineLimit(1)
+                }
+            }
+
+            Spacer(minLength: 6)
+
+            Button {
+                UIPasteboard.general.string = item.link
+                toast.show("链接已复制")
+            } label: {
+                Image(systemName: "doc.on.doc.fill")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(DSTheme.accent)
+                    .frame(width: 34, height: 34)
+                    .background(DSTheme.accent.opacity(0.14), in: Circle())
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) {
+                    items = HistoryStore.remove(at: item.link)
+                }
+                toast.show("已删除这条记录")
+            } label: {
+                Image(systemName: "trash.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(DSTheme.accent2)
+                    .frame(width: 34, height: 34)
+                    .background(DSTheme.accent2.opacity(0.14), in: Circle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(10)
+        .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.07), lineWidth: 1)
+        }
+    }
+
+    private func shortLink(_ link: String) -> String {
+        link.replacingOccurrences(of: "https://", with: "")
+            .replacingOccurrences(of: "http://", with: "")
+    }
+}

@@ -16,6 +16,7 @@ struct SettingsView: View {
     @State private var showKeyEditor = false
     @State private var draftKey = ""
     @State private var historyCount = 0
+    @State private var showHistory = false
 
     private var version: String {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.0"
@@ -108,9 +109,7 @@ struct SettingsView: View {
                 section(title: "通用") {
                     row(icon: "clock.arrow.circlepath", tint: DSTheme.accent2,
                         title: "解析记录", detail: "\(historyCount) 条") {
-                        HistoryStore.clear()
-                        historyCount = 0
-                        toast.show("解析记录已清空")
+                        showHistory = true
                     }
                     divider
                     row(icon: "arrow.counterclockwise.circle.fill", tint: DSTheme.accent,
@@ -149,6 +148,10 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $showAbout) {
             AboutSheet(version: version)
+        }
+        .sheet(isPresented: $showHistory) {
+            HistorySheet()
+                .onDisappear { historyCount = HistoryStore.load().count }
         }
         .sheet(isPresented: $showKeyEditor) {
             KeySheet(key: $draftKey) {

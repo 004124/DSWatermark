@@ -63,11 +63,17 @@ struct LiveSection: View {
                         pasteClipboard()
                     } label: {
                         HStack(spacing: 4) {
-                            Image(systemName: "doc.on.clipboard")
+                            Image(systemName: "doc.on.clipboard.fill")
                             Text("粘贴")
                         }
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(DSTheme.accent)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(DSTheme.accent.opacity(0.16), in: Capsule())
+                        .overlay {
+                            Capsule().strokeBorder(DSTheme.accent.opacity(0.28), lineWidth: 1)
+                        }
                     }
                     if !text.isEmpty {
                         Button {
@@ -75,7 +81,7 @@ struct LiveSection: View {
                             withAnimation { result = nil }
                         } label: {
                             Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(Color.primary.opacity(0.4))
+                                .foregroundStyle(Color.primary.opacity(0.45))
                         }
                     }
                 }

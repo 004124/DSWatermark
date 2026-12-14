@@ -1,8 +1,19 @@
 import SwiftUI
+import UIKit
 
 enum DSTheme {
-    static let accent = Color(red: 0.36, green: 0.92, blue: 0.94)
-    static let accent2 = Color(red: 0.99, green: 0.36, blue: 0.56)
+    /// 深色模式用亮青，浅色模式自动换成深青，白底上也够清楚
+    static let accent = Color(UIColor { trait in
+        trait.userInterfaceStyle == .dark
+            ? UIColor(red: 0.36, green: 0.92, blue: 0.94, alpha: 1.0)
+            : UIColor(red: 0.00, green: 0.50, blue: 0.56, alpha: 1.0)
+    })
+
+    static let accent2 = Color(UIColor { trait in
+        trait.userInterfaceStyle == .dark
+            ? UIColor(red: 0.99, green: 0.36, blue: 0.56, alpha: 1.0)
+            : UIColor(red: 0.80, green: 0.10, blue: 0.34, alpha: 1.0)
+    })
     static let ink = Color(red: 0.03, green: 0.035, blue: 0.06)
 
     static var gradient: LinearGradient {
