@@ -65,8 +65,10 @@ function collect(dir, base, acc) {
 }
 
 (async () => {
+  console.log('==> 1/6 校验 token');
   const me = await api('/user');
   const owner = me.login;
+  console.log('==> 2/6 读取仓库');
   const repo = await api('/repos/' + owner + '/' + REPO);
   const branch = repo.default_branch || 'main';
   const ref = await api('/repos/' + owner + '/' + REPO + '/git/ref/heads/' + branch);
@@ -76,11 +78,14 @@ function collect(dir, base, acc) {
   const files = collect(ROOT, '', []);
   console.log('==> 待上传', files.length, '个文件');
   const tree = [];
+  let uploaded = 0;
   for (const f of files) {
     const blob = await api('/repos/' + owner + '/' + REPO + '/git/blobs', {
       method: 'POST', body: { content: f.data.toString('base64'), encoding: 'base64' },
     });
     tree.push({ path: f.path, mode: '100644', type: 'blob', sha: blob.sha });
+    uploaded++;
+    if (uploaded % 10 === 0) console.log('   已上传', uploaded, '/', files.length);
   }
   const newTree = await api('/repos/' + owner + '/' + REPO + '/git/trees', {
     method: 'POST', body: { base_tree: parentCommit.tree.sha, tree },
