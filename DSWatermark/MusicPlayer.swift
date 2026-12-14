@@ -2,6 +2,71 @@ import SwiftUI
 import UIKit
 import AVKit
 
+/// Apple Music 风格进度条：细轨道 + 已播段 + 小圆点，可按住拖动
+struct MusicProgressBar: View {
+    let value: Double
+    let total: Double
+    let onSeek: (Double) -> Void
+
+    @State private var dragging = false
+    @State private var dragValue: Double = 0
+
+    private var safeTotal: Double { max(total, 0.01) }
+
+    private var displayValue: Double {
+        dragging ? dragValue : value
+    }
+
+    private var fraction: CGFloat {
+        CGFloat(min(max(displayValue / safeTotal, 0), 1))
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let width = geo.size.width
+            let thumb: CGFloat = dragging ? 16 : 11
+            let filled = max(thumb, width * fraction)
+
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(Color.white.opacity(0.24))
+                    .frame(height: 5)
+
+                Capsule()
+                    .fill(Color.white)
+                    .frame(width: filled, height: 5)
+
+                Circle()
+                    .fill(Color.white)
+                    .frame(width: thumb, height: thumb)
+                    .shadow(color: Color.black.opacity(0.3), radius: 3, x: 0, y: 1)
+                    .offset(x: min(max(width * fraction - thumb / 2, 0), width - thumb))
+                    .animation(.easeOut(duration: 0.12), value: dragging)
+            }
+            .frame(height: 22)
+            .frame(maxHeight: .infinity, alignment: .center)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { gesture in
+                        if !dragging {
+                            dragging = true
+                            dragValue = value
+                        }
+                        let ratio = min(max(gesture.location.x / max(width, 1), 0), 1)
+                        dragValue = Double(ratio) * safeTotal
+                    }
+                    .onEnded { _ in
+                        let target = dragValue
+                        onSeek(target)
+                        dragging = false
+                    }
+            )
+        }
+        .frame(height: 26)
+    }
+}
+
 struct MusicPlayerSheet: View {
     let title: String
     let coverURL: String?
@@ -16,8 +81,9 @@ struct MusicPlayerSheet: View {
     @State private var current: Double = 0
     @State private var duration: Double = 0
     @State private var coverImage: UIImage?
+    @State private var isDragging = false
 
-    private let timer = Timer.publish(every: 0.4, on: .main, in: .common).autoconnect()
+    private let timer = Timer.publish(every: 0.3, on: .main, in: .common).autoconnect()
 
     init(title: String, coverURL: String?, tracks: [VideoItem], startIndex: Int = 0) {
         self.title = title
@@ -36,129 +102,121 @@ struct MusicPlayerSheet: View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            // 模糊封面壁纸
+            // 封面模糊壁纸
             if let coverImage {
                 Image(uiImage: coverImage)
                     .resizable()
                     .scaledToFill()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipped()
-                    .blur(radius: 42)
-                    .overlay(Color.black.opacity(0.42))
+                    .blur(radius: 46)
+                    .overlay(Color.black.opacity(0.44))
                     .ignoresSafeArea()
             } else {
                 AppBackground()
             }
 
-            VStack(spacing: 16) {
-                HStack {
-                    Spacer()
-                    Button {
-                        stop()
-                        dismiss()
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(.white)
-                            .frame(width: 34, height: 34)
-                            .background(Color.black.opacity(0.35), in: Circle())
-                    }
-                    .buttonStyle(.plain)
-                }
-                .padding(.horizontal, 18)
-                .padding(.top, 8)
+            VStack(spacing: 0) {
+                topBar
 
-                Spacer(minLength: 4)
+                Spacer(minLength: 8)
 
                 // 当前音频封面
                 ZStack {
-                    RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
                         .fill(Color.white.opacity(0.10))
                     if let coverImage {
                         Image(uiImage: coverImage)
                             .resizable()
                             .scaledToFill()
-                            .frame(width: 250, height: 250)
-                            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                            .frame(width: 264, height: 264)
+                            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                     } else {
                         Image(systemName: "music.note")
-                            .font(.system(size: 64, weight: .semibold))
+                            .font(.system(size: 68, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.8))
                     }
                 }
-                .frame(width: 250, height: 250)
-                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-                .shadow(color: Color.black.opacity(0.5), radius: 26, x: 0, y: 14)
-                .scaleEffect(isPlaying ? 1.0 : 0.96)
-                .animation(.spring(response: 0.4, dampingFraction: 0.8), value: isPlaying)
+                .frame(width: 264, height: 264)
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .shadow(color: Color.black.opacity(0.55), radius: 30, x: 0, y: 16)
+                .scaleEffect(isPlaying ? 1.0 : 0.95)
+                .animation(.spring(response: 0.45, dampingFraction: 0.8), value: isPlaying)
 
+                Spacer(minLength: 12)
+
+                // 歌名 / 音质
                 VStack(spacing: 5) {
                     Text(title)
-                        .font(.system(size: 18, weight: .bold))
+                        .font(.system(size: 20, weight: .bold))
                         .foregroundStyle(.white)
                         .lineLimit(2)
                         .multilineTextAlignment(.center)
-                        .padding(.horizontal, 26)
+                        .padding(.horizontal, 24)
                     if let track = currentTrack {
-                        HStack(spacing: 6) {
-                            Text(track.quality)
-                            if tracks.count > 1 {
-                                Text("· \(index + 1)/\(tracks.count)")
-                            }
-                        }
-                        .font(.system(size: 11.5, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.6))
+                        Text(tracks.count > 1
+                             ? "\(track.quality) · \(index + 1)/\(tracks.count)"
+                             : track.quality)
+                            .font(.system(size: 12.5, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.62))
                     }
                 }
-                .padding(.top, 6)
 
-                // 进度条
+                // Apple Music 风格进度条 + 下方时间
                 VStack(spacing: 2) {
-                    Slider(value: Binding(get: { current }, set: { seek($0) }),
-                           in: 0...max(1, duration))
-                        .tint(.white)
+                    MusicProgressBar(value: current, total: duration, onSeek: { target in
+                        seek(target)
+                    })
+
                     HStack {
                         Text(formatTime(current))
+                            .font(.system(size: 11.5, weight: .medium, design: .monospaced))
                         Spacer()
                         Text(formatTime(duration))
+                            .font(.system(size: 11.5, weight: .medium, design: .monospaced))
                     }
-                    .font(.system(size: 11, weight: .medium, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.65))
+                    .foregroundStyle(.white.opacity(0.55))
                 }
                 .padding(.horizontal, 26)
-                .padding(.top, 6)
+                .padding(.top, 18)
 
                 // 控制：上一首 / 播放暂停 / 下一首
-                HStack(spacing: 40) {
-                    Button { previous() } label: {
+                HStack(spacing: 46) {
+                    Button {
+                        previous()
+                    } label: {
                         Image(systemName: "backward.fill")
-                            .font(.system(size: 26, weight: .semibold))
-                            .foregroundStyle(tracks.count > 1 ? .white : .white.opacity(0.28))
+                            .font(.system(size: 28, weight: .semibold))
+                            .foregroundStyle(tracks.count > 1 ? .white : .white.opacity(0.25))
                             .frame(width: 52, height: 52)
                     }
                     .buttonStyle(.plain)
                     .disabled(tracks.count <= 1)
 
-                    Button { toggle() } label: {
+                    Button {
+                        toggle()
+                    } label: {
                         Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                            .font(.system(size: 76))
+                            .font(.system(size: 80))
                             .foregroundStyle(.white)
-                            .shadow(color: Color.black.opacity(0.35), radius: 12, x: 0, y: 6)
+                            .shadow(color: Color.black.opacity(0.35), radius: 14, x: 0, y: 7)
                     }
                     .buttonStyle(.plain)
 
-                    Button { next() } label: {
+                    Button {
+                        next()
+                    } label: {
                         Image(systemName: "forward.fill")
-                            .font(.system(size: 26, weight: .semibold))
-                            .foregroundStyle(tracks.count > 1 ? .white : .white.opacity(0.28))
+                            .font(.system(size: 28, weight: .semibold))
+                            .foregroundStyle(tracks.count > 1 ? .white : .white.opacity(0.25))
                             .frame(width: 52, height: 52)
                     }
                     .buttonStyle(.plain)
                     .disabled(tracks.count <= 1)
                 }
-                .padding(.top, 4)
+                .padding(.top, 22)
 
-                Spacer(minLength: 10)
+                Spacer(minLength: 22)
             }
         }
         .onAppear {
@@ -169,9 +227,39 @@ struct MusicPlayerSheet: View {
         .onReceive(timer) { _ in updateProgress() }
     }
 
+    private var topBar: some View {
+        ZStack {
+            Text("正在播放")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.7))
+
+            HStack {
+                Button {
+                    stop()
+                    dismiss()
+                } label: {
+                    HStack(spacing: 3) {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 16, weight: .semibold))
+                        Text("返回")
+                            .font(.system(size: 15, weight: .medium))
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.vertical, 6)
+                    .padding(.trailing, 8)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
+                Spacer()
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+    }
+
     private func loadCover() {
-        if let coverImage { _ = coverImage; return }
-        guard let coverURL, !coverURL.isEmpty else { return }
+        guard coverImage == nil, let coverURL, !coverURL.isEmpty else { return }
         Task {
             let image = await QRImageLoader.load(coverURL, maxPixel: 900)
             await MainActor.run { coverImage = image }
@@ -218,15 +306,18 @@ struct MusicPlayerSheet: View {
 
     private func seek(_ value: Double) {
         guard let player else { return }
-        let time = CMTime(seconds: value, preferredTimescale: 600)
+        let clamped = min(max(value, 0), max(duration, 0))
+        let time = CMTime(seconds: clamped, preferredTimescale: 600)
         player.seek(to: time)
-        current = value
+        current = clamped
     }
 
     private func updateProgress() {
         guard let player else { return }
         let time = CMTimeGetSeconds(player.currentTime())
-        if time.isFinite { current = max(0, time) }
+        if time.isFinite && !isDragging {
+            current = max(0, time)
+        }
         if let itemDuration = player.currentItem?.duration {
             let seconds = CMTimeGetSeconds(itemDuration)
             if seconds.isFinite && seconds > 0 { duration = seconds }
