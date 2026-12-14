@@ -9,6 +9,8 @@ struct SettingsView: View {
     @AppStorage("autoClipboard") private var autoClipboard = true
     @AppStorage("autoSave") private var autoSave = false
     @AppStorage("appearance") private var appearance = "dark"
+    @AppStorage("sourceMode") private var sourceMode = "auto"
+    @AppStorage("liveBase") private var liveBase = LiveAPI.defaultBase
 
     @State private var showAbout = false
     @State private var showKeyEditor = false
@@ -44,6 +46,42 @@ struct SettingsView: View {
                         detail: apiBase.contains("qsy.ink") ? "默认线路" : "自定义") {
                         apiBase = DouyinAPI.defaultBase
                         toast.show("已恢复默认接口")
+                    }
+                }
+
+                section(title: "解析线路") {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(spacing: 12) {
+                            iconBadge("arrow.triangle.branch", DSTheme.accent)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("优先接口")
+                                    .font(.system(size: 15, weight: .medium))
+                                    .foregroundStyle(.white.opacity(0.9))
+                                Text("自动 = 主接口失败后自动切备用接口")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(.white.opacity(0.35))
+                            }
+                            Spacer(minLength: 8)
+                        }
+                        Picker("优先接口", selection: $sourceMode) {
+                            Text("自动").tag("auto")
+                            Text("主接口").tag("primary")
+                            Text("备用接口").tag("backup")
+                        }
+                        .pickerStyle(.segmented)
+                    }
+                    .padding(.vertical, 4)
+                    divider
+                    row(icon: "externaldrive.connected.to.line.below", tint: DSTheme.accent2,
+                        title: "备用接口", detail: "pan.hlywlkjj.cn") {
+                        UIPasteboard.general.string = DouyinAPI.backupBase
+                        toast.show("备用接口地址已复制")
+                    }
+                    divider
+                    row(icon: "dot.radiowaves.left.and.right", tint: DSTheme.accent,
+                        title: "直播接口", detail: "pan.hlywlkjj.cn") {
+                        UIPasteboard.general.string = liveBase
+                        toast.show("直播接口地址已复制")
                     }
                 }
 
@@ -229,6 +267,8 @@ struct SettingsView: View {
         autoClipboard = true
         autoSave = false
         appearance = "dark"
+        sourceMode = "auto"
+        liveBase = LiveAPI.defaultBase
         HistoryStore.clear()
         toast.show("已恢复默认设置")
     }
@@ -262,7 +302,7 @@ struct AboutSheet: View {
                             Text("软件说明")
                                 .font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(DSTheme.accent)
-                            Text("输入或粘贴抖音分享链接，解析出无水印视频与封面，支持保存到相册、复制直链与系统分享。")
+                            Text("粘贴抖音分享文案即可自动识别链接，解析出无水印视频与封面，支持保存相册、复制直链、系统分享；\n另支持抖音直播间拉流地址提取（HLS / FLV / RTMP）。\n视频解析走主接口 + 备用接口双线路，主接口失败自动切换。")
                                 .font(.system(size: 13))
                                 .foregroundStyle(.white.opacity(0.75))
                                 .fixedSize(horizontal: false, vertical: true)

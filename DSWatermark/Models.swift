@@ -21,6 +21,7 @@ struct ParseResult: Identifiable {
     var videos: [VideoItem]
     var images: [String]
     var vid: String?
+    var source: String = ""
 
     var best: VideoItem? { videos.first }
     var isImagePost: Bool { videos.isEmpty && !images.isEmpty }

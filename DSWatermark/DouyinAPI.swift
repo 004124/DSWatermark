@@ -33,7 +33,20 @@ enum ParseLog {
 
 struct DouyinAPI {
     static let defaultBase = "https://api.qsy.ink/api/douyin"
+    static let backupBase = "https://pan.hlywlkjj.cn/sph/index.php"
     static let defaultKey = "DYYY"
+
+    enum SourceKind: String {
+        case primary
+        case backup
+
+        var title: String {
+            switch self {
+            case .primary: return "主接口"
+            case .backup: return "备用接口"
+            }
+        }
+    }
 
     static let userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1"
 
@@ -96,19 +109,66 @@ struct DouyinAPI {
         return false
     }
 
-    static func parse(text: String, key: String, base: String) async throws -> ParseResult {
+    /// 统一入口：mode = auto / primary / backup
+    static func parse(text: String, key: String, primaryBase: String, mode: String) async throws -> ParseResult {
         let input = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !input.isEmpty else { throw ParseError.emptyLink }
         guard let link = extractLink(from: input) else { throw ParseError.badLink }
 
-        guard var comps = URLComponents(string: base.trimmingCharacters(in: .whitespaces)) else {
+        var sources: [SourceKind]
+        switch mode {
+        case "primary": sources = [.primary]
+        case "backup": sources = [.backup]
+        default: sources = [.primary, .backup]
+        }
+
+        var lastError: Error?
+        var notes: [String] = []
+        for kind in sources {
+            do {
+                let result = try await parseOnce(link: link, key: key, primaryBase: primaryBase, kind: kind)
+                if var last = ParseLog.last {
+                    last.note = notes.joined(separator: " | ") + " | 成功: " + kind.title
+                    ParseLog.last = last
+                }
+                return ParseResult(title: result.title,
+                                   cover: result.cover,
+                                   videos: result.videos,
+                                   images: result.images,
+                                   vid: result.vid,
+                                   source: kind.title)
+            } catch {
+                lastError = error
+                notes.append(kind.title + " 失败: " + error.localizedDescription)
+            }
+        }
+        if var last = ParseLog.last {
+            last.note = notes.joined(separator: " | ")
+            ParseLog.last = last
+        }
+        throw lastError ?? ParseError.noVideo
+    }
+
+    static func requestURL(link: String, key: String, primaryBase: String, kind: SourceKind) -> URL? {
+        switch kind {
+        case .primary:
+            guard var comps = URLComponents(string: primaryBase.trimmingCharacters(in: .whitespaces)) else { return nil }
+            comps.queryItems = [
+                URLQueryItem(name: "key", value: key.trimmingCharacters(in: .whitespaces)),
+                URLQueryItem(name: "url", value: link)
+            ]
+            return comps.url
+        case .backup:
+            guard var comps = URLComponents(string: backupBase) else { return nil }
+            comps.queryItems = [URLQueryItem(name: "dy", value: link)]
+            return comps.url
+        }
+    }
+
+    private static func parseOnce(link: String, key: String, primaryBase: String, kind: SourceKind) async throws -> ParseResult {
+        guard let url = requestURL(link: link, key: key, primaryBase: primaryBase, kind: kind) else {
             throw ParseError.badLink
         }
-        comps.queryItems = [
-            URLQueryItem(name: "key", value: key.trimmingCharacters(in: .whitespaces)),
-            URLQueryItem(name: "url", value: link)
-        ]
-        guard let url = comps.url else { throw ParseError.badLink }
 
         var request = URLRequest(url: url)
         request.timeoutInterval = 25
@@ -117,12 +177,12 @@ struct DouyinAPI {
 
         var diag = ParseDiagnostics()
         diag.requestURL = url.absoluteString
+        diag.note = "线路: " + kind.title
 
         var data: Data?
         var response: URLResponse?
         var lastError: Error?
 
-        // 网络抖动重试一次
         for attempt in 0..<2 {
             do {
                 let (d, r) = try await URLSession.shared.data(for: request)
@@ -132,8 +192,8 @@ struct DouyinAPI {
                 break
             } catch {
                 lastError = error
-                diag.note = "第 \(attempt + 1) 次请求失败：\(error.localizedDescription)"
-                if attempt == 0 { try? await Task.sleep(nanoseconds: 700_000_000) }
+                diag.note = "线路: " + kind.title + " · 第 \(attempt + 1) 次请求失败"
+                if attempt == 0 { try? await Task.sleep(nanoseconds: 600_000_000) }
             }
         }
 
@@ -146,16 +206,13 @@ struct DouyinAPI {
             throw ParseError.network("没有响应")
         }
 
-        if let http = response as? HTTPURLResponse {
-            diag.httpStatus = http.statusCode
-        }
-        diag.rawResponse = String(data: data, encoding: .utf8) ?? "<\(data.count) 字节，非 UTF-8>"
+        if let http = response as? HTTPURLResponse { diag.httpStatus = http.statusCode }
+        diag.rawResponse = String(data: data, encoding: .utf8) ?? "<\(data.count) 字节>"
 
         guard let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
             ParseLog.last = diag
             throw ParseError.server("返回的不是 JSON（HTTP \(diag.httpStatus)）")
         }
-
         if let code = root["code"] as? Int, code != 200 {
             ParseLog.last = diag
             let msg = (root["msg"] as? String) ?? "解析失败"
@@ -184,7 +241,7 @@ struct DouyinAPI {
                     guard !seenVideos.contains(u) else { continue }
                     seenVideos.insert(u)
                     let size = (raw["size"] as? NSNumber)?.int64Value
-                    let quality = (raw["quality"] as? String) ?? qualityLabel(index: videos.count)
+                    let quality = (raw["quality"] as? String) ?? (raw["level"] as? String) ?? qualityLabel(index: videos.count)
                     videos.append(VideoItem(url: u, quality: quality, size: size))
                 } else if isImageURL(u) {
                     if !seenImages.contains(u) { seenImages.insert(u); images.append(u) }
@@ -215,9 +272,9 @@ struct DouyinAPI {
             throw ParseError.noVideo
         }
 
-        diag.note = "videos=\(videos.count) images=\(images.count)"
+        diag.note = "线路: " + kind.title + " · videos=\(videos.count) images=\(images.count)"
         ParseLog.last = diag
-        return ParseResult(title: title, cover: cover, videos: videos, images: images, vid: vid)
+        return ParseResult(title: title, cover: cover, videos: videos, images: images, vid: vid, source: kind.title)
     }
 
     private static func qualityLabel(index: Int) -> String {

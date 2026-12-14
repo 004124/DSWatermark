@@ -9,6 +9,8 @@ struct HomeView: View {
     @AppStorage("apiBase") private var apiBase = DouyinAPI.defaultBase
     @AppStorage("autoClipboard") private var autoClipboard = true
     @AppStorage("autoSave") private var autoSave = false
+    @AppStorage("sourceMode") private var sourceMode = "auto"
+    @State private var mode: HomeMode = .video
 
     @State private var text = ""
     @State private var isLoading = false
@@ -25,38 +27,18 @@ struct HomeView: View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 16) {
                 header
-                inputCard
-                GradientButton(title: isLoading ? "解析中…" : "开始解析",
-                               systemImage: "wand.and.stars",
-                               isLoading: isLoading,
-                               enabled: !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                               action: parse)
+                modeSwitch
 
-                if let diag, result == nil {
-                    failureBar(diag)
+                if mode == .video {
+                    videoSection
+                } else {
+                    LiveSection()
+                    Text("直播拉流地址有时效，提取后请尽快播放或下载")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.white.opacity(0.32))
                 }
 
-                if let result {
-                    ResultCard(result: result,
-                               busyID: busyID,
-                               onPreview: { url in previewURL = url },
-                               onSaveVideo: saveVideo,
-                               onSaveCover: saveCover,
-                               onCopy: { value in
-                                   UIPasteboard.general.string = value
-                                   toast.show("已复制到剪贴板")
-                               },
-                               onShare: { url in
-                                   shareItems = [url]
-                                   showShare = true
-                               })
-                    .transition(.asymmetric(insertion: .scale(scale: 0.94).combined(with: .opacity),
-                                            removal: .opacity))
-                } else if !history.isEmpty {
-                    historyCard
-                }
-
-                Text("当前支持抖音 · 解析服务由第三方接口提供")
+                Text(mode == .video ? "当前支持抖音 · 视频解析主备双线路" : "直播支持 HLS / FLV / RTMP")
                     .font(.system(size: 11))
                     .foregroundStyle(.white.opacity(0.32))
                     .padding(.top, 4)
@@ -75,6 +57,42 @@ struct HomeView: View {
         }
         .sheet(isPresented: $showDiag) {
             DiagSheet(diag: diag ?? ParseDiagnostics())
+        }
+    }
+
+    private var videoSection: some View {
+        VStack(spacing: 16) {
+            inputCard
+
+            GradientButton(title: isLoading ? "解析中…" : "开始解析",
+                           systemImage: "wand.and.stars",
+                           isLoading: isLoading,
+                           enabled: !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                           action: parse)
+
+            if let diag, result == nil {
+                failureBar(diag)
+            }
+
+            if let result {
+                ResultCard(result: result,
+                           busyID: busyID,
+                           onPreview: { url in previewURL = url },
+                           onSaveVideo: saveVideo,
+                           onSaveCover: saveCover,
+                           onCopy: { value in
+                               UIPasteboard.general.string = value
+                               toast.show("已复制到剪贴板")
+                           },
+                           onShare: { url in
+                               shareItems = [url]
+                               showShare = true
+                           })
+                .transition(.asymmetric(insertion: .scale(scale: 0.94).combined(with: .opacity),
+                                        removal: .opacity))
+            } else if !history.isEmpty {
+                historyCard
+            }
         }
     }
 
@@ -99,6 +117,37 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 8)
+    }
+
+    private var modeSwitch: some View {
+        HStack(spacing: 5) {
+            ForEach(HomeMode.allCases) { item in
+                Button {
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.85)) { mode = item }
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: item.icon)
+                            .font(.system(size: 12, weight: .bold))
+                        Text(item.title)
+                            .font(.system(size: 13, weight: .semibold))
+                    }
+                    .foregroundStyle(mode == item ? Color.black.opacity(0.85) : Color.white.opacity(0.55))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 9)
+                    .background {
+                        if mode == item {
+                            Capsule().fill(DSTheme.gradient)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(4)
+        .background(Color.white.opacity(0.06), in: Capsule())
+        .overlay {
+            Capsule().strokeBorder(Color.white.opacity(0.1), lineWidth: 1)
+        }
     }
 
     private func failureBar(_ d: ParseDiagnostics) -> some View {
@@ -249,7 +298,7 @@ struct HomeView: View {
 
         Task {
             do {
-                let parsed = try await DouyinAPI.parse(text: input, key: apiKey, base: apiBase)
+                let parsed = try await DouyinAPI.parse(text: input, key: apiKey, primaryBase: apiBase, mode: sourceMode)
                 let link = DouyinAPI.extractLink(from: input) ?? input
                 let newHistory = HistoryStore.add(link: link, title: parsed.title, cover: parsed.cover)
                 await MainActor.run {
@@ -399,6 +448,28 @@ struct DiagSheet: View {
         .overlay {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(Color.white.opacity(0.1), lineWidth: 1)
+        }
+    }
+}
+
+
+enum HomeMode: String, CaseIterable, Identifiable {
+    case video
+    case live
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .video: return "视频解析"
+        case .live: return "直播拉流"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .video: return "play.rectangle.fill"
+        case .live: return "dot.radiowaves.left.and.right"
         }
     }
 }
