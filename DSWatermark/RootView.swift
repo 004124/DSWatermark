@@ -49,6 +49,7 @@ struct RootView: View {
 struct TabBar: View {
     @Binding var selection: AppTab
     @Environment(\.colorScheme) private var scheme
+    @Namespace private var dockNamespace
 
     var body: some View {
         HStack(spacing: 0) {
@@ -83,11 +84,35 @@ struct TabBar: View {
                     .font(.system(size: 17, weight: .semibold))
                     .frame(height: 20)
                 Text(item.title)
-                    .font(.system(size: 10.5, weight: isSelected ? .bold : .medium))
+                    .font(.system(size: 10.5, weight: isSelected ? .semibold : .medium))
             }
-            .foregroundStyle(isSelected ? DSTheme.accent : Color.primary.opacity(0.45))
+            .foregroundStyle(isSelected ? DSTheme.systemBlue : Color.primary.opacity(0.45))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
+            .background {
+                if isSelected {
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: scheme == .light
+                                    ? [Color.white.opacity(1.0), Color.white.opacity(0.55)]
+                                    : [Color.white.opacity(0.22), Color.white.opacity(0.03)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                        .overlay {
+                            Capsule()
+                                .strokeBorder(
+                                    Color.white.opacity(scheme == .light ? 0.95 : 0.22),
+                                    lineWidth: 1
+                                )
+                        }
+                        .shadow(color: Color.black.opacity(scheme == .light ? 0.06 : 0.18),
+                                radius: 6, x: 0, y: 2)
+                        .matchedGeometryEffect(id: "dockSelection", in: dockNamespace)
+                }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

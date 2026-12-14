@@ -16,6 +16,24 @@ enum DSTheme {
     })
     static let ink = Color(red: 0.03, green: 0.035, blue: 0.06)
 
+    /// 品牌色：固定亮青→亮粉，不随深浅色变化，图标牌在两种模式下长得一样
+    static let brand = Color(red: 0.36, green: 0.92, blue: 0.94)
+    static let brand2 = Color(red: 0.99, green: 0.36, blue: 0.56)
+    static let brandInk = Color(red: 0.04, green: 0.06, blue: 0.10)
+
+    static var brandGradient: LinearGradient {
+        LinearGradient(colors: [brand, brand2],
+                       startPoint: .topLeading,
+                       endPoint: .bottomTrailing)
+    }
+
+    /// iOS App Store 那种蓝
+    static let systemBlue = Color(UIColor { trait in
+        trait.userInterfaceStyle == .dark
+            ? UIColor(red: 0.04, green: 0.52, blue: 1.00, alpha: 1.0)
+            : UIColor(red: 0.00, green: 0.478, blue: 1.00, alpha: 1.0)
+    })
+
     static var gradient: LinearGradient {
         LinearGradient(colors: [accent, accent2],
                        startPoint: .topLeading,

@@ -102,9 +102,10 @@ struct HomeView: View {
             HStack(spacing: 10) {
                 Image(systemName: "play.slash.fill")
                     .font(.system(size: 20, weight: .bold))
-                    .foregroundStyle(Color.black.opacity(0.85))
+                    .foregroundStyle(DSTheme.brandInk)
                     .frame(width: 40, height: 40)
-                    .background(DSTheme.gradient, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    .background(DSTheme.brandGradient, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    .shadow(color: DSTheme.brand.opacity(0.30), radius: 8, x: 0, y: 3)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Greasy助手")
                         .font(.system(size: 26, weight: .heavy))
@@ -134,12 +135,22 @@ struct HomeView: View {
                         Text(item.title)
                             .font(.system(size: 13, weight: .semibold))
                     }
-                    .foregroundStyle(mode == item ? Color.black.opacity(0.85) : Color.primary.opacity(0.55))
+                    .foregroundStyle(mode == item ? DSTheme.systemBlue : Color.primary.opacity(0.55))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 9)
                     .background {
                         if mode == item {
-                            Capsule().fill(DSTheme.gradient)
+                            Capsule()
+                                .fill(
+                                    LinearGradient(
+                                        colors: [DSTheme.systemBlue.opacity(0.24), DSTheme.systemBlue.opacity(0.04)],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                                .overlay {
+                                    Capsule().strokeBorder(DSTheme.systemBlue.opacity(0.26), lineWidth: 1)
+                                }
                         }
                     }
                 }
@@ -205,12 +216,12 @@ struct HomeView: View {
                             Text("粘贴")
                         }
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(DSTheme.accent)
+                        .foregroundStyle(DSTheme.systemBlue)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .background(DSTheme.accent.opacity(0.16), in: Capsule())
+                        .background(DSTheme.systemBlue.opacity(0.15), in: Capsule())
                         .overlay {
-                            Capsule().strokeBorder(DSTheme.accent.opacity(0.28), lineWidth: 1)
+                            Capsule().strokeBorder(DSTheme.systemBlue.opacity(0.28), lineWidth: 1)
                         }
                     }
                     if !text.isEmpty {

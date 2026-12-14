@@ -67,12 +67,12 @@ struct LiveSection: View {
                             Text("粘贴")
                         }
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(DSTheme.accent)
+                        .foregroundStyle(DSTheme.systemBlue)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .background(DSTheme.accent.opacity(0.16), in: Capsule())
+                        .background(DSTheme.systemBlue.opacity(0.15), in: Capsule())
                         .overlay {
-                            Capsule().strokeBorder(DSTheme.accent.opacity(0.28), lineWidth: 1)
+                            Capsule().strokeBorder(DSTheme.systemBlue.opacity(0.28), lineWidth: 1)
                         }
                     }
                     if !text.isEmpty {

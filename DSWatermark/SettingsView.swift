@@ -166,10 +166,10 @@ struct SettingsView: View {
             HStack(spacing: 14) {
                 Image(systemName: "play.slash.fill")
                     .font(.system(size: 24, weight: .bold))
-                    .foregroundStyle(Color.black.opacity(0.85))
+                    .foregroundStyle(DSTheme.brandInk)
                     .frame(width: 58, height: 58)
-                    .background(DSTheme.gradient, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .shadow(color: DSTheme.accent.opacity(0.28), radius: 12, y: 5)
+                    .background(DSTheme.brandGradient, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .shadow(color: DSTheme.brand.opacity(0.28), radius: 12, y: 5)
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Greasy助手")
@@ -292,10 +292,10 @@ struct AboutSheet: View {
                 VStack(spacing: 16) {
                     Image(systemName: "play.slash.fill")
                         .font(.system(size: 30, weight: .bold))
-                        .foregroundStyle(Color.black.opacity(0.85))
+                        .foregroundStyle(DSTheme.brandInk)
                         .frame(width: 78, height: 78)
-                        .background(DSTheme.gradient, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                        .shadow(color: DSTheme.accent.opacity(0.3), radius: 16, y: 8)
+                        .background(DSTheme.brandGradient, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .shadow(color: DSTheme.brand.opacity(0.3), radius: 16, y: 8)
                         .padding(.top, 32)
 
                     Text("Greasy助手")
