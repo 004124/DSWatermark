@@ -485,3 +485,55 @@ enum HomeMode: String, CaseIterable, Identifiable {
         }
     }
 }
+
+struct DiagSheet: View {
+    let diag: ParseDiagnostics
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                AppBackground()
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        block("请求地址", diag.requestURL)
+                        block("HTTP 状态", String(diag.httpStatus))
+                        if !diag.note.isEmpty {
+                            block("备注", diag.note)
+                        }
+                        block("接口原始返回", diag.rawResponse.isEmpty ? "（空）" : diag.rawResponse)
+                    }
+                    .padding(18)
+                }
+            }
+            .navigationTitle("解析诊断")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("关闭") { dismiss() }
+                        .foregroundStyle(DSTheme.systemBlue)
+                }
+            }
+        }
+    }
+
+    private func block(_ title: String, _ body: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(DSTheme.systemBlue)
+            Text(body)
+                .font(.system(size: 11.5, design: .monospaced))
+                .foregroundStyle(Color.primary.opacity(0.75))
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
+        }
+    }
+}
