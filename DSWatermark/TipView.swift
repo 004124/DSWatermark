@@ -1,6 +1,5 @@
 import SwiftUI
 import UIKit
-import PhotosUI
 
 struct TipSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -84,7 +83,6 @@ struct QRCard: View {
     let tint: Color
 
     @State private var image: UIImage?
-    @State private var pickerItem: PhotosPickerItem?
 
     var body: some View {
         GlassCard(padding: 16, corner: 22, style: .solid, shadow: false) {
@@ -112,37 +110,20 @@ struct QRCard: View {
                                 .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
                         }
                 } else {
-                    PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
-                        VStack(spacing: 8) {
-                            Image(systemName: "qrcode.viewfinder")
-                                .font(.system(size: 34, weight: .light))
-                                .foregroundStyle(DSTheme.systemBlue)
-                            Text("从相册选择\(title)赞赏码")
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundStyle(DSTheme.systemBlue)
-                            Text("选好后会存在本机，下次打开直接显示")
-                                .font(.system(size: 10.5))
-                                .foregroundStyle(Color.primary.opacity(0.4))
-                        }
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 168)
-                        .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .strokeBorder(DSTheme.systemBlue.opacity(0.25),
-                                              style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
-                        }
+                    VStack(spacing: 8) {
+                        Image(systemName: "qrcode")
+                            .font(.system(size: 34, weight: .light))
+                            .foregroundStyle(Color.primary.opacity(0.25))
+                        Text("赞赏码加载失败")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(Color.primary.opacity(0.45))
                     }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 168)
+                    .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
 
                 HStack(spacing: 14) {
-                    if image != nil {
-                        PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
-                            Text("更换图片")
-                                .font(.system(size: 11.5, weight: .semibold))
-                                .foregroundStyle(DSTheme.systemBlue)
-                        }
-                    }
                     Text("长按图片可保存或转发")
                         .font(.system(size: 10.5))
                         .foregroundStyle(Color.primary.opacity(0.35))
@@ -151,21 +132,6 @@ struct QRCard: View {
             }
         }
         .onAppear { image = loadImage() }
-        .onChange(of: pickerItem) { item in
-            guard let item else { return }
-            Task {
-                guard let data = try? await item.loadTransferable(type: Data.self),
-                      let picked = UIImage(data: data) else { return }
-                save(picked)
-                await MainActor.run { image = picked }
-            }
-        }
-    }
-
-    private func save(_ picture: UIImage) {
-        guard let data = picture.jpegData(compressionQuality: 0.95),
-              let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
-        try? data.write(to: docs.appendingPathComponent("\(name).jpg"))
     }
 
     private func loadImage() -> UIImage? {
