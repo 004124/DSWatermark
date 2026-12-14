@@ -14,9 +14,13 @@ const API = 'https://api.github.com';
 if (!TOKEN) { console.error('缺 GITHUB_TOKEN'); process.exit(1); }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const raceTimeout = (promise, ms) => Promise.race([
+  promise,
+  new Promise((_, reject) => setTimeout(() => reject(new Error('request timeout ' + ms + 'ms')), ms)),
+]);
 async function api(p, opts = {}) {
   const tryOnce = async () => {
-    const res = await fetch(API + p, {
+    const res = await raceTimeout(fetch(API + p, {
       method: opts.method || 'GET',
       headers: {
         Authorization: 'Bearer ' + TOKEN,
@@ -26,8 +30,7 @@ async function api(p, opts = {}) {
         ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
       },
       body: opts.body ? JSON.stringify(opts.body) : undefined,
-      signal: AbortSignal.timeout(25000),
-    });
+    }), 15000);
     const t = await res.text();
     let j = null; try { j = t ? JSON.parse(t) : null; } catch (_) {}
     if (!res.ok) {
