@@ -44,12 +44,6 @@ struct SettingsView: View {
                     toggleRow(icon: "arrow.down.to.line.circle.fill", tint: DSTheme.systemBlue,
                               title: "解析后自动保存", subtitle: "自动把无水印视频存进相册",
                               value: $autoSave)
-                    divider
-                    row(icon: "server.rack", tint: DSTheme.systemBlue, title: "接口地址",
-                        detail: apiBase.contains("qsy.ink") ? "默认线路" : "自定义") {
-                        apiBase = DouyinAPI.defaultBase
-                        toast.show("已恢复默认接口")
-                    }
                 }
 
                 section(title: "解析线路") {
@@ -154,12 +148,15 @@ struct SettingsView: View {
         }
         .fullScreenCover(isPresented: $showAbout) {
             AboutSheet(version: version)
+                .pageEntrance()
         }
         .fullScreenCover(isPresented: $showTip) {
             TipSheet()
+                .pageEntrance()
         }
         .fullScreenCover(isPresented: $showHistory) {
             HistorySheet()
+                .pageEntrance()
                 .onDisappear { historyCount = HistoryStore.load().count }
         }
         .fullScreenCover(isPresented: $showKeyEditor) {
@@ -167,6 +164,7 @@ struct SettingsView: View {
                 apiKey = draftKey.trimmingCharacters(in: .whitespacesAndNewlines)
                 toast.show("密钥已更新")
             }
+            .pageEntrance()
         }
     }
 

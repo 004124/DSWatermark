@@ -52,13 +52,14 @@ struct HomeView: View {
         .onAppear { fillFromClipboard() }
         .fullScreenCover(isPresented: Binding(get: { previewURL != nil },
                                              set: { if !$0 { previewURL = nil } })) {
-            if let url = previewURL { PlayerSheet(url: url) }
+            if let url = previewURL { PlayerSheet(url: url).pageEntrance() }
         }
         .sheet(isPresented: $showShare) {
             ShareSheet(items: shareItems)
         }
         .fullScreenCover(isPresented: $showDiag) {
             DiagSheet(diag: diag ?? ParseDiagnostics())
+                .pageEntrance()
         }
     }
 

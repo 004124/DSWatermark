@@ -60,11 +60,11 @@ struct TipSheet: View {
 
     private let items: [QRTarget] = [
         QRTarget(title: "微信赞赏",
-                 subtitle: "点一下保存赞赏码到相册",
+                 subtitle: "赞赏请个咖啡",
                  urlString: "https://ab.tizkornews.top/WeChat.JPG",
                  brand: .wechat),
         QRTarget(title: "支付宝",
-                 subtitle: "点一下保存赞赏码到相册",
+                 subtitle: "赞赏请个咖啡",
                  urlString: "https://ab.tizkornews.top/zfb.jpg",
                  brand: .alipay)
     ]

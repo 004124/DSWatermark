@@ -44,10 +44,11 @@ struct LiveSection: View {
         }
         .fullScreenCover(isPresented: $showDiag) {
             DiagSheet(diag: diag ?? ParseDiagnostics())
+                .pageEntrance()
         }
         .fullScreenCover(isPresented: Binding(get: { previewURL != nil },
                                              set: { if !$0 { previewURL = nil } })) {
-            if let url = previewURL { PlayerSheet(url: url) }
+            if let url = previewURL { PlayerSheet(url: url).pageEntrance() }
         }
     }
 
