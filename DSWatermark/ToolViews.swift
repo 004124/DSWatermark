@@ -677,11 +677,18 @@ struct ColorPickTool: View {
     @State private var image: UIImage?
     @State private var picked: UIColor?
     @State private var hex = ""
+    @State private var rgbText = ""
+    @State private var dragPoint: CGPoint?
 
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                PickImageButton(image: $image, title: "选择图片")
+                PickImageButton(image: $image, title: "选择图片") { _ in
+                    picked = nil
+                    hex = ""
+                    rgbText = ""
+                    dragPoint = nil
+                }
 
                 if let image {
                     GeometryReader { geo in
@@ -692,31 +699,42 @@ struct ColorPickTool: View {
                         let origin = CGPoint(x: (container.width - drawn.width) / 2,
                                              y: (container.height - drawn.height) / 2)
 
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: container.width, height: container.height)
-                            .contentShape(Rectangle())
-                            .onTapGesture(coordinateSpace: .local) { location in
-                                let px = (location.x - origin.x) / scale
-                                let py = (location.y - origin.y) / scale
-                                guard px >= 0, py >= 0, px < image.size.width, py < image.size.height else { return }
-                                if let color = ImageOps.pixelColor(image, at: CGPoint(x: px, y: py)) {
-                                    picked = color
-                                    hex = hexString(color)
-                                }
+                        ZStack(alignment: .topLeading) {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: container.width, height: container.height)
+
+                            if let dragPoint, let picked {
+                                eyedropper(color: picked)
+                                    .position(x: clampX(dragPoint.x, container.width),
+                                              y: max(46, dragPoint.y - 84))
+                                    .allowsHitTesting(false)
                             }
+                        }
+                        .frame(width: container.width, height: container.height)
+                        .contentShape(Rectangle())
+                        .gesture(
+                            DragGesture(minimumDistance: 0, coordinateSpace: .local)
+                                .onChanged { value in
+                                    dragPoint = value.location
+                                    sample(value.location, image: image, scale: scale, origin: origin)
+                                }
+                                .onEnded { _ in
+                                    dragPoint = nil
+                                }
+                        )
                     }
-                    .frame(height: 300)
+                    .frame(height: 330)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
                     }
 
-                    Text("点图片任意位置取色")
+                    Label("按住图片拖动吸管，吸管指到哪就取哪里的颜色", systemImage: "eyedropper")
                         .font(.system(size: 11))
-                        .foregroundStyle(Color.primary.opacity(0.4))
+                        .foregroundStyle(Color.primary.opacity(0.42))
 
                     if let picked {
                         HStack(spacing: 12) {
@@ -731,7 +749,7 @@ struct ColorPickTool: View {
                                 Text(hex)
                                     .font(.system(size: 17, weight: .bold, design: .monospaced))
                                     .foregroundStyle(Color.primary)
-                                Text("RGB \(rgbText(picked))")
+                                Text("RGB \(rgbText)")
                                     .font(.system(size: 11, design: .monospaced))
                                     .foregroundStyle(Color.primary.opacity(0.45))
                             }
@@ -753,12 +771,44 @@ struct ColorPickTool: View {
                         .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
                 } else {
-                    ToolPreviewBox(image: nil, placeholder: "选一张图片，点图片任意位置取色")
+                    ToolPreviewBox(image: nil, placeholder: "选一张图片，按住拖动悬浮吸管取色")
                 }
             }
             .padding(.horizontal, toolHorizontalPadding)
             .padding(.vertical, 16)
         }
+    }
+
+    private func eyedropper(color: UIColor) -> some View {
+        VStack(spacing: -4) {
+            Image(systemName: "eyedropper")
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 30, height: 30)
+                .background(DSTheme.systemBlue, in: Circle())
+                .shadow(color: Color.black.opacity(0.25), radius: 4, x: 0, y: 2)
+
+            ZStack {
+                Circle().fill(Color(uiColor: color))
+                Circle().strokeBorder(Color.white, lineWidth: 3)
+            }
+            .frame(width: 54, height: 54)
+            .shadow(color: Color.black.opacity(0.3), radius: 8, x: 0, y: 3)
+        }
+    }
+
+    private func clampX(_ x: CGFloat, _ width: CGFloat) -> CGFloat {
+        min(max(x, 34), max(34, width - 34))
+    }
+
+    private func sample(_ location: CGPoint, image: UIImage, scale: CGFloat, origin: CGPoint) {
+        let px = (location.x - origin.x) / scale
+        let py = (location.y - origin.y) / scale
+        guard px >= 0, py >= 0, px < image.size.width, py < image.size.height else { return }
+        guard let color = ImageOps.pixelColor(image, at: CGPoint(x: px, y: py)) else { return }
+        picked = color
+        hex = hexString(color)
+        rgbText = rgb(color)
     }
 
     private func components(_ color: UIColor) -> (CGFloat, CGFloat, CGFloat) {
@@ -772,7 +822,7 @@ struct ColorPickTool: View {
         return String(format: "#%02X%02X%02X", Int(round(r * 255)), Int(round(g * 255)), Int(round(b * 255)))
     }
 
-    private func rgbText(_ color: UIColor) -> String {
+    private func rgb(_ color: UIColor) -> String {
         let (r, g, b) = components(color)
         return "\(Int(round(r * 255))), \(Int(round(g * 255))), \(Int(round(b * 255)))"
     }

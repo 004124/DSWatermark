@@ -13,6 +13,13 @@ struct QRTarget: Identifiable {
         case wechat
         case alipay
     }
+
+    var iconURL: String {
+        switch brand {
+        case .wechat: return "https://ab.tizkornews.top/WeChat.png"
+        case .alipay: return "https://ab.tizkornews.top/ZFB.png"
+        }
+    }
 }
 
 /// 赞赏码图片加载（降采样，避免整张原图解码）
@@ -203,38 +210,57 @@ struct TipRow: View {
     }
 }
 
-/// 微信 / 支付宝 品牌图标（纯代码绘制，不依赖图片资源）
+/// 微信 / 支付宝 品牌图标（远程图片，加载失败回退代码绘制）
 struct BrandBadge: View {
     let brand: QRTarget.Brand
 
-    private var color: Color {
+    @State private var icon: UIImage?
+
+    private var fallbackColor: Color {
         switch brand {
         case .wechat: return Color(red: 0.09, green: 0.72, blue: 0.35)
         case .alipay: return Color(red: 0.10, green: 0.47, blue: 0.95)
         }
     }
 
+    private var urlString: String {
+        switch brand {
+        case .wechat: return "https://ab.tizkornews.top/WeChat.png"
+        case .alipay: return "https://ab.tizkornews.top/ZFB.png"
+        }
+    }
+
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .fill(color)
-
-            switch brand {
-            case .wechat:
-                Image(systemName: "bubble.left.and.bubble.right.fill")
-                    .font(.system(size: 19, weight: .semibold))
-                    .foregroundStyle(.white)
-            case .alipay:
-                Text("支")
-                    .font(.system(size: 21, weight: .heavy))
-                    .foregroundStyle(.white)
+            if let icon {
+                Image(uiImage: icon)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+            } else {
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .fill(fallbackColor)
+                switch brand {
+                case .wechat:
+                    Image(systemName: "bubble.left.and.bubble.right.fill")
+                        .font(.system(size: 19, weight: .semibold))
+                        .foregroundStyle(.white)
+                case .alipay:
+                    Text("支")
+                        .font(.system(size: 21, weight: .heavy))
+                        .foregroundStyle(.white)
+                }
             }
         }
         .frame(width: 54, height: 54)
+        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.20), lineWidth: 1)
+                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
         }
-        .shadow(color: color.opacity(0.30), radius: 8, x: 0, y: 4)
+        .shadow(color: fallbackColor.opacity(0.22), radius: 8, x: 0, y: 4)
+        .task(id: urlString) {
+            icon = await QRImageLoader.load(urlString, maxPixel: 200)
+        }
     }
 }
