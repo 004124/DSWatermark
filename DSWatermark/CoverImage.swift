@@ -42,12 +42,13 @@ final class CoverCache {
 struct CoverImage: View {
     let urlString: String?
     var aspect: CGFloat = 3.0 / 4.0
+    var corner: CGFloat = 18
 
     @State private var image: UIImage?
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            RoundedRectangle(cornerRadius: corner, style: .continuous)
                 .fill(Color.primary.opacity(0.06))
 
             if let image {
@@ -61,9 +62,9 @@ struct CoverImage: View {
             }
         }
         .aspectRatio(aspect, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            RoundedRectangle(cornerRadius: corner, style: .continuous)
                 .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
         }
         .task(id: urlString) {

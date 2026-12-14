@@ -75,8 +75,6 @@ struct LaunchContainer: View {
 struct SplashView: View {
     @State private var logoScale: CGFloat = 0.72
     @State private var logoOpacity: Double = 0
-    @State private var ringScale: CGFloat = 0.86
-    @State private var ringOpacity: Double = 0.55
     @State private var titleOpacity: Double = 0
     @State private var glow: Double = 0.15
 
@@ -84,25 +82,13 @@ struct SplashView: View {
         ZStack {
             AppBackground()
 
-            VStack(spacing: 20) {
-                ZStack {
-                    Circle()
-                        .stroke(DSTheme.systemBlue.opacity(0.30), lineWidth: 1.5)
-                        .frame(width: 140, height: 140)
-                        .scaleEffect(ringScale)
-                        .opacity(ringOpacity)
+            VStack(spacing: 18) {
+                AppMark(size: 92)
+                    .shadow(color: DSTheme.systemBlue.opacity(glow), radius: 26, x: 0, y: 12)
+                    .scaleEffect(logoScale)
+                    .opacity(logoOpacity)
 
-                    AppMark(size: 90)
-                        .shadow(color: DSTheme.systemBlue.opacity(glow), radius: 34, x: 0, y: 14)
-                        .scaleEffect(logoScale)
-                        .opacity(logoOpacity)
-                }
-
-                VStack(spacing: 6) {
-                    Text("Greasy Tool")
-                        .font(.system(size: 27, weight: .bold))
-                        .foregroundStyle(Color.primary)
-
+                VStack(spacing: 8) {
                     Text("轻而巧")
                         .font(.system(size: 12, weight: .medium))
                         .tracking(3.2)
@@ -115,9 +101,17 @@ struct SplashView: View {
                         dot
                         feature("gift", "纯免费")
                     }
-                    .padding(.top, 2)
                 }
                 .opacity(titleOpacity)
+            }
+
+            VStack {
+                Spacer()
+                Text("Greasy Tool")
+                    .font(.system(size: 13, weight: .semibold))
+                    .tracking(1.0)
+                    .foregroundStyle(Color.primary.opacity(0.35))
+                    .padding(.bottom, 18)
             }
         }
         .onAppear {
@@ -128,10 +122,8 @@ struct SplashView: View {
             withAnimation(.easeOut(duration: 0.55).delay(0.3)) {
                 titleOpacity = 1
             }
-            withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
-                ringScale = 1.14
-                ringOpacity = 0.18
-                glow = 0.5
+            withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) {
+                glow = 0.42
             }
         }
     }

@@ -65,23 +65,35 @@ struct ResultCard: View {
                 }
 
                 if let best = result.best, let url = primaryURL {
-                    HStack(spacing: 10) {
-                        ActionChip(title: "保存视频",
-                                   systemImage: "arrow.down.to.line",
-                                   tint: DSTheme.systemBlue,
-                                   busy: busyID == best.id.uuidString) {
-                            onSaveVideo(best)
+                    VStack(spacing: 10) {
+                        HStack(spacing: 10) {
+                            ActionChip(title: "保存视频",
+                                       systemImage: "arrow.down.to.line",
+                                       tint: DSTheme.systemBlue,
+                                       busy: busyID == best.id.uuidString) {
+                                onSaveVideo(best)
+                            }
+                            ActionChip(title: "保存封面",
+                                       systemImage: "photo",
+                                       busy: busyID == "cover") {
+                                if let cover = result.cover { onSaveCover(cover) }
+                            }
+                            ActionChip(title: "复制文案", systemImage: "text.quote") {
+                                onCopy(result.title)
+                            }
                         }
-                        ActionChip(title: "保存封面",
-                                   systemImage: "photo",
-                                   busy: busyID == "cover") {
-                            if let cover = result.cover { onSaveCover(cover) }
-                        }
-                        ActionChip(title: "复制直链", systemImage: "doc.on.doc") {
-                            onCopy(best.url)
-                        }
-                        ActionChip(title: "分享", systemImage: "square.and.arrow.up") {
-                            onShare(url)
+                        HStack(spacing: 10) {
+                            ActionChip(title: "复制直链", systemImage: "link") {
+                                onCopy(best.url)
+                            }
+                            ActionChip(title: "分享", systemImage: "square.and.arrow.up") {
+                                onShare(url)
+                            }
+                            if let cover = result.cover {
+                                ActionChip(title: "复制封面链", systemImage: "photo.on.rectangle") {
+                                    onCopy(cover)
+                                }
+                            }
                         }
                     }
                 } else if result.isImagePost {

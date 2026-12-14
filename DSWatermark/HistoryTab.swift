@@ -242,9 +242,8 @@ struct HistoryTabRow: View {
                     RoundedRectangle(cornerRadius: 13, style: .continuous)
                         .fill((item.isLive ? Color(red: 0.90, green: 0.30, blue: 0.42) : DSTheme.systemBlue).opacity(0.12))
                     if item.cover != nil {
-                        CoverImage(urlString: item.cover, aspect: 1)
+                        CoverImage(urlString: item.cover, aspect: 1, corner: 13)
                             .frame(width: 58, height: 58)
-                            .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                     } else {
                         Image(systemName: item.isLive ? "dot.radiowaves.left.and.right" : "play.rectangle.fill")
                             .font(.system(size: 20, weight: .semibold))

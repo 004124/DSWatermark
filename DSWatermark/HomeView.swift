@@ -252,7 +252,7 @@ struct HomeView: View {
                         parse()
                     } label: {
                         HStack(spacing: 10) {
-                            CoverImage(urlString: item.cover, aspect: 1)
+                            CoverImage(urlString: item.cover, aspect: 1, corner: 10)
                                 .frame(width: 44, height: 44)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(item.title)

@@ -679,6 +679,11 @@ struct ColorPickTool: View {
     @State private var hex = ""
     @State private var rgbText = ""
     @State private var dragPoint: CGPoint?
+    @State private var loupeImage: UIImage?
+    @State private var recent: [String] = []
+
+    private let loupeSize: CGFloat = 116
+    private let loupeZoom: CGFloat = 4
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -688,6 +693,7 @@ struct ColorPickTool: View {
                     hex = ""
                     rgbText = ""
                     dragPoint = nil
+                    loupeImage = nil
                 }
 
                 if let image {
@@ -705,10 +711,9 @@ struct ColorPickTool: View {
                                 .scaledToFit()
                                 .frame(width: container.width, height: container.height)
 
-                            if let dragPoint, let picked {
-                                eyedropper(color: picked)
-                                    .position(x: clampX(dragPoint.x, container.width),
-                                              y: max(46, dragPoint.y - 84))
+                            if let dragPoint {
+                                loupe(color: picked ?? .gray)
+                                    .position(dragPoint)
                                     .allowsHitTesting(false)
                             }
                         }
@@ -722,56 +727,30 @@ struct ColorPickTool: View {
                                 }
                                 .onEnded { _ in
                                     dragPoint = nil
+                                    rememberCurrent()
                                 }
                         )
                     }
-                    .frame(height: 330)
+                    .frame(height: 340)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
                     }
 
-                    Label("按住图片拖动吸管，吸管指到哪就取哪里的颜色", systemImage: "eyedropper")
+                    Label("按住图片拖动，放大镜中心就是取色点", systemImage: "eyedropper")
                         .font(.system(size: 11))
                         .foregroundStyle(Color.primary.opacity(0.42))
 
                     if let picked {
-                        HStack(spacing: 12) {
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(Color(uiColor: picked))
-                                .frame(width: 54, height: 54)
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
-                                }
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(hex)
-                                    .font(.system(size: 17, weight: .bold, design: .monospaced))
-                                    .foregroundStyle(Color.primary)
-                                Text("RGB \(rgbText)")
-                                    .font(.system(size: 11, design: .monospaced))
-                                    .foregroundStyle(Color.primary.opacity(0.45))
-                            }
-                            Spacer(minLength: 0)
-                            Button {
-                                UIPasteboard.general.string = hex
-                                toast.show("色值已复制")
-                            } label: {
-                                Text("复制")
-                                    .font(.system(size: 12.5, weight: .semibold))
-                                    .foregroundStyle(DSTheme.systemBlue)
-                                    .padding(.horizontal, 14)
-                                    .padding(.vertical, 8)
-                                    .background(DSTheme.systemBlue.opacity(0.14), in: Capsule())
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        .padding(12)
-                        .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        resultCard(picked)
+                    }
+
+                    if !recent.isEmpty {
+                        recentRow
                     }
                 } else {
-                    ToolPreviewBox(image: nil, placeholder: "选一张图片，按住拖动悬浮吸管取色")
+                    ToolPreviewBox(image: nil, placeholder: "选一张图片，按住拖动放大镜取色")
                 }
             }
             .padding(.horizontal, toolHorizontalPadding)
@@ -779,26 +758,107 @@ struct ColorPickTool: View {
         }
     }
 
-    private func eyedropper(color: UIColor) -> some View {
-        VStack(spacing: -4) {
-            Image(systemName: "eyedropper")
-                .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(width: 30, height: 30)
-                .background(DSTheme.systemBlue, in: Circle())
-                .shadow(color: Color.black.opacity(0.25), radius: 4, x: 0, y: 2)
-
-            ZStack {
-                Circle().fill(Color(uiColor: color))
-                Circle().strokeBorder(Color.white, lineWidth: 3)
+    /// 跟随手指的放大镜：中心十字就是取样点
+    private func loupe(color: UIColor) -> some View {
+        ZStack {
+            if let loupeImage {
+                Image(uiImage: loupeImage)
+                    .resizable()
+                    .interpolation(.none)
+                    .frame(width: loupeSize, height: loupeSize)
+            } else {
+                Color.black
             }
-            .frame(width: 54, height: 54)
-            .shadow(color: Color.black.opacity(0.3), radius: 8, x: 0, y: 3)
+
+            // 十字准星
+            Rectangle()
+                .fill(Color.white.opacity(0.75))
+                .frame(width: 1, height: 14)
+            Rectangle()
+                .fill(Color.white.opacity(0.75))
+                .frame(width: 14, height: 1)
+
+            // 中心取样圈
+            Circle()
+                .strokeBorder(Color.white, lineWidth: 2)
+                .frame(width: 18, height: 18)
+            Circle()
+                .strokeBorder(Color(uiColor: color), lineWidth: 2)
+                .frame(width: 12, height: 12)
         }
+        .frame(width: loupeSize, height: loupeSize)
+        .clipShape(Circle())
+        .overlay {
+            Circle().strokeBorder(Color(uiColor: color), lineWidth: 5)
+        }
+        .overlay {
+            Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 1.2)
+        }
+        .shadow(color: Color.black.opacity(0.35), radius: 10, x: 0, y: 4)
     }
 
-    private func clampX(_ x: CGFloat, _ width: CGFloat) -> CGFloat {
-        min(max(x, 34), max(34, width - 34))
+    private func resultCard(_ color: UIColor) -> some View {
+        HStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Color(uiColor: color))
+                .frame(width: 54, height: 54)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
+                }
+            VStack(alignment: .leading, spacing: 3) {
+                Text(hex)
+                    .font(.system(size: 17, weight: .bold, design: .monospaced))
+                    .foregroundStyle(Color.primary)
+                Text("RGB \(rgbText)")
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(Color.primary.opacity(0.45))
+            }
+            Spacer(minLength: 0)
+            Button {
+                UIPasteboard.general.string = hex
+                toast.show("色值已复制")
+            } label: {
+                Text("复制")
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(DSTheme.systemBlue)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(DSTheme.systemBlue.opacity(0.14), in: Capsule())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(12)
+        .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private var recentRow: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("最近取色", systemImage: "clock")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Color.primary.opacity(0.42))
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(recent, id: \.self) { item in
+                        Button {
+                            UIPasteboard.general.string = item
+                            toast.show("已复制 \(item)")
+                        } label: {
+                            Circle()
+                                .fill(colorFromHex(item))
+                                .frame(width: 32, height: 32)
+                                .overlay {
+                                    Circle().strokeBorder(Color.primary.opacity(0.15), lineWidth: 1)
+                                }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        }
     }
 
     private func sample(_ location: CGPoint, image: UIImage, scale: CGFloat, origin: CGPoint) {
@@ -809,6 +869,38 @@ struct ColorPickTool: View {
         picked = color
         hex = hexString(color)
         rgbText = rgb(color)
+        loupeImage = makeLoupeCrop(image: image, px: px, py: py)
+    }
+
+    /// 以 (px,py) 为中心裁一块小图放大显示
+    private func makeLoupeCrop(image: UIImage, px: CGFloat, py: CGFloat) -> UIImage? {
+        let side = loupeSize / loupeZoom
+        let half = side / 2
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1
+        format.opaque = false
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in
+            image.draw(in: CGRect(x: -(px - half), y: -(py - half),
+                                  width: image.size.width * image.scale,
+                                  height: image.size.height * image.scale))
+        }
+    }
+
+    private func rememberCurrent() {
+        guard !hex.isEmpty else { return }
+        recent.removeAll { $0 == hex }
+        recent.insert(hex, at: 0)
+        if recent.count > 8 { recent = Array(recent.prefix(8)) }
+    }
+
+    private func colorFromHex(_ hex: String) -> Color {
+        let raw = hex.replacingOccurrences(of: "#", with: "")
+        var value: UInt64 = 0
+        Scanner(string: raw).scanHexInt64(&value)
+        let r = Double((value >> 16) & 0xFF) / 255.0
+        let g = Double((value >> 8) & 0xFF) / 255.0
+        let b = Double(value & 0xFF) / 255.0
+        return Color(red: r, green: g, blue: b)
     }
 
     private func components(_ color: UIColor) -> (CGFloat, CGFloat, CGFloat) {
