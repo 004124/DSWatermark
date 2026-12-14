@@ -18,6 +18,8 @@ struct HomeView: View {
     @State private var shareItems: [Any] = []
     @State private var showShare = false
     @State private var busyID: String?
+    @State private var diag: ParseDiagnostics?
+    @State private var showDiag = false
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -29,6 +31,10 @@ struct HomeView: View {
                                isLoading: isLoading,
                                enabled: !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                                action: parse)
+
+                if let diag, result == nil {
+                    failureBar(diag)
+                }
 
                 if let result {
                     ResultCard(result: result,
@@ -67,6 +73,9 @@ struct HomeView: View {
         .sheet(isPresented: $showShare) {
             ShareSheet(items: shareItems)
         }
+        .sheet(isPresented: $showDiag) {
+            DiagSheet(diag: diag ?? ParseDiagnostics())
+        }
     }
 
     private var header: some View {
@@ -90,6 +99,42 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 8)
+    }
+
+    private func failureBar(_ d: ParseDiagnostics) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 13))
+                .foregroundStyle(DSTheme.accent2)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("这次没解析出来")
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.8))
+                Text("HTTP \(d.httpStatus) · 点右边看接口原始返回")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.white.opacity(0.4))
+            }
+            Spacer(minLength: 6)
+            Button {
+                showDiag = true
+            } label: {
+                Text("诊断")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(Color.black.opacity(0.85))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 7)
+                    .background(DSTheme.gradient, in: Capsule())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.1), lineWidth: 1)
+        }
+        .transition(.opacity)
     }
 
     private var inputCard: some View {
@@ -199,6 +244,7 @@ struct HomeView: View {
         }
         hideKeyboard()
         isLoading = true
+        diag = nil
         withAnimation { result = nil }
 
         Task {
@@ -219,6 +265,7 @@ struct HomeView: View {
             } catch {
                 await MainActor.run {
                     withAnimation { self.isLoading = false }
+                    if let d = ParseLog.last { self.diag = d }
                     self.toast.show(error.localizedDescription)
                 }
             }
@@ -299,6 +346,59 @@ struct PlayerSheet: View {
                 }
                 .onAppear { player.play() }
                 .onDisappear { player.pause() }
+        }
+    }
+}
+
+
+struct DiagSheet: View {
+    let diag: ParseDiagnostics
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                AppBackground()
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        block("请求地址", diag.requestURL)
+                        block("HTTP 状态", String(diag.httpStatus))
+                        if !diag.note.isEmpty {
+                            block("备注", diag.note)
+                        }
+                        block("接口原始返回", diag.rawResponse.isEmpty ? "（空）" : diag.rawResponse)
+                    }
+                    .padding(18)
+                }
+            }
+            .navigationTitle("解析诊断")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("关闭") { dismiss() }
+                        .foregroundStyle(DSTheme.accent)
+                }
+            }
+        }
+    }
+
+    private func block(_ title: String, _ body: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(DSTheme.accent)
+            Text(body)
+                .font(.system(size: 11.5, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.75))
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.1), lineWidth: 1)
         }
     }
 }
