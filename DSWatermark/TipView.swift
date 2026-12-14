@@ -1,13 +1,9 @@
 import SwiftUI
 import UIKit
+import PhotosUI
 
 struct TipSheet: View {
     @Environment(\.dismiss) private var dismiss
-
-    private let qrNames: [(key: String, title: String, subtitle: String, tint: Color)] = [
-        ("qr_alipay", "支付宝", "扫一扫 · 请我喝杯咖啡", Color(red: 0.10, green: 0.47, blue: 0.95)),
-        ("qr_wechat", "微信赞赏", "扫码支持 · 金额随意", Color(red: 0.13, green: 0.74, blue: 0.35))
-    ]
 
     var body: some View {
         NavigationStack {
@@ -18,14 +14,20 @@ struct TipSheet: View {
                     VStack(spacing: 16) {
                         header
 
-                        ForEach(qrNames, id: \.key) { item in
-                            qrCard(key: item.key, title: item.title, subtitle: item.subtitle, tint: item.tint)
-                        }
+                        QRCard(name: "qr_wechat",
+                               title: "微信赞赏",
+                               subtitle: "扫码支持 · 金额随意",
+                               tint: Color(red: 0.13, green: 0.74, blue: 0.35))
+
+                        QRCard(name: "qr_alipay",
+                               title: "支付宝",
+                               subtitle: "扫一扫 · 请我喝杯咖啡",
+                               tint: Color(red: 0.10, green: 0.47, blue: 0.95))
 
                         Text("为爱发电 · 你的支持是更新的动力")
                             .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(Color.primary.opacity(0.45))
-                            .padding(.top, 4)
+                            .padding(.top, 2)
 
                         Button {
                             dismiss()
@@ -38,7 +40,6 @@ struct TipSheet: View {
                                 .background(DSTheme.systemBlue, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                         }
                         .buttonStyle(PressableStyle())
-                        .padding(.top, 2)
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 10)
@@ -74,14 +75,22 @@ struct TipSheet: View {
         }
         .padding(.top, 6)
     }
+}
 
-    private func qrCard(key: String, title: String, subtitle: String, tint: Color) -> some View {
+struct QRCard: View {
+    let name: String
+    let title: String
+    let subtitle: String
+    let tint: Color
+
+    @State private var image: UIImage?
+    @State private var pickerItem: PhotosPickerItem?
+
+    var body: some View {
         GlassCard(padding: 16, corner: 22, style: .solid, shadow: false) {
             VStack(spacing: 10) {
                 HStack(spacing: 8) {
-                    Circle()
-                        .fill(tint)
-                        .frame(width: 8, height: 8)
+                    Circle().fill(tint).frame(width: 8, height: 8)
                     Text(title)
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(Color.primary.opacity(0.9))
@@ -91,7 +100,7 @@ struct TipSheet: View {
                         .foregroundStyle(Color.primary.opacity(0.4))
                 }
 
-                if let image = loadQR(key) {
+                if let image {
                     Image(uiImage: image)
                         .resizable()
                         .interpolation(.high)
@@ -103,44 +112,76 @@ struct TipSheet: View {
                                 .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
                         }
                 } else {
-                    VStack(spacing: 6) {
-                        Image(systemName: "qrcode")
-                            .font(.system(size: 34, weight: .light))
-                            .foregroundStyle(Color.primary.opacity(0.25))
-                        Text("赞赏码未内置，放入图片后重新打包即可显示")
-                            .font(.system(size: 11))
-                            .foregroundStyle(Color.primary.opacity(0.4))
-                            .multilineTextAlignment(.center)
+                    PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
+                        VStack(spacing: 8) {
+                            Image(systemName: "qrcode.viewfinder")
+                                .font(.system(size: 34, weight: .light))
+                                .foregroundStyle(DSTheme.systemBlue)
+                            Text("从相册选择\(title)赞赏码")
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundStyle(DSTheme.systemBlue)
+                            Text("选好后会存在本机，下次打开直接显示")
+                                .font(.system(size: 10.5))
+                                .foregroundStyle(Color.primary.opacity(0.4))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 168)
+                        .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .strokeBorder(DSTheme.systemBlue.opacity(0.25),
+                                              style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+                        }
                     }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 180)
-                    .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
 
-                Text("长按图片可保存或转发")
-                    .font(.system(size: 10.5))
-                    .foregroundStyle(Color.primary.opacity(0.35))
+                HStack(spacing: 14) {
+                    if image != nil {
+                        PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
+                            Text("更换图片")
+                                .font(.system(size: 11.5, weight: .semibold))
+                                .foregroundStyle(DSTheme.systemBlue)
+                        }
+                    }
+                    Text("长按图片可保存或转发")
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(Color.primary.opacity(0.35))
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+        .onAppear { image = loadImage() }
+        .onChange(of: pickerItem) { item in
+            guard let item else { return }
+            Task {
+                guard let data = try? await item.loadTransferable(type: Data.self),
+                      let picked = UIImage(data: data) else { return }
+                save(picked)
+                await MainActor.run { image = picked }
             }
         }
     }
 
-    private func loadQR(_ name: String) -> UIImage? {
-        // 1) 资源目录（Assets.xcassets 里的 imageset）
-        if let image = UIImage(named: name) { return image }
+    private func save(_ picture: UIImage) {
+        guard let data = picture.jpegData(compressionQuality: 0.95),
+              let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        try? data.write(to: docs.appendingPathComponent("\(name).jpg"))
+    }
 
-        // 2) 打进 bundle 根目录的 jpg
+    private func loadImage() -> UIImage? {
+        if let bundled = UIImage(named: name) { return bundled }
+
         for ext in ["jpg", "jpeg", "png"] {
             if let url = Bundle.main.url(forResource: name, withExtension: ext),
-               let image = UIImage(contentsOfFile: url.path) {
-                return image
+               let picture = UIImage(contentsOfFile: url.path) {
+                return picture
             }
         }
 
-        // 3) Documents 里临时放的图（方便不重装也能看效果）
         if let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
             for ext in ["jpg", "jpeg", "png"] {
                 let path = docs.appendingPathComponent("\(name).\(ext)").path
-                if let image = UIImage(contentsOfFile: path) { return image }
+                if let picture = UIImage(contentsOfFile: path) { return picture }
             }
         }
         return nil

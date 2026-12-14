@@ -337,10 +337,10 @@ struct AboutSheet: View {
                     } label: {
                         Text("知道了")
                             .font(.system(size: 16, weight: .bold))
-                            .foregroundStyle(Color.black.opacity(0.88))
+                            .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .frame(height: 52)
-                            .background(DSTheme.gradient, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+                            .background(DSTheme.systemBlue, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
                     }
                     .buttonStyle(PressableStyle())
                     .padding(.horizontal, 20)
@@ -398,10 +398,10 @@ struct KeySheet: View {
                     } label: {
                         Text("保存")
                             .font(.system(size: 16, weight: .bold))
-                            .foregroundStyle(Color.black.opacity(0.88))
+                            .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .frame(height: 50)
-                            .background(DSTheme.gradient, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .background(DSTheme.systemBlue, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
                     .buttonStyle(PressableStyle())
                 }

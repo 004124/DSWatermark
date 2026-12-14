@@ -198,9 +198,9 @@ struct LiveSection: View {
                             } label: {
                                 Image(systemName: "play.fill")
                                     .font(.system(size: 13, weight: .bold))
-                                    .foregroundStyle(Color.black.opacity(0.85))
+                                    .foregroundStyle(.white)
                                     .frame(width: 34, height: 34)
-                                    .background(DSTheme.gradient, in: Circle())
+                                    .background(DSTheme.systemBlue, in: Circle())
                             }
                             .buttonStyle(.plain)
                         }
