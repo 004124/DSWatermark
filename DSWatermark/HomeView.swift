@@ -308,7 +308,7 @@ struct HomeView: View {
             do {
                 let parsed = try await DouyinAPI.parse(text: input, key: apiKey, primaryBase: apiBase, mode: sourceMode)
                 let link = DouyinAPI.extractLink(from: input) ?? input
-                let newHistory = HistoryStore.add(link: link, title: parsed.title, cover: parsed.cover)
+                let newHistory = HistoryStore.add(link: link, title: parsed.title, cover: parsed.cover, videoURL: parsed.best?.url)
                 await MainActor.run {
                     withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
                         self.result = parsed

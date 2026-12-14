@@ -33,6 +33,7 @@ struct HistoryItem: Identifiable, Codable, Hashable {
     var cover: String?
     var link: String
     var date: Date
+    var videoURL: String?
 }
 
 enum HistoryStore {
@@ -44,9 +45,9 @@ enum HistoryStore {
         return list
     }
 
-    static func add(link: String, title: String, cover: String?) -> [HistoryItem] {
+    static func add(link: String, title: String, cover: String?, videoURL: String? = nil) -> [HistoryItem] {
         var list = load().filter { $0.link != link }
-        list.insert(HistoryItem(title: title, cover: cover, link: link, date: Date()), at: 0)
+        list.insert(HistoryItem(title: title, cover: cover, link: link, date: Date(), videoURL: videoURL), at: 0)
         if list.count > 30 { list = Array(list.prefix(30)) }
         save(list)
         return list
@@ -54,6 +55,12 @@ enum HistoryStore {
 
     static func remove(at link: String) -> [HistoryItem] {
         let list = load().filter { $0.link != link }
+        save(list)
+        return list
+    }
+
+    static func remove(links: Set<String>) -> [HistoryItem] {
+        let list = load().filter { !links.contains($0.link) }
         save(list)
         return list
     }
