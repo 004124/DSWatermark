@@ -153,64 +153,81 @@ enum ToolKind: String, CaseIterable, Identifiable {
 struct ToolsTabView: View {
     @State private var selected: ToolKind?
     @State private var favorites: [ToolKind] = ToolUsageStore.favorites()
-
-    private var ordered: [ToolKind] {
-        let favs = favorites
-        let rest = ToolKind.allCases.filter { !favs.contains($0) }
-        return favs + rest
-    }
+    @State private var query = ""
 
     private let columns = [
         GridItem(.flexible(), spacing: 12),
         GridItem(.flexible(), spacing: 12)
     ]
 
+    private var trimmedQuery: String {
+        query.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var searching: Bool { !trimmedQuery.isEmpty }
+
+    private var results: [ToolKind] {
+        let q = trimmedQuery.lowercased()
+        return ToolKind.allCases.filter {
+            $0.title.lowercased().contains(q) || $0.desc.lowercased().contains(q)
+        }
+    }
+
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 14) {
                 header
 
-                if !favorites.isEmpty {
-                    Label("常用工具", systemImage: "star.fill")
-                        .font(.system(size: 11.5, weight: .semibold))
-                        .foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.15))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, 2)
+                searchBar
+
+                if searching {
+                    if results.isEmpty {
+                        emptyResult
+                    } else {
+                        Label("找到 \(results.count) 个工具", systemImage: "magnifyingglass")
+                            .font(.system(size: 11.5, weight: .semibold))
+                            .foregroundStyle(DSTheme.systemBlue)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+
+                        LazyVGrid(columns: columns, spacing: 12) {
+                            ForEach(results) { tool in
+                                toolButton(tool, badge: favorites.contains(tool))
+                            }
+                        }
+                    }
+                } else {
+                    if !favorites.isEmpty {
+                        Label("常用工具", systemImage: "star.fill")
+                            .font(.system(size: 11.5, weight: .semibold))
+                            .foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.15))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.top, 2)
+
+                        LazyVGrid(columns: columns, spacing: 12) {
+                            ForEach(favorites) { tool in
+                                toolButton(tool, badge: true)
+                            }
+                        }
+
+                        Label("全部工具", systemImage: "square.grid.2x2.fill")
+                            .font(.system(size: 11.5, weight: .semibold))
+                            .foregroundStyle(Color.primary.opacity(0.45))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.top, 4)
+                    }
 
                     LazyVGrid(columns: columns, spacing: 12) {
-                        ForEach(favorites) { tool in
-                            Button {
-                                selected = tool
-                            } label: {
-                                ToolCard(tool: tool, isFavorite: true)
-                            }
-                            .buttonStyle(.plain)
+                        ForEach(ToolKind.allCases) { tool in
+                            toolButton(tool, badge: false)
                         }
                     }
 
-                    Label("全部工具", systemImage: "square.grid.2x2.fill")
-                        .font(.system(size: 11.5, weight: .semibold))
-                        .foregroundStyle(Color.primary.opacity(0.45))
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text("所有工具都在本机离线处理，不会上传你的图片")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Color.primary.opacity(0.35))
+                        .frame(maxWidth: .infinity, alignment: .center)
                         .padding(.top, 4)
                 }
-
-                LazyVGrid(columns: columns, spacing: 12) {
-                    ForEach(ToolKind.allCases) { tool in
-                        Button {
-                            selected = tool
-                        } label: {
-                            ToolCard(tool: tool)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-
-                Text("所有工具都在本机离线处理，不会上传你的图片")
-                    .font(.system(size: 11))
-                    .foregroundStyle(Color.primary.opacity(0.35))
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.top, 4)
             }
             .padding(.horizontal, 20)
             .padding(.top, 10)
@@ -234,6 +251,67 @@ struct ToolsTabView: View {
                 .foregroundStyle(Color.primary.opacity(0.45))
         }
         .padding(.top, 4)
+    }
+
+    private var searchBar: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(trimmedQuery.isEmpty ? Color.primary.opacity(0.35) : DSTheme.systemBlue)
+
+            TextField("搜索工具，如 压缩 / 二维码 / 音乐", text: $query)
+                .font(.system(size: 14))
+                .foregroundStyle(Color.primary)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 15))
+                        .foregroundStyle(Color.primary.opacity(0.3))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(Color.primary.opacity(0.055), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(trimmedQuery.isEmpty ? Color.primary.opacity(0.08) : DSTheme.systemBlue.opacity(0.4),
+                              lineWidth: 1)
+        }
+    }
+
+    private var emptyResult: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 34, weight: .light))
+                .foregroundStyle(Color.primary.opacity(0.22))
+            Text("没有找到「\(trimmedQuery)」相关的工具")
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Color.primary.opacity(0.45))
+                .multilineTextAlignment(.center)
+            Text("试试搜索 压缩、证件照、二维码、翻译、时间戳")
+                .font(.system(size: 11))
+                .foregroundStyle(Color.primary.opacity(0.32))
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 70)
+    }
+
+    private func toolButton(_ tool: ToolKind, badge: Bool) -> some View {
+        Button {
+            selected = tool
+        } label: {
+            ToolCard(tool: tool, isFavorite: badge)
+        }
+        .buttonStyle(.plain)
     }
 }
 

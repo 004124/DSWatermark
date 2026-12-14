@@ -11,7 +11,15 @@ struct LaunchContainer: View {
     }
 
     @AppStorage("didAgreeTerms") private var didAgree = false
+    @AppStorage("agreedTermsVersion") private var agreedTermsVersion = 0
     @State private var stage: Stage = .splash
+
+    /// 协议版本：新增功能或条款变更时 +1，老用户会重新看到协议页
+    private let termsVersion = 2
+
+    private var hasAgreed: Bool {
+        didAgree && agreedTermsVersion >= termsVersion
+    }
 
     var body: some View {
         ZStack {
@@ -49,13 +57,14 @@ struct LaunchContainer: View {
     private func scheduleSplashEnd() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
             withAnimation(.easeInOut(duration: 0.4)) {
-                stage = didAgree ? .app : .terms
+                stage = hasAgreed ? .app : .terms
             }
         }
     }
 
     private func agree() {
         didAgree = true
+        agreedTermsVersion = termsVersion
         withAnimation(.easeInOut(duration: 0.35)) {
             stage = .app
         }
@@ -170,7 +179,7 @@ struct TermsGateView: View {
                     Text("用户协议与隐私政策")
                         .font(.system(size: 19, weight: .heavy))
                         .foregroundStyle(Color.primary)
-                    Text("第一次使用前，请阅读并同意以下条款")
+                    Text("使用前请阅读并同意以下条款（条款已随新功能更新）")
                         .font(.system(size: 12))
                         .foregroundStyle(Color.primary.opacity(0.45))
                 }
@@ -267,24 +276,27 @@ struct TermsContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             block(title: "一、服务说明",
-                  body: "Greasy Tool是一款本地运行的视频工具，提供抖音视频无水印地址解析、封面下载、直播间拉流地址提取、本地保存与分享功能。解析服务由第三方接口提供，本软件不对第三方接口的可用性、稳定性作任何承诺。")
+                  body: "Greasy Tool 是一款本地运行的视频与工具类应用，提供以下功能：\n\n1. 抖音视频无水印解析、封面下载、保存到相册、复制文案与直链；\n2. 抖音直播间拉流地址提取（HLS / FLV / RTMP），可复制与在线播放；\n3. 视频号、汽水音乐、网易云音乐解析（通过第三方接口），支持在线预览、音频播放器（模糊封面背景、进度条、上一首/下一首）；\n4. 本地工具箱：证件照制作与换底色、图片压缩 / 改尺寸 / 格式转换 / 裁剪 / 加水印 / 模糊 / 旋转翻转 / 扫描件滤镜 / 取色，二维码生成与识别，视频压缩，以及 Base64 编解码、时间戳转换、颜色转换、随机密码、人民币大写、字数统计、JSON 格式化、摩斯电码等文本工具；\n5. 解析历史记录（视频 / 直播 / 音乐 / 工具），支持多选删除与再次预览。\n\n其中解析类功能依赖第三方接口，本软件不对第三方接口的可用性、稳定性作任何承诺。")
 
             block(title: "二、使用规范",
                   body: "你承诺仅将解析结果用于个人学习、研究与备份自己拥有权利的作品。不得将本软件用于侵犯他人著作权、肖像权、隐私权或其他合法权益的行为，不得用于商业转售、批量抓取或任何违反法律法规的用途。因使用本软件产生的全部法律责任由使用者自行承担。")
 
             block(title: "三、隐私与数据",
-                  body: "本软件不收集、不上传你的个人信息，不申请通讯录、定位、麦克风、相机权限。全部解析记录只保存在本机（应用沙盒内），随卸载一并删除。\n\n使用过程中，你粘贴的分享链接会以查询参数的形式发送给你所选择的第三方解析接口（api.qsy.ink、pan.hlywlkjj.cn），用于换取视频直链；除此之外不会向任何服务器发送数据。\n\n保存视频与封面时，需要「添加到相册」权限，仅在你主动点击保存时使用。打开赞赏页并点击赞赏码时，需要网络访问以加载图片。")
+                  body: "1. 本软件不收集、不上传你的个人信息，不申请通讯录、定位、麦克风、相机权限。\n\n2. 解析记录、工具使用统计（常用 / 最近使用）、设置项全部只保存在本机应用沙盒内，随卸载一并删除。\n\n3. 网络访问说明：\n· 使用解析功能时，你粘贴的分享链接会作为查询参数发送给你所选择的第三方接口（api.qsy.ink、pan.hlywlkjj.cn），用于换取视频、直播或音乐地址；\n· 打开赞赏页、加载赞赏码与支付平台图标时，会访问 ab.tizkornews.top 与支付平台图标地址；\n· 除此之外不会向任何服务器发送数据。\n\n4. 图片与视频类工具（压缩、裁剪、水印、换底色、二维码、视频压缩等）全部在你的设备本地离线处理，相关图片、视频不会上传。\n\n5. 权限使用：保存视频、封面、图片与二维码时申请「添加到相册」权限，仅在你主动点击保存时使用；从相册选择图片、视频使用系统选择器，不需要授予完整相册读取权限。\n\n6. 推送、定位、广告追踪：本软件不包含广告 SDK，不进行行为追踪，不发送推送。")
 
             block(title: "四、内容与版权",
-                  body: "软件内不提供、不分发任何视频内容。所有视频版权归原作者所有。你应尊重创作者权益，不得去除他人作品署名、不得二次传播他人作品。")
+                  body: "软件内不提供、不分发任何视频、音乐内容。所有视频与音乐版权归原作者及版权方所有。你应尊重创作者权益，不得去除他人作品署名、不得二次传播他人作品。")
 
-            block(title: "五、免责声明",
-                  body: "本软件按「现状」提供，不对因使用或无法使用本软件造成的任何直接或间接损失负责。第三方接口可能随时变更或停止服务，由此导致解析失败不视为软件缺陷。")
+            block(title: "五、第三方接口",
+                  body: "解析结果由第三方接口返回，接口可能随时变更字段、限流或停止服务，由此导致的解析失败不视为软件缺陷。第三方接口的数据处理行为受其自身规则约束。")
 
-            block(title: "六、协议变更",
-                  body: "本协议可能随版本更新调整，更新后会在首次启动时重新提示。继续使用即视为接受变更后的条款。")
+            block(title: "六、免责声明",
+                  body: "本软件按「现状」提供，不对因使用或无法使用本软件造成的任何直接或间接损失负责。使用本软件即表示你理解并接受上述全部条款。")
 
-            Text("最后更新：v1.12.0")
+            block(title: "七、协议变更",
+                  body: "本协议可能随版本更新调整（例如新增功能时同步更新条款），更新后会在启动时重新提示，需你再次阅读并同意后方可继续使用。拒绝接受变更后的条款可点击「不同意」，软件将退出。")
+
+            Text("协议版本 v2 · 最后更新：2026-12-15 · 对应软件版本 v1.24.0")
                 .font(.system(size: 11))
                 .foregroundStyle(Color.primary.opacity(0.3))
                 .padding(.top, 4)
