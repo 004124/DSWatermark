@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 enum AppTab: String, CaseIterable, Identifiable {
     case home
@@ -30,6 +31,7 @@ enum AppTab: String, CaseIterable, Identifiable {
 struct RootView: View {
     @State private var tab: AppTab = .home
     @State private var homeMode: HomeMode = .video
+    @State private var keyboardShown = false
 
     @StateObject private var toast = ToastCenter()
     @StateObject private var download = DownloadHub()
@@ -59,6 +61,8 @@ struct RootView: View {
 
             TabBar(selection: $tab)
                 .padding(.horizontal, 34)
+                .opacity(keyboardShown ? 0 : 1)
+                .ignoresSafeArea(.keyboard, edges: .bottom)
         }
         .overlay(alignment: .top) {
             if download.active {
@@ -71,6 +75,13 @@ struct RootView: View {
             }
         }
         .animation(.spring(response: 0.42, dampingFraction: 0.85), value: download.active)
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            withAnimation(.easeOut(duration: 0.18)) { keyboardShown = true }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            withAnimation(.easeOut(duration: 0.18)) { keyboardShown = false }
+        }
         .toastHost()
         .environmentObject(toast)
         .environmentObject(download)

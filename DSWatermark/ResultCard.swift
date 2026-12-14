@@ -147,7 +147,15 @@ struct ResultCard: View {
                                         .buttonStyle(.plain)
                                     }
                                     .padding(.vertical, 2)
+                                    .contentShape(Rectangle())
+                                    .onLongPressGesture(minimumDuration: 0.35) {
+                                        onCopy(item.url)
+                                    }
                                 }
+
+                                Text("长按某条线路可复制解析直链")
+                                    .font(.system(size: 10.5))
+                                    .foregroundStyle(Color.primary.opacity(0.35))
                             }
                             .padding(.top, 2)
                             .transition(.opacity)

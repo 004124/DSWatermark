@@ -168,9 +168,6 @@ struct SettingsView: View {
                     Text("Greasy Tool")
                         .font(.system(size: 18, weight: .heavy))
                         .foregroundStyle(Color.primary)
-                    Text("无水印视频 · 直播拉流 · v\(version)")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Color.primary.opacity(0.5))
                 }
                 Spacer(minLength: 0)
             }
