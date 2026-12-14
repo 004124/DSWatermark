@@ -156,3 +156,40 @@ final class DownloadHub: ObservableObject {
         }
     }
 }
+
+/// 工具使用统计：常用（按次数）+ 最近使用
+enum ToolUsageStore {
+    static let countKey = "toolUseCounts"
+    static let recentKey = "toolRecentUses"
+
+    static func counts() -> [String: Int] {
+        (UserDefaults.standard.dictionary(forKey: countKey) as? [String: Int]) ?? [:]
+    }
+
+    static func recentRaw() -> [String] {
+        UserDefaults.standard.stringArray(forKey: recentKey) ?? []
+    }
+
+    static func record(_ tool: ToolKind) {
+        var c = counts()
+        c[tool.rawValue, default: 0] += 1
+        UserDefaults.standard.set(c, forKey: countKey)
+
+        var rec = recentRaw().filter { $0 != tool.rawValue }
+        rec.insert(tool.rawValue, at: 0)
+        UserDefaults.standard.set(Array(rec.prefix(12)), forKey: recentKey)
+    }
+
+    static func recent() -> [ToolKind] {
+        recentRaw().compactMap { ToolKind(rawValue: $0) }
+    }
+
+    /// 常用：使用次数前 3（至少用过 1 次）
+    static func favorites() -> [ToolKind] {
+        let c = counts()
+        let sorted = ToolKind.allCases
+            .filter { (c[$0.rawValue] ?? 0) > 0 }
+            .sorted { (c[$0.rawValue] ?? 0) > (c[$1.rawValue] ?? 0) }
+        return Array(sorted.prefix(3))
+    }
+}

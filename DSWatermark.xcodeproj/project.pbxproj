@@ -20,19 +20,20 @@
 		000000000000000000000016 /* LiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000015 /* LiveView.swift */; };
 		000000000000000000000018 /* MediaSaver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000017 /* MediaSaver.swift */; };
 		00000000000000000000001A /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000019 /* Models.swift */; };
-		00000000000000000000001C /* ResultCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001B /* ResultCard.swift */; };
-		00000000000000000000001E /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001D /* RootView.swift */; };
-		000000000000000000000020 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001F /* SettingsView.swift */; };
-		000000000000000000000022 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000021 /* Theme.swift */; };
-		000000000000000000000024 /* TipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000023 /* TipView.swift */; };
-		000000000000000000000026 /* ToolOps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000025 /* ToolOps.swift */; };
-		000000000000000000000028 /* ToolViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000027 /* ToolViews.swift */; };
-		00000000000000000000002A /* ToolsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000029 /* ToolsTab.swift */; };
-		00000000000000000000002C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000002B /* Assets.xcassets */; };
+		00000000000000000000001C /* PlatformAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001B /* PlatformAPI.swift */; };
+		00000000000000000000001E /* ResultCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001D /* ResultCard.swift */; };
+		000000000000000000000020 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001F /* RootView.swift */; };
+		000000000000000000000022 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000021 /* SettingsView.swift */; };
+		000000000000000000000024 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000023 /* Theme.swift */; };
+		000000000000000000000026 /* TipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000025 /* TipView.swift */; };
+		000000000000000000000028 /* ToolOps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000027 /* ToolOps.swift */; };
+		00000000000000000000002A /* ToolViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000029 /* ToolViews.swift */; };
+		00000000000000000000002C /* ToolsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000002B /* ToolsTab.swift */; };
+		00000000000000000000002E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000002D /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		00000000000000000000002E /* DSWatermark.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DSWatermark.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000030 /* DSWatermark.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DSWatermark.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		000000000000000000000001 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		000000000000000000000003 /* CoverImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoverImage.swift; sourceTree = "<group>"; };
 		000000000000000000000005 /* DSWatermarkApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DSWatermarkApp.swift; sourceTree = "<group>"; };
@@ -46,20 +47,21 @@
 		000000000000000000000015 /* LiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveView.swift; sourceTree = "<group>"; };
 		000000000000000000000017 /* MediaSaver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaSaver.swift; sourceTree = "<group>"; };
 		000000000000000000000019 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
-		00000000000000000000001B /* ResultCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultCard.swift; sourceTree = "<group>"; };
-		00000000000000000000001D /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
-		00000000000000000000001F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		000000000000000000000021 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
-		000000000000000000000023 /* TipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipView.swift; sourceTree = "<group>"; };
-		000000000000000000000025 /* ToolOps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolOps.swift; sourceTree = "<group>"; };
-		000000000000000000000027 /* ToolViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolViews.swift; sourceTree = "<group>"; };
-		000000000000000000000029 /* ToolsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolsTab.swift; sourceTree = "<group>"; };
-		00000000000000000000002B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		00000000000000000000002D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		00000000000000000000001B /* PlatformAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlatformAPI.swift; sourceTree = "<group>"; };
+		00000000000000000000001D /* ResultCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultCard.swift; sourceTree = "<group>"; };
+		00000000000000000000001F /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		000000000000000000000021 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		000000000000000000000023 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		000000000000000000000025 /* TipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipView.swift; sourceTree = "<group>"; };
+		000000000000000000000027 /* ToolOps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolOps.swift; sourceTree = "<group>"; };
+		000000000000000000000029 /* ToolViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolViews.swift; sourceTree = "<group>"; };
+		00000000000000000000002B /* ToolsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolsTab.swift; sourceTree = "<group>"; };
+		00000000000000000000002D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		00000000000000000000002F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		000000000000000000000035 /* Frameworks */ = {
+		000000000000000000000037 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -69,15 +71,15 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		00000000000000000000002F = {
+		000000000000000000000031 = {
 			isa = PBXGroup;
 			children = (
-				000000000000000000000030 /* DSWatermark */,
-				000000000000000000000031 /* Products */,
+				000000000000000000000032 /* DSWatermark */,
+				000000000000000000000033 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		000000000000000000000030 /* DSWatermark */ = {
+		000000000000000000000032 /* DSWatermark */ = {
 			isa = PBXGroup;
 			children = (
 				000000000000000000000001 /* Components.swift */,
@@ -93,24 +95,25 @@
 				000000000000000000000015 /* LiveView.swift */,
 				000000000000000000000017 /* MediaSaver.swift */,
 				000000000000000000000019 /* Models.swift */,
-				00000000000000000000001B /* ResultCard.swift */,
-				00000000000000000000001D /* RootView.swift */,
-				00000000000000000000001F /* SettingsView.swift */,
-				000000000000000000000021 /* Theme.swift */,
-				000000000000000000000023 /* TipView.swift */,
-				000000000000000000000025 /* ToolOps.swift */,
-				000000000000000000000027 /* ToolViews.swift */,
-				000000000000000000000029 /* ToolsTab.swift */,
-				00000000000000000000002B /* Assets.xcassets */,
-				00000000000000000000002D /* Info.plist */,
+				00000000000000000000001B /* PlatformAPI.swift */,
+				00000000000000000000001D /* ResultCard.swift */,
+				00000000000000000000001F /* RootView.swift */,
+				000000000000000000000021 /* SettingsView.swift */,
+				000000000000000000000023 /* Theme.swift */,
+				000000000000000000000025 /* TipView.swift */,
+				000000000000000000000027 /* ToolOps.swift */,
+				000000000000000000000029 /* ToolViews.swift */,
+				00000000000000000000002B /* ToolsTab.swift */,
+				00000000000000000000002D /* Assets.xcassets */,
+				00000000000000000000002F /* Info.plist */,
 			);
 			path = DSWatermark;
 			sourceTree = "<group>";
 		};
-		000000000000000000000031 /* Products */ = {
+		000000000000000000000033 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				00000000000000000000002E /* DSWatermark.app */,
+				000000000000000000000030 /* DSWatermark.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -118,13 +121,13 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		000000000000000000000032 /* DSWatermark */ = {
+		000000000000000000000034 /* DSWatermark */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 000000000000000000000038 /* Build configuration list for PBXNativeTarget "DSWatermark" */;
+			buildConfigurationList = 00000000000000000000003A /* Build configuration list for PBXNativeTarget "DSWatermark" */;
 			buildPhases = (
-				000000000000000000000034 /* Sources */,
-				000000000000000000000035 /* Frameworks */,
-				000000000000000000000036 /* Resources */,
+				000000000000000000000036 /* Sources */,
+				000000000000000000000037 /* Frameworks */,
+				000000000000000000000038 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -132,25 +135,25 @@
 			);
 			name = DSWatermark;
 			productName = DSWatermark;
-			productReference = 00000000000000000000002E /* DSWatermark.app */;
+			productReference = 000000000000000000000030 /* DSWatermark.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		000000000000000000000033 /* Project object */ = {
+		000000000000000000000035 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1500;
 				LastUpgradeCheck = 1500;
 				TargetAttributes = {
-					000000000000000000000032 = {
+					000000000000000000000034 = {
 						CreatedOnToolsVersion = 15.0;
 					};
 				};
 			};
-			buildConfigurationList = 000000000000000000000037 /* Build configuration list for PBXProject "DSWatermark" */;
+			buildConfigurationList = 000000000000000000000039 /* Build configuration list for PBXProject "DSWatermark" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -159,29 +162,29 @@
 				Base,
 				"zh-Hans",
 			);
-			mainGroup = 00000000000000000000002F;
-			productRefGroup = 000000000000000000000031 /* Products */;
+			mainGroup = 000000000000000000000031;
+			productRefGroup = 000000000000000000000033 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				000000000000000000000032 /* DSWatermark */,
+				000000000000000000000034 /* DSWatermark */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		000000000000000000000036 /* Resources */ = {
+		000000000000000000000038 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				00000000000000000000002C /* Assets.xcassets in Resources */,
+				00000000000000000000002E /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		000000000000000000000034 /* Sources */ = {
+		000000000000000000000036 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -198,21 +201,22 @@
 				000000000000000000000016 /* LiveView.swift in Sources */,
 				000000000000000000000018 /* MediaSaver.swift in Sources */,
 				00000000000000000000001A /* Models.swift in Sources */,
-				00000000000000000000001C /* ResultCard.swift in Sources */,
-				00000000000000000000001E /* RootView.swift in Sources */,
-				000000000000000000000020 /* SettingsView.swift in Sources */,
-				000000000000000000000022 /* Theme.swift in Sources */,
-				000000000000000000000024 /* TipView.swift in Sources */,
-				000000000000000000000026 /* ToolOps.swift in Sources */,
-				000000000000000000000028 /* ToolViews.swift in Sources */,
-				00000000000000000000002A /* ToolsTab.swift in Sources */,
+				00000000000000000000001C /* PlatformAPI.swift in Sources */,
+				00000000000000000000001E /* ResultCard.swift in Sources */,
+				000000000000000000000020 /* RootView.swift in Sources */,
+				000000000000000000000022 /* SettingsView.swift in Sources */,
+				000000000000000000000024 /* Theme.swift in Sources */,
+				000000000000000000000026 /* TipView.swift in Sources */,
+				000000000000000000000028 /* ToolOps.swift in Sources */,
+				00000000000000000000002A /* ToolViews.swift in Sources */,
+				00000000000000000000002C /* ToolsTab.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
-		000000000000000000000039 /* Debug */ = {
+		00000000000000000000003B /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -240,7 +244,7 @@
 			};
 			name = Debug;
 		};
-		00000000000000000000003A /* Release */ = {
+		00000000000000000000003C /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -263,13 +267,13 @@
 			};
 			name = Release;
 		};
-		00000000000000000000003B /* Debug */ = {
+		00000000000000000000003D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 28;
+				CURRENT_PROJECT_VERSION = 29;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = DSWatermark/Info.plist;
@@ -278,7 +282,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.19.0;
+				MARKETING_VERSION = 1.20.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dsh.nowatermark;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -288,13 +292,13 @@
 			};
 			name = Debug;
 		};
-		00000000000000000000003C /* Release */ = {
+		00000000000000000000003E /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 28;
+				CURRENT_PROJECT_VERSION = 29;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = DSWatermark/Info.plist;
@@ -303,7 +307,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.19.0;
+				MARKETING_VERSION = 1.20.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dsh.nowatermark;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -316,16 +320,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		000000000000000000000037 /* Build configuration list for PBXProject "DSWatermark" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				000000000000000000000039 /* Debug */,
-				00000000000000000000003A /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		000000000000000000000038 /* Build configuration list for PBXNativeTarget "DSWatermark" */ = {
+		000000000000000000000039 /* Build configuration list for PBXProject "DSWatermark" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				00000000000000000000003B /* Debug */,
@@ -334,7 +329,16 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		00000000000000000000003A /* Build configuration list for PBXNativeTarget "DSWatermark" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000003D /* Debug */,
+				00000000000000000000003E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 	};
-	rootObject = 000000000000000000000033 /* Project object */;
+	rootObject = 000000000000000000000035 /* Project object */;
 }

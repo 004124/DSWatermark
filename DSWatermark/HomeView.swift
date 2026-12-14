@@ -12,6 +12,7 @@ struct HomeView: View {
     @AppStorage("autoClipboard") private var autoClipboard = true
     @AppStorage("autoSave") private var autoSave = false
     @AppStorage("sourceMode") private var sourceMode = "auto"
+    @AppStorage("homePlatform") private var platformRaw = "douyin"
     @Binding var mode: HomeMode
 
     @State private var text = ""
@@ -62,8 +63,23 @@ struct HomeView: View {
         }
     }
 
+    private var platform: HomePlatform {
+        HomePlatform(rawValue: platformRaw) ?? .douyin
+    }
+
+    private var platformPicker: some View {
+        ToolChipPicker(options: HomePlatform.allCases.enumerated().map { index, item in
+            ToolChip(id: index, title: item.title, icon: item.icon, color: item.color)
+        }, selection: Binding(
+            get: { HomePlatform.allCases.firstIndex(of: platform) ?? 0 },
+            set: { platformRaw = HomePlatform.allCases[$0].rawValue }
+        ))
+    }
+
     private var videoSection: some View {
         VStack(spacing: 16) {
+            platformPicker
+
             inputCard
 
             GradientButton(title: isLoading ? "解析中…" : "开始解析",
@@ -218,7 +234,7 @@ struct HomeView: View {
                     }
                 }
 
-                TextField("https://v.douyin.com/…", text: $text, axis: .vertical)
+                TextField(platform.placeholder, text: $text, axis: .vertical)
                     .font(.system(size: 15))
                     .foregroundStyle(Color.primary)
                     .lineLimit(2...5)
@@ -297,7 +313,12 @@ struct HomeView: View {
 
         Task {
             do {
-                let parsed = try await DouyinAPI.parse(text: input, key: apiKey, primaryBase: apiBase, mode: sourceMode)
+                let parsed: ParseResult
+                if platform == .douyin {
+                    parsed = try await DouyinAPI.parse(text: input, key: apiKey, primaryBase: apiBase, mode: sourceMode)
+                } else {
+                    parsed = try await AnyMediaAPI.parse(platform: platform, text: input)
+                }
                 let link = DouyinAPI.extractLink(from: input) ?? input
                 let newHistory = HistoryStore.add(link: link, title: parsed.title, cover: parsed.cover, videoURL: parsed.best?.url)
                 await MainActor.run {
@@ -379,86 +400,70 @@ struct PlayerSheet: View {
     let url: URL
     @Environment(\.dismiss) private var dismiss
     @State private var player: AVPlayer
+    @State private var isPlaying = false
 
     init(url: URL) {
         self.url = url
         _player = State(initialValue: AVPlayer(url: url))
     }
 
-    var body: some View {
-        NavigationStack {
-            VideoPlayer(player: player)
-                .ignoresSafeArea()
-                .background(Color.black)
-                .navigationTitle("预览")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button("关闭") {
-                            player.pause()
-                            dismiss()
-                        }
-                    }
-                }
-                .onAppear { player.play() }
-                .onDisappear { player.pause() }
-        }
+    private var isAudio: Bool {
+        let ext = url.pathExtension.lowercased()
+        return ["mp3", "m4a", "aac", "wav", "flac", "ogg"].contains(ext) || url.absoluteString.lowercased().contains("music")
     }
-}
-
-
-struct DiagSheet: View {
-    let diag: ParseDiagnostics
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             ZStack {
-                AppBackground()
-                ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 14) {
-                        block("请求地址", diag.requestURL)
-                        block("HTTP 状态", String(diag.httpStatus))
-                        if !diag.note.isEmpty {
-                            block("备注", diag.note)
+                Color.black.ignoresSafeArea()
+
+                if isAudio {
+                    VStack(spacing: 22) {
+                        Image(systemName: "music.note")
+                            .font(.system(size: 46, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 120, height: 120)
+                            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+
+                        Text("音频预览")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.65))
+
+                        Button {
+                            if isPlaying {
+                                player.pause()
+                            } else {
+                                player.play()
+                            }
+                            isPlaying.toggle()
+                        } label: {
+                            Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                                .font(.system(size: 62))
+                                .foregroundStyle(.white)
                         }
-                        block("接口原始返回", diag.rawResponse.isEmpty ? "（空）" : diag.rawResponse)
+                        .buttonStyle(.plain)
                     }
-                    .padding(18)
+                } else {
+                    VideoPlayer(player: player)
+                        .ignoresSafeArea()
                 }
             }
-            .navigationTitle("解析诊断")
+            .navigationTitle(isAudio ? "音频预览" : "预览")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("关闭") { dismiss() }
-                        .foregroundStyle(DSTheme.systemBlue)
+                    Button("关闭") {
+                        player.pause()
+                        dismiss()
+                    }
+                    .foregroundStyle(.white)
                 }
             }
-        }
-    }
-
-    private func block(_ title: String, _ body: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(DSTheme.systemBlue)
-            Text(body)
-                .font(.system(size: 11.5, design: .monospaced))
-                .foregroundStyle(Color.primary.opacity(0.75))
-                .textSelection(.enabled)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
+            .onAppear { player.play() }
+            .onDisappear { player.pause() }
         }
     }
 }
-
 
 enum HomeMode: String, CaseIterable, Identifiable {
     case video

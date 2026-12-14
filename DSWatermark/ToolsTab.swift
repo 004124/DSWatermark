@@ -19,6 +19,10 @@ enum ToolKind: String, CaseIterable, Identifiable {
     case timestamp
     case colorConvert
     case password
+    case rmbUpper
+    case wordCount
+    case jsonFormat
+    case morse
 
     var id: String { rawValue }
 
@@ -42,6 +46,10 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .timestamp: return "时间戳转换"
         case .colorConvert: return "颜色转换"
         case .password: return "随机密码"
+        case .rmbUpper: return "人民币大写"
+        case .wordCount: return "字数统计"
+        case .jsonFormat: return "JSON 格式化"
+        case .morse: return "摩斯电码"
         }
     }
 
@@ -65,6 +73,10 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .timestamp: return "秒 / 毫秒 ↔ 日期"
         case .colorConvert: return "HEX ↔ RGB ↔ UIColor"
         case .password: return "随机强密码，可复制"
+        case .rmbUpper: return "数字转中文大写"
+        case .wordCount: return "字数 / 行数 / 字节"
+        case .jsonFormat: return "美化与压缩 JSON"
+        case .morse: return "英文数字转电码"
         }
     }
 
@@ -88,6 +100,10 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .timestamp: return "clock.badge.checkmark"
         case .colorConvert: return "paintpalette"
         case .password: return "key"
+        case .rmbUpper: return "yensign.circle"
+        case .wordCount: return "textformat.size"
+        case .jsonFormat: return "curlybraces"
+        case .morse: return "waveform"
         }
     }
 
@@ -111,12 +127,23 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .timestamp: return Color(red: 0.95, green: 0.55, blue: 0.15)
         case .colorConvert: return Color(red: 0.92, green: 0.42, blue: 0.62)
         case .password: return Color(red: 0.36, green: 0.40, blue: 0.90)
+        case .rmbUpper: return Color(red: 0.13, green: 0.72, blue: 0.45)
+        case .wordCount: return Color(red: 0.10, green: 0.47, blue: 0.95)
+        case .jsonFormat: return Color(red: 0.55, green: 0.36, blue: 0.96)
+        case .morse: return Color(red: 0.95, green: 0.55, blue: 0.15)
         }
     }
 }
 
 struct ToolsTabView: View {
     @State private var selected: ToolKind?
+    @State private var favorites: [ToolKind] = ToolUsageStore.favorites()
+
+    private var ordered: [ToolKind] {
+        let favs = favorites
+        let rest = ToolKind.allCases.filter { !favs.contains($0) }
+        return favs + rest
+    }
 
     private let columns = [
         GridItem(.flexible(), spacing: 12),
@@ -128,12 +155,20 @@ struct ToolsTabView: View {
             VStack(alignment: .leading, spacing: 14) {
                 header
 
+                if !favorites.isEmpty {
+                    Label("常用工具优先显示", systemImage: "star.fill")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.15))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 2)
+                }
+
                 LazyVGrid(columns: columns, spacing: 12) {
-                    ForEach(ToolKind.allCases) { tool in
+                    ForEach(ordered) { tool in
                         Button {
                             selected = tool
                         } label: {
-                            ToolCard(tool: tool)
+                            ToolCard(tool: tool, isFavorite: favorites.contains(tool))
                         }
                         .buttonStyle(.plain)
                     }
@@ -149,7 +184,10 @@ struct ToolsTabView: View {
             .padding(.top, 10)
             .padding(.bottom, 130)
         }
-        .fullScreenCover(item: $selected) { tool in
+        .onAppear { favorites = ToolUsageStore.favorites() }
+        .fullScreenCover(item: $selected, onDismiss: {
+            favorites = ToolUsageStore.favorites()
+        }) { tool in
             ToolHostView(kind: tool)
         }
     }
@@ -169,6 +207,7 @@ struct ToolsTabView: View {
 
 struct ToolCard: View {
     let tool: ToolKind
+    var isFavorite: Bool = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -198,6 +237,17 @@ struct ToolCard: View {
         .overlay {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .strokeBorder(Color.primary.opacity(0.07), lineWidth: 1)
+        }
+        .overlay(alignment: .topTrailing) {
+            if isFavorite {
+                Text("常用")
+                    .font(.system(size: 9.5, weight: .bold))
+                    .foregroundStyle(Color.white)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(Color(red: 0.95, green: 0.55, blue: 0.15), in: Capsule())
+                    .padding(8)
+            }
         }
     }
 }
@@ -248,10 +298,19 @@ struct ToolHostView: View {
                     ColorConvertTool()
                 case .password:
                     PasswordTool()
+                case .rmbUpper:
+                    RmbUpperTool()
+                case .wordCount:
+                    WordCountTool()
+                case .jsonFormat:
+                    JsonTool()
+                case .morse:
+                    MorseTool()
                 }
             }
             .navigationTitle(kind.title)
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear { ToolUsageStore.record(kind) }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("关闭") { dismiss() }

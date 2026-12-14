@@ -1587,3 +1587,427 @@ struct PasswordTool: View {
         return output
     }
 }
+
+// MARK: - 19. 人民币大写
+
+struct RmbUpperTool: View {
+    @EnvironmentObject private var toast: ToastCenter
+
+    @State private var input = ""
+    @State private var output = ""
+    @State private var errorText = ""
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 14) {
+                Label("输入金额", systemImage: "yensign.circle")
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(DSTheme.systemBlue)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                TextField("如 1234.56", text: $input)
+                    .font(.system(size: 18, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(Color.primary)
+                    .keyboardType(.decimalPad)
+                    .padding(14)
+                    .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                    }
+
+                GradientButton(title: "转换大写", systemImage: "textformat.123",
+                               enabled: !input.trimmingCharacters(in: .whitespaces).isEmpty) {
+                    convert()
+                }
+
+                if !errorText.isEmpty {
+                    Label(errorText, systemImage: "exclamationmark.triangle.fill")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Color.red)
+                }
+
+                if !output.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label("大写金额", systemImage: "doc.text.fill")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(DSTheme.systemBlue)
+                        Text(output)
+                            .font(.system(size: 18, weight: .bold))
+                            .foregroundStyle(Color.primary)
+                            .textSelection(.enabled)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button {
+                            UIPasteboard.general.string = output
+                            toast.show("已复制大写金额")
+                        } label: {
+                            Label("复制结果", systemImage: "doc.on.doc")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(DSTheme.systemBlue)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(14)
+                    .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
+
+                Label("支持到亿级，自动四舍五入到分", systemImage: "info.circle")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Color.primary.opacity(0.4))
+            }
+            .padding(.horizontal, toolHorizontalPadding)
+            .padding(.vertical, 16)
+        }
+    }
+
+    private func convert() {
+        errorText = ""
+        output = ""
+        let raw = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let value = Double(raw), value >= 0, value < 1e16 else {
+            errorText = "请输入 0 ~ 1e16 之间的数字"
+            return
+        }
+        output = RmbConverter.uppercase(value)
+    }
+}
+
+enum RmbConverter {
+    static func uppercase(_ amount: Double) -> String {
+        let digits = ["零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖"]
+        let units = ["", "拾", "佰", "仟"]
+        let bigUnits = ["", "万", "亿", "万亿"]
+
+        var cents = Int((amount * 100).rounded())
+        if cents <= 0 { return "零元整" }
+        let yuan = cents / 100
+        let jiao = (cents / 10) % 10
+        let fen = cents % 10
+
+        func groupText(_ group: Int) -> String {
+            let chars = Array(String(format: "%04d", group))
+            var out = ""
+            var zeroPending = false
+            for (i, ch) in chars.enumerated() {
+                guard let d = Int(String(ch)) else { continue }
+                let unit = units[3 - i]
+                if d == 0 {
+                    zeroPending = true
+                } else {
+                    if zeroPending && !out.isEmpty { out += "零" }
+                    zeroPending = false
+                    out += digits[d] + unit
+                }
+            }
+            return out
+        }
+
+        var result = ""
+        if yuan > 0 {
+            var groups: [Int] = []
+            var n = yuan
+            while n > 0 {
+                groups.append(n % 10000)
+                n /= 10000
+            }
+            for i in stride(from: groups.count - 1, through: 0, by: -1) {
+                let g = groups[i]
+                if g == 0 { continue }
+                if !result.isEmpty && g < 1000 { result += "零" }
+                result += groupText(g) + bigUnits[i]
+            }
+            result += "元"
+        }
+
+        if jiao == 0 && fen == 0 {
+            result += "整"
+        } else {
+            if jiao > 0 {
+                result += digits[jiao] + "角"
+            } else if yuan > 0 {
+                result += "零"
+            }
+            if fen > 0 {
+                result += digits[fen] + "分"
+            }
+        }
+        return result
+    }
+}
+
+// MARK: - 20. 字数统计
+
+struct WordCountTool: View {
+    @State private var input = ""
+
+    private var stats: [(String, String, String)] {
+        let text = input
+        let chars = text.count
+        let noSpace = text.filter { !$0.isWhitespace && !$0.isNewline }.count
+        let lines = text.isEmpty ? 0 : text.components(separatedBy: .newlines).count
+        let bytes = text.utf8.count
+        let cjk = text.unicodeScalars.filter { (0x4E00...0x9FFF).contains($0.value) }.count
+        return [
+            ("字符数", "\(chars)", "textformat.abc"),
+            ("不含空白", "\(noSpace)", "text.word.spacing"),
+            ("中文字数", "\(cjk)", "character.book.closed"),
+            ("行数", "\(lines)", "list.number"),
+            ("UTF-8 字节", "\(bytes)", "internaldrive"),
+            ("单词数", "\(wordCount(text))", "captions.bubble")
+        ]
+    }
+
+    private func wordCount(_ text: String) -> Int {
+        var count = 0
+        var inWord = false
+        for ch in text {
+            if ch.isLetter || ch.isNumber {
+                if !inWord { count += 1; inWord = true }
+            } else {
+                inWord = false
+            }
+        }
+        return count
+    }
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 14) {
+                Label("输入文本", systemImage: "text.alignleft")
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(DSTheme.systemBlue)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                TextEditor(text: $input)
+                    .font(.system(size: 14))
+                    .foregroundStyle(Color.primary)
+                    .scrollContentBackground(.hidden)
+                    .frame(height: 180)
+                    .padding(10)
+                    .background(Color.primary.opacity(0.055), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                    }
+
+                VStack(spacing: 8) {
+                    ForEach(stats, id: \.0) { item in
+                        HStack(spacing: 10) {
+                            Label(item.0, systemImage: item.2)
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundStyle(Color.primary.opacity(0.55))
+                            Spacer()
+                            Text(item.1)
+                                .font(.system(size: 15, weight: .bold, design: .rounded))
+                                .foregroundStyle(DSTheme.systemBlue)
+                        }
+                        .padding(10)
+                        .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                }
+
+                if !input.isEmpty {
+                    ActionChip(title: "清空文本", systemImage: "trash", tint: Color.red) {
+                        input = ""
+                    }
+                }
+            }
+            .padding(.horizontal, toolHorizontalPadding)
+            .padding(.vertical, 16)
+        }
+    }
+}
+
+// MARK: - 21. JSON 格式化
+
+struct JsonTool: View {
+    @EnvironmentObject private var toast: ToastCenter
+
+    @State private var input = ""
+    @State private var output = ""
+    @State private var errorText = ""
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 14) {
+                Label("输入 JSON", systemImage: "curlybraces")
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(DSTheme.systemBlue)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                TextEditor(text: $input)
+                    .font(.system(size: 13, design: .monospaced))
+                    .foregroundStyle(Color.primary)
+                    .scrollContentBackground(.hidden)
+                    .frame(height: 160)
+                    .padding(10)
+                    .background(Color.primary.opacity(0.055), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                    }
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+
+                HStack(spacing: 10) {
+                    GradientButton(title: "格式化", systemImage: "text.line.spacing") {
+                        process(pretty: true)
+                    }
+                    GradientButton(title: "压缩", systemImage: "arrow.down.right.and.arrow.up.left") {
+                        process(pretty: false)
+                    }
+                }
+                .opacity(input.isEmpty ? 0.5 : 1)
+                .disabled(input.isEmpty)
+
+                if !errorText.isEmpty {
+                    Label(errorText, systemImage: "exclamationmark.triangle.fill")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Color.red)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                if !output.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Label("结果", systemImage: "checkmark.circle.fill")
+                                .font(.system(size: 12.5, weight: .semibold))
+                                .foregroundStyle(DSTheme.systemBlue)
+                            Spacer()
+                            Button {
+                                UIPasteboard.general.string = output
+                                toast.show("结果已复制")
+                            } label: {
+                                Label("复制", systemImage: "doc.on.doc")
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(DSTheme.systemBlue)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        Text(output)
+                            .font(.system(size: 12, design: .monospaced))
+                            .foregroundStyle(Color.primary.opacity(0.85))
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(12)
+                    .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+            }
+            .padding(.horizontal, toolHorizontalPadding)
+            .padding(.vertical, 16)
+        }
+    }
+
+    private func process(pretty: Bool) {
+        errorText = ""
+        output = ""
+        let raw = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let data = raw.data(using: .utf8),
+              let object = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) else {
+            errorText = "不是合法的 JSON"
+            return
+        }
+        let options: JSONSerialization.WritingOptions = pretty
+            ? [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+            : [.sortedKeys, .withoutEscapingSlashes]
+        guard let out = try? JSONSerialization.data(withJSONObject: object, options: options),
+              let text = String(data: out, encoding: .utf8) else {
+            errorText = "处理失败"
+            return
+        }
+        output = text
+    }
+}
+
+// MARK: - 22. 摩斯电码
+
+struct MorseTool: View {
+    @EnvironmentObject private var toast: ToastCenter
+
+    @State private var input = ""
+    @State private var output = ""
+
+    private static let table: [Character: String] = [
+        "A": ".-", "B": "-...", "C": "-.-.", "D": "-..", "E": ".", "F": "..-.",
+        "G": "--.", "H": "....", "I": "..", "J": ".---", "K": "-.-", "L": ".-..",
+        "M": "--", "N": "-.", "O": "---", "P": ".--.", "Q": "--.-", "R": ".-.",
+        "S": "...", "T": "-", "U": "..-", "V": "...-", "W": ".--", "X": "-..-",
+        "Y": "-.--", "Z": "--..",
+        "0": "-----", "1": ".----", "2": "..---", "3": "...--", "4": "....-",
+        "5": ".....", "6": "-....", "7": "--...", "8": "---..", "9": "----."
+    ]
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 14) {
+                Label("输入英文或数字", systemImage: "waveform")
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(DSTheme.systemBlue)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                TextField("SOS 123", text: $input)
+                    .font(.system(size: 16, design: .monospaced))
+                    .foregroundStyle(Color.primary)
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                    .padding(14)
+                    .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                    }
+
+                GradientButton(title: "转换电码", systemImage: "arrow.right.arrow.left",
+                               enabled: !input.trimmingCharacters(in: .whitespaces).isEmpty) {
+                    output = encode(input)
+                }
+
+                if !output.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label("摩斯电码", systemImage: "waveform.path.ecg")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(DSTheme.systemBlue)
+                        Text(output)
+                            .font(.system(size: 15, weight: .semibold, design: .monospaced))
+                            .foregroundStyle(Color.primary)
+                            .textSelection(.enabled)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button {
+                            UIPasteboard.general.string = output
+                            toast.show("摩斯电码已复制")
+                        } label: {
+                            Label("复制结果", systemImage: "doc.on.doc")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(DSTheme.systemBlue)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(14)
+                    .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
+
+                Label("字母之间用空格分隔，单词之间用 / 分隔；中文会跳过", systemImage: "info.circle")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Color.primary.opacity(0.4))
+            }
+            .padding(.horizontal, toolHorizontalPadding)
+            .padding(.vertical, 16)
+        }
+    }
+
+    private func encode(_ text: String) -> String {
+        let parts = text.uppercased().split(separator: " ", omittingEmptySubsequences: true)
+        var words: [String] = []
+        for word in parts {
+            var codes: [String] = []
+            for ch in word {
+                if let code = MorseTool.table[ch] { codes.append(code) }
+            }
+            if !codes.isEmpty { words.append(codes.joined(separator: " ")) }
+        }
+        return words.joined(separator: " / ")
+    }
+}

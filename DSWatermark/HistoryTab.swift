@@ -12,6 +12,9 @@ struct HistoryTabView: View {
     @State private var selected: Set<UUID> = []
     @State private var detail: HistoryItem?
     @State private var confirmDelete = false
+    @State private var favTools: [ToolKind] = ToolUsageStore.favorites()
+    @State private var recentTools: [ToolKind] = ToolUsageStore.recent()
+    @State private var openedTool: ToolKind?
 
     private var videoCount: Int { items.filter { !$0.isLive }.count }
     private var liveCount: Int { items.filter { $0.isLive }.count }
@@ -29,19 +32,24 @@ struct HistoryTabView: View {
             LazyVStack(spacing: 10) {
                 header
 
-                if !items.isEmpty {
+                if !items.isEmpty || !recentTools.isEmpty {
                     ToolChipPicker(options: [
                         ToolChip(id: 0, title: "视频 \(videoCount)",
                                  icon: "play.rectangle.fill",
                                  color: DSTheme.systemBlue),
                         ToolChip(id: 1, title: "直播 \(liveCount)",
                                  icon: "dot.radiowaves.left.and.right",
-                                 color: Color(red: 0.90, green: 0.30, blue: 0.42))
+                                 color: Color(red: 0.90, green: 0.30, blue: 0.42)),
+                        ToolChip(id: 2, title: "工具 \(recentTools.count)",
+                                 icon: "wrench.and.screwdriver.fill",
+                                 color: Color(red: 0.95, green: 0.55, blue: 0.15))
                     ], selection: $filter)
                     .onChange(of: filter) { _ in selected.removeAll(); editing = false }
                 }
 
-                if items.isEmpty {
+                if filter == 2 {
+                    toolsSection
+                } else if items.isEmpty {
                     emptyState
                 } else if filtered.isEmpty {
                     VStack(spacing: 8) {
@@ -84,6 +92,9 @@ struct HistoryTabView: View {
         .fullScreenCover(item: $detail) { item in
             HistoryDetailView(item: item)
         }
+        .fullScreenCover(item: $openedTool, onDismiss: { reload() }) { tool in
+            ToolHostView(kind: tool)
+        }
         .confirmationDialog("删除选中的 \(selected.count) 条记录？",
                             isPresented: $confirmDelete,
                             titleVisibility: .visible) {
@@ -108,7 +119,7 @@ struct HistoryTabView: View {
             }
             Spacer(minLength: 0)
 
-            if !filtered.isEmpty {
+            if filter != 2 && !filtered.isEmpty {
                 Button {
                     withAnimation(.easeOut(duration: 0.18)) {
                         editing.toggle()
@@ -200,6 +211,96 @@ struct HistoryTabView: View {
         items = HistoryStore.load()
         let ids = Set(items.map { $0.id })
         selected = selected.intersection(ids)
+        favTools = ToolUsageStore.favorites()
+        recentTools = ToolUsageStore.recent()
+    }
+
+    private var toolsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if recentTools.isEmpty {
+                VStack(spacing: 8) {
+                    Image(systemName: "wrench.and.screwdriver")
+                        .font(.system(size: 34, weight: .light))
+                        .foregroundStyle(Color.primary.opacity(0.2))
+                    Text("还没有使用过工具")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(Color.primary.opacity(0.45))
+                    Text("去「工具」里随便用几个，这里会记下来")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Color.primary.opacity(0.32))
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, 70)
+            } else {
+                if !favTools.isEmpty {
+                    toolGroupTitle("常用工具", icon: "star.fill", color: Color(red: 0.95, green: 0.55, blue: 0.15))
+                    ForEach(favTools) { tool in
+                        toolRow(tool, badge: "常用")
+                    }
+                }
+                toolGroupTitle("最近使用", icon: "clock", color: DSTheme.systemBlue)
+                ForEach(recentTools) { tool in
+                    toolRow(tool, badge: nil)
+                }
+            }
+        }
+    }
+
+    private func toolGroupTitle(_ text: String, icon: String, color: Color) -> some View {
+        Label(text, systemImage: icon)
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(color)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 4)
+    }
+
+    private func toolRow(_ tool: ToolKind, badge: String?) -> some View {
+        Button {
+            openedTool = tool
+        } label: {
+            HStack(spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .fill(tool.color.opacity(0.16))
+                    Image(systemName: tool.icon)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(tool.color)
+                }
+                .frame(width: 40, height: 40)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(tool.title)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Color.primary.opacity(0.9))
+                    Text(tool.desc)
+                        .font(.system(size: 11))
+                        .foregroundStyle(Color.primary.opacity(0.4))
+                }
+
+                Spacer(minLength: 6)
+
+                if let badge {
+                    Text(badge)
+                        .font(.system(size: 9.5, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(Color(red: 0.95, green: 0.55, blue: 0.15), in: Capsule())
+                }
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(Color.primary.opacity(0.22))
+            }
+            .padding(10)
+            .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private func deleteSelected() {

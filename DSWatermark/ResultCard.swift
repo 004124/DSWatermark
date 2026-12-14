@@ -69,28 +69,33 @@ struct ResultCard: View {
                         HStack(spacing: 10) {
                             ActionChip(title: "保存视频",
                                        systemImage: "arrow.down.to.line",
-                                       tint: DSTheme.systemBlue,
+                                       tint: Color(red: 0.10, green: 0.47, blue: 0.95),
                                        busy: busyID == best.id.uuidString) {
                                 onSaveVideo(best)
                             }
                             ActionChip(title: "保存封面",
                                        systemImage: "photo",
+                                       tint: Color(red: 0.13, green: 0.72, blue: 0.45),
                                        busy: busyID == "cover") {
                                 if let cover = result.cover { onSaveCover(cover) }
                             }
-                            ActionChip(title: "复制文案", systemImage: "text.quote") {
+                            ActionChip(title: "复制文案", systemImage: "text.quote",
+                                       tint: Color(red: 0.95, green: 0.55, blue: 0.15)) {
                                 onCopy(result.title)
                             }
                         }
                         HStack(spacing: 10) {
-                            ActionChip(title: "复制直链", systemImage: "link") {
+                            ActionChip(title: "复制直链", systemImage: "link",
+                                       tint: Color(red: 0.00, green: 0.62, blue: 0.72)) {
                                 onCopy(best.url)
                             }
-                            ActionChip(title: "分享", systemImage: "square.and.arrow.up") {
+                            ActionChip(title: "分享", systemImage: "square.and.arrow.up",
+                                       tint: Color(red: 0.55, green: 0.36, blue: 0.96)) {
                                 onShare(url)
                             }
                             if let cover = result.cover {
-                                ActionChip(title: "复制封面链", systemImage: "photo.on.rectangle") {
+                                ActionChip(title: "复制封面链", systemImage: "photo.on.rectangle",
+                                           tint: Color(red: 0.92, green: 0.42, blue: 0.62)) {
                                     onCopy(cover)
                                 }
                             }
