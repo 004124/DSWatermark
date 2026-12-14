@@ -16,6 +16,7 @@ struct SettingsView: View {
     @State private var historyCount = 0
     @State private var showHistory = false
     @State private var showTip = false
+    @State private var showTerms = false
 
     private var version: String {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.0"
@@ -120,6 +121,11 @@ struct SettingsView: View {
                         title: "赞赏作者", detail: "为爱发电") {
                         showTip = true
                     }
+                    divider
+                    row(icon: "doc.text.fill", tint: DSTheme.systemBlue,
+                        title: "用户协议与隐私", detail: "") {
+                        showTerms = true
+                    }
                 }
 
                 Text("Greasy助手 · v\(version)\n仅用于个人学习与备份自己的作品")
@@ -140,6 +146,9 @@ struct SettingsView: View {
         }
         .fullScreenCover(isPresented: $showAbout) {
             AboutSheet(version: version)
+        }
+        .fullScreenCover(isPresented: $showTerms) {
+            TermsDocView()
         }
         .fullScreenCover(isPresented: $showTip) {
             TipSheet()

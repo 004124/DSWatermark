@@ -6,7 +6,7 @@ struct DSWatermarkApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            LaunchContainer()
                 .preferredColorScheme(colorScheme)
                 .tint(DSTheme.systemBlue)
         }
