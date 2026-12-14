@@ -42,11 +42,11 @@ struct LiveSection: View {
             let cleaned = DouyinAPI.normalize(newValue)
             if cleaned != newValue { text = cleaned }
         }
-        .sheet(isPresented: $showDiag) {
+        .fullScreenCover(isPresented: $showDiag) {
             DiagSheet(diag: diag ?? ParseDiagnostics())
         }
-        .sheet(isPresented: Binding(get: { previewURL != nil },
-                                   set: { if !$0 { previewURL = nil } })) {
+        .fullScreenCover(isPresented: Binding(get: { previewURL != nil },
+                                             set: { if !$0 { previewURL = nil } })) {
             if let url = previewURL { PlayerSheet(url: url) }
         }
     }

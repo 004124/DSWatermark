@@ -56,6 +56,7 @@ struct HistorySheet: View {
                 }
             }
         }
+        .toastHost()
     }
 
     private func row(_ item: HistoryItem) -> some View {

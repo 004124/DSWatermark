@@ -7,14 +7,19 @@ struct QRTarget: Identifiable {
     let title: String
     let subtitle: String
     let urlString: String
-    let tint: Color
+    let brand: Brand
+
+    enum Brand {
+        case wechat
+        case alipay
+    }
 }
 
-/// 赞赏码图片加载（带降采样，避免整张大图解码）
+/// 赞赏码图片加载（降采样，避免整张原图解码）
 enum QRImageLoader {
     static let cache = NSCache<NSString, UIImage>()
 
-    static func load(_ urlString: String, maxPixel: CGFloat = 1600) async -> UIImage? {
+    static func load(_ urlString: String, maxPixel: CGFloat = 2400) async -> UIImage? {
         guard let url = URL(string: urlString) else { return nil }
         if let hit = cache.object(forKey: urlString as NSString) { return hit }
 
@@ -48,17 +53,20 @@ enum QRImageLoader {
 
 struct TipSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var viewer: QRTarget?
+    @EnvironmentObject private var toast: ToastCenter
+
+    @State private var savingID: UUID?
+    @State private var savedIDs: Set<UUID> = []
 
     private let items: [QRTarget] = [
         QRTarget(title: "微信赞赏",
-                 subtitle: "扫码支持 · 金额随意",
+                 subtitle: "点一下保存赞赏码到相册",
                  urlString: "https://ab.tizkornews.top/WeChat.JPG",
-                 tint: Color(red: 0.13, green: 0.74, blue: 0.35)),
+                 brand: .wechat),
         QRTarget(title: "支付宝",
-                 subtitle: "扫一扫 · 请我喝杯咖啡",
+                 subtitle: "点一下保存赞赏码到相册",
                  urlString: "https://ab.tizkornews.top/zfb.jpg",
-                 tint: Color(red: 0.10, green: 0.47, blue: 0.95))
+                 brand: .alipay)
     ]
 
     var body: some View {
@@ -73,14 +81,19 @@ struct TipSheet: View {
                         GlassCard(padding: 10, corner: 22, style: .solid, shadow: false) {
                             VStack(spacing: 8) {
                                 ForEach(items) { item in
-                                    QRTipRow(item: item) { viewer = item }
+                                    TipRow(item: item,
+                                           isSaving: savingID == item.id,
+                                           isSaved: savedIDs.contains(item.id)) {
+                                        save(item)
+                                    }
                                 }
                             }
                         }
 
-                        Text("点一下查看赞赏码，长按可保存图片")
+                        Text("赞赏码会保存到相册，用微信或支付宝扫一扫即可")
                             .font(.system(size: 11))
                             .foregroundStyle(Color.primary.opacity(0.38))
+                            .multilineTextAlignment(.center)
 
                         Text("为爱发电 · 你的支持是更新的动力")
                             .font(.system(size: 12, weight: .medium))
@@ -100,7 +113,7 @@ struct TipSheet: View {
                         .buttonStyle(PressableStyle())
                     }
                     .padding(.horizontal, 20)
-                    .padding(.top, 10)
+                    .padding(.top, 8)
                     .padding(.bottom, 28)
                 }
             }
@@ -112,10 +125,8 @@ struct TipSheet: View {
                         .foregroundStyle(DSTheme.systemBlue)
                 }
             }
-            .sheet(item: $viewer) { target in
-                QRViewerSheet(title: target.title, urlString: target.urlString)
-            }
         }
+        .toastHost()
     }
 
     private var header: some View {
@@ -134,38 +145,44 @@ struct TipSheet: View {
                 .font(.system(size: 12))
                 .foregroundStyle(Color.primary.opacity(0.45))
         }
-        .padding(.top, 6)
+        .padding(.top, 4)
+    }
+
+    private func save(_ item: QRTarget) {
+        guard savingID == nil else { return }
+        savingID = item.id
+
+        Task {
+            do {
+                guard let image = await QRImageLoader.load(item.urlString, maxPixel: 2400) else {
+                    throw ParseError.server("赞赏码下载失败，请检查网络")
+                }
+                try await MediaSaver.saveImage(image)
+                await MainActor.run {
+                    savingID = nil
+                    savedIDs.insert(item.id)
+                    toast.show("\(item.title)赞赏码已存入相册")
+                }
+            } catch {
+                await MainActor.run {
+                    savingID = nil
+                    toast.show(error.localizedDescription)
+                }
+            }
+        }
     }
 }
 
-struct QRTipRow: View {
+struct TipRow: View {
     let item: QRTarget
+    let isSaving: Bool
+    let isSaved: Bool
     let action: () -> Void
-
-    @State private var thumb: UIImage?
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(item.tint.opacity(0.12))
-                    if let thumb {
-                        Image(uiImage: thumb)
-                            .resizable()
-                            .scaledToFill()
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    } else {
-                        Image(systemName: "qrcode")
-                            .font(.system(size: 20, weight: .regular))
-                            .foregroundStyle(item.tint)
-                    }
-                }
-                .frame(width: 54, height: 54)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
-                }
+                BrandBadge(brand: item.brand)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(item.title)
@@ -173,126 +190,65 @@ struct QRTipRow: View {
                         .foregroundStyle(Color.primary.opacity(0.9))
                     Text(item.subtitle)
                         .font(.system(size: 11))
-                        .foregroundStyle(Color.primary.opacity(0.4))
+                        .foregroundStyle(Color.primary.opacity(0.42))
                 }
 
                 Spacer(minLength: 6)
 
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(Color.primary.opacity(0.25))
+                if isSaving {
+                    ProgressView().scaleEffect(0.9)
+                } else if isSaved {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(Color(red: 0.13, green: 0.72, blue: 0.35))
+                        .transition(.scale.combined(with: .opacity))
+                } else {
+                    Image(systemName: "arrow.down.circle.fill")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(DSTheme.systemBlue)
+                }
             }
             .padding(10)
             .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .task(id: item.urlString) {
-            thumb = await QRImageLoader.load(item.urlString, maxPixel: 180)
-        }
+        .disabled(isSaving)
     }
 }
 
-struct QRViewerSheet: View {
-    let title: String
-    let urlString: String
+/// 微信 / 支付宝 品牌图标（纯代码绘制，不依赖图片资源）
+struct BrandBadge: View {
+    let brand: QRTarget.Brand
 
-    @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var toast: ToastCenter
-
-    @State private var image: UIImage?
-    @State private var isLoading = false
-    @State private var failed = false
-    @State private var scale: CGFloat = 1
-    @State private var baseScale: CGFloat = 1
-
-    var body: some View {
-        NavigationStack {
-            ZStack {
-                Color.black.ignoresSafeArea()
-
-                if let image {
-                    ScrollView([.horizontal, .vertical], showsIndicators: false) {
-                        Image(uiImage: image)
-                            .resizable()
-                            .interpolation(.high)
-                            .scaledToFit()
-                            .scaleEffect(scale)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .gesture(
-                                MagnificationGesture()
-                                    .onChanged { value in
-                                        scale = min(5, max(1, baseScale * value))
-                                    }
-                                    .onEnded { _ in
-                                        baseScale = scale
-                                    }
-                            )
-                    }
-                } else if isLoading {
-                    VStack(spacing: 12) {
-                        ProgressView().tint(.white)
-                        Text("正在加载赞赏码…")
-                            .font(.system(size: 12))
-                            .foregroundStyle(.white.opacity(0.6))
-                    }
-                } else if failed {
-                    VStack(spacing: 14) {
-                        Image(systemName: "wifi.exclamationmark")
-                            .font(.system(size: 30, weight: .light))
-                            .foregroundStyle(.white.opacity(0.5))
-                        Text("图片加载失败，检查网络后重试")
-                            .font(.system(size: 13))
-                            .foregroundStyle(.white.opacity(0.7))
-                        Button {
-                            Task { await load() }
-                        } label: {
-                            Text("重试")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 22)
-                                .padding(.vertical, 9)
-                                .background(DSTheme.systemBlue, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("关闭") { dismiss() }
-                        .foregroundStyle(.white)
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("保存") {
-                        guard let image else { return }
-                        Task {
-                            do {
-                                try await MediaSaver.saveImage(image)
-                                await MainActor.run { toast.show("赞赏码已保存到相册") }
-                            } catch {
-                                await MainActor.run { toast.show(error.localizedDescription) }
-                            }
-                        }
-                    }
-                    .foregroundStyle(.white)
-                    .disabled(image == nil)
-                }
-            }
+    private var color: Color {
+        switch brand {
+        case .wechat: return Color(red: 0.09, green: 0.72, blue: 0.35)
+        case .alipay: return Color(red: 0.10, green: 0.47, blue: 0.95)
         }
-        .task { await load() }
     }
 
-    private func load() async {
-        isLoading = true
-        failed = false
-        let loaded = await QRImageLoader.load(urlString, maxPixel: 2000)
-        await MainActor.run {
-            image = loaded
-            failed = loaded == nil
-            isLoading = false
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 13, style: .continuous)
+                .fill(color)
+
+            switch brand {
+            case .wechat:
+                Image(systemName: "bubble.left.and.bubble.right.fill")
+                    .font(.system(size: 19, weight: .semibold))
+                    .foregroundStyle(.white)
+            case .alipay:
+                Text("支")
+                    .font(.system(size: 21, weight: .heavy))
+                    .foregroundStyle(.white)
+            }
         }
+        .frame(width: 54, height: 54)
+        .overlay {
+            RoundedRectangle(cornerRadius: 13, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.20), lineWidth: 1)
+        }
+        .shadow(color: color.opacity(0.30), radius: 8, x: 0, y: 4)
     }
 }

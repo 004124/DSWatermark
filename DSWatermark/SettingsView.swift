@@ -152,17 +152,17 @@ struct SettingsView: View {
                 historyCount = HistoryStore.load().count
             }
         }
-        .sheet(isPresented: $showAbout) {
+        .fullScreenCover(isPresented: $showAbout) {
             AboutSheet(version: version)
         }
-        .sheet(isPresented: $showTip) {
+        .fullScreenCover(isPresented: $showTip) {
             TipSheet()
         }
-        .sheet(isPresented: $showHistory) {
+        .fullScreenCover(isPresented: $showHistory) {
             HistorySheet()
                 .onDisappear { historyCount = HistoryStore.load().count }
         }
-        .sheet(isPresented: $showKeyEditor) {
+        .fullScreenCover(isPresented: $showKeyEditor) {
             KeySheet(key: $draftKey) {
                 apiKey = draftKey.trimmingCharacters(in: .whitespacesAndNewlines)
                 toast.show("密钥已更新")
@@ -408,7 +408,8 @@ struct KeySheet: View {
                 Spacer()
             }
             .padding(22)
+            .padding(.top, 30)
         }
-        .presentationDetents([.height(280)])
+        .toastHost()
     }
 }

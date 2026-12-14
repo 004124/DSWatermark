@@ -50,14 +50,14 @@ struct HomeView: View {
             .padding(.bottom, 130)
         }
         .onAppear { fillFromClipboard() }
-        .sheet(isPresented: Binding(get: { previewURL != nil },
-                                   set: { if !$0 { previewURL = nil } })) {
+        .fullScreenCover(isPresented: Binding(get: { previewURL != nil },
+                                             set: { if !$0 { previewURL = nil } })) {
             if let url = previewURL { PlayerSheet(url: url) }
         }
         .sheet(isPresented: $showShare) {
             ShareSheet(items: shareItems)
         }
-        .sheet(isPresented: $showDiag) {
+        .fullScreenCover(isPresented: $showDiag) {
             DiagSheet(diag: diag ?? ParseDiagnostics())
         }
     }
