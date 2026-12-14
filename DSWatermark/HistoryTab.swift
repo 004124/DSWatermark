@@ -16,11 +16,16 @@ struct HistoryTabView: View {
     @State private var recentTools: [ToolKind] = ToolUsageStore.recent()
     @State private var openedTool: ToolKind?
 
-    private var videoCount: Int { items.filter { !$0.isLive }.count }
+    private var videoCount: Int { items.filter { $0.kind == .video }.count }
     private var liveCount: Int { items.filter { $0.isLive }.count }
+    private var musicCount: Int { items.filter { $0.isMusic }.count }
 
     private var filtered: [HistoryItem] {
-        filter == 0 ? items.filter { !$0.isLive } : items.filter { $0.isLive }
+        switch filter {
+        case 0: return items.filter { $0.kind == .video }
+        case 1: return items.filter { $0.isLive }
+        default: return items.filter { $0.isMusic }
+        }
     }
 
     private var allSelected: Bool {
@@ -40,26 +45,29 @@ struct HistoryTabView: View {
                         ToolChip(id: 1, title: "直播 \(liveCount)",
                                  icon: "dot.radiowaves.left.and.right",
                                  color: Color(red: 0.90, green: 0.30, blue: 0.42)),
-                        ToolChip(id: 2, title: "工具 \(recentTools.count)",
+                        ToolChip(id: 2, title: "音乐 \(musicCount)",
+                                 icon: "music.note",
+                                 color: Color(red: 0.55, green: 0.36, blue: 0.96)),
+                        ToolChip(id: 3, title: "工具 \(recentTools.count)",
                                  icon: "wrench.and.screwdriver.fill",
                                  color: Color(red: 0.95, green: 0.55, blue: 0.15))
                     ], selection: $filter)
                     .onChange(of: filter) { _ in selected.removeAll(); editing = false }
                 }
 
-                if filter == 2 {
+                if filter == 3 {
                     toolsSection
                 } else if items.isEmpty {
                     emptyState
                 } else if filtered.isEmpty {
                     VStack(spacing: 8) {
-                        Image(systemName: filter == 0 ? "play.rectangle" : "dot.radiowaves.left.and.right")
+                        Image(systemName: emptyIcon)
                             .font(.system(size: 34, weight: .light))
                             .foregroundStyle(Color.primary.opacity(0.2))
-                        Text(filter == 0 ? "还没有视频解析记录" : "还没有直播拉流记录")
+                        Text(emptyTitle)
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(Color.primary.opacity(0.45))
-                        Text(filter == 0 ? "回主页解析一条视频" : "到主页切到「直播拉流」提取一次")
+                        Text(emptyHint)
                             .font(.system(size: 11))
                             .foregroundStyle(Color.primary.opacity(0.32))
                     }
@@ -112,14 +120,14 @@ struct HistoryTabView: View {
                     .font(.system(size: 26, weight: .heavy))
                     .foregroundStyle(Color.primary)
                 Text(items.isEmpty
-                     ? "解析过的视频和直播会出现在这里"
-                     : "视频 \(videoCount) 条 · 直播 \(liveCount) 条 · 点一下看详情")
+                     ? "解析过的视频、直播和音乐会出现在这里"
+                     : "视频 \(videoCount) · 直播 \(liveCount) · 音乐 \(musicCount) · 点一下看详情")
                     .font(.system(size: 12))
                     .foregroundStyle(Color.primary.opacity(0.45))
             }
             Spacer(minLength: 0)
 
-            if filter != 2 && !filtered.isEmpty {
+            if filter != 3 && !filtered.isEmpty {
                 Button {
                     withAnimation(.easeOut(duration: 0.18)) {
                         editing.toggle()
@@ -184,6 +192,30 @@ struct HistoryTabView: View {
                     .disabled(selected.isEmpty)
                 }
             }
+        }
+    }
+
+    private var emptyIcon: String {
+        switch filter {
+        case 0: return "play.rectangle"
+        case 1: return "dot.radiowaves.left.and.right"
+        default: return "music.note"
+        }
+    }
+
+    private var emptyTitle: String {
+        switch filter {
+        case 0: return "还没有视频解析记录"
+        case 1: return "还没有直播拉流记录"
+        default: return "还没有音乐解析记录"
+        }
+    }
+
+    private var emptyHint: String {
+        switch filter {
+        case 0: return "回主页解析一条视频"
+        case 1: return "到主页切到「直播拉流」提取一次"
+        default: return "工具里用网易云 / 汽水音乐解析一首歌"
         }
     }
 
@@ -326,7 +358,24 @@ struct HistoryTabRow: View {
             return ("直播" + (count > 0 ? " · \(count) 条流" : ""),
                     Color(red: 0.90, green: 0.30, blue: 0.42))
         }
+        if item.isMusic {
+            let count = item.streamURLs?.count ?? (item.videoURL == nil ? 0 : 1)
+            return ("音乐" + (count > 0 ? " · \(count) 条音源" : ""),
+                    Color(red: 0.55, green: 0.36, blue: 0.96))
+        }
         return item.videoURL == nil ? nil : ("可预览", DSTheme.systemBlue)
+    }
+
+    private var accent: Color {
+        if item.isLive { return Color(red: 0.90, green: 0.30, blue: 0.42) }
+        if item.isMusic { return Color(red: 0.55, green: 0.36, blue: 0.96) }
+        return DSTheme.systemBlue
+    }
+
+    private var glyph: String {
+        if item.isLive { return "dot.radiowaves.left.and.right" }
+        if item.isMusic { return "music.note" }
+        return "play.rectangle.fill"
     }
 
     var body: some View {
@@ -341,14 +390,14 @@ struct HistoryTabRow: View {
 
                 ZStack {
                     RoundedRectangle(cornerRadius: 13, style: .continuous)
-                        .fill((item.isLive ? Color(red: 0.90, green: 0.30, blue: 0.42) : DSTheme.systemBlue).opacity(0.12))
+                        .fill(accent.opacity(0.12))
                     if item.cover != nil {
                         CoverImage(urlString: item.cover, aspect: 1, corner: 13)
                             .frame(width: 58, height: 58)
                     } else {
-                        Image(systemName: item.isLive ? "dot.radiowaves.left.and.right" : "play.rectangle.fill")
+                        Image(systemName: glyph)
                             .font(.system(size: 20, weight: .semibold))
-                            .foregroundStyle(item.isLive ? Color(red: 0.90, green: 0.30, blue: 0.42) : DSTheme.systemBlue)
+                            .foregroundStyle(accent)
                     }
                 }
                 .frame(width: 58, height: 58)
@@ -412,6 +461,7 @@ struct HistoryDetailView: View {
 
     @State private var videoURL: String?
     @State private var streams: [String] = []
+    @State private var showMusic = false
     @State private var isLoading = false
     @State private var isSaving = false
     @State private var previewURL: URL?
@@ -473,6 +523,8 @@ struct HistoryDetailView: View {
 
                         if item.isLive {
                             liveActions
+                        } else if item.isMusic {
+                            musicActions
                         } else {
                             videoActions
                         }
@@ -482,7 +534,7 @@ struct HistoryDetailView: View {
                     .padding(.bottom, 40)
                 }
             }
-            .navigationTitle(item.isLive ? "直播记录" : "记录详情")
+            .navigationTitle(item.isLive ? "直播记录" : (item.isMusic ? "音乐记录" : "记录详情"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -498,11 +550,88 @@ struct HistoryDetailView: View {
                                        set: { if !$0 { shareURL = nil } })) {
                 if let url = shareURL { ShareSheet(items: [url]) }
             }
+            .fullScreenCover(isPresented: $showMusic) {
+                MusicPlayerSheet(title: item.title,
+                                 coverURL: item.cover,
+                                 tracks: musicTracks,
+                                 startIndex: 0)
+            }
         }
         .toastHost()
         .onAppear {
             videoURL = item.videoURL
             streams = item.streamURLs ?? []
+        }
+    }
+
+    private var musicTracks: [VideoItem] {
+        let urls: [String]
+        if !streams.isEmpty {
+            urls = streams
+        } else if let videoURL {
+            urls = [videoURL]
+        } else {
+            urls = []
+        }
+        return urls.map { VideoItem(url: $0, quality: "播放直链", size: nil) }
+    }
+
+    private var musicActions: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 10) {
+                ActionChip(title: "播放", systemImage: "play.fill",
+                           tint: Color(red: 0.55, green: 0.36, blue: 0.96)) {
+                    if musicTracks.isEmpty {
+                        resolveMusic()
+                    } else {
+                        showMusic = true
+                    }
+                }
+                ActionChip(title: "复制直链", systemImage: "doc.on.doc",
+                           tint: Color(red: 0.00, green: 0.62, blue: 0.72)) {
+                    let target = musicTracks.first?.url ?? item.link
+                    UIPasteboard.general.string = target
+                    toast.show("直链已复制")
+                }
+                ActionChip(title: "分享", systemImage: "square.and.arrow.up",
+                           tint: Color(red: 0.90, green: 0.30, blue: 0.42)) {
+                    if let first = musicTracks.first, let url = URL(string: first.url) {
+                        shareURL = url
+                    } else {
+                        toast.show("还没有直链，先解析一次")
+                    }
+                }
+            }
+
+            if musicTracks.isEmpty {
+                GradientButton(title: isLoading ? "解析中…" : "重新解析这首歌",
+                               systemImage: "music.note",
+                               isLoading: isLoading,
+                               enabled: !isLoading,
+                               action: resolveMusic)
+            }
+        }
+    }
+
+    private func resolveMusic() {
+        guard !isLoading else { return }
+        isLoading = true
+        let platform: HomePlatform = item.link.contains("163.com") ? .netease : .qishui
+        Task {
+            do {
+                let parsed = try await AnyMediaAPI.parse(platform: platform, text: item.link)
+                await MainActor.run {
+                    isLoading = false
+                    streams = parsed.videos.map { $0.url }
+                    videoURL = streams.first
+                    toast.show("已拿到 \(streams.count) 条音源")
+                }
+            } catch {
+                await MainActor.run {
+                    isLoading = false
+                    toast.show(error.localizedDescription)
+                }
+            }
         }
     }
 

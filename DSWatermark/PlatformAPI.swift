@@ -80,6 +80,16 @@ enum HomePlatform: String, CaseIterable, Identifiable {
 enum AnyMediaAPI {
     static let base = "https://pan.hlywlkjj.cn/sph/index.php"
 
+    /// 历史记录里用：链接去掉多余片段，保证同一首歌只留一条
+    static func canonicalLink(_ link: String, platform: HomePlatform) -> String {
+        let trimmed = link.trimmingCharacters(in: .whitespacesAndNewlines)
+        if platform == .netease, let range = trimmed.range(of: "id=") {
+            let digits = trimmed[range.upperBound...].prefix { $0.isNumber }
+            if !digits.isEmpty { return "https://music.163.com/song?id=\(digits)" }
+        }
+        return trimmed
+    }
+
     static func parse(platform: HomePlatform, text: String) async throws -> ParseResult {
         let input = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !input.isEmpty else { throw ParseError.emptyLink }

@@ -30,6 +30,7 @@ struct ParseResult: Identifiable {
 enum HistoryKind: String, Codable {
     case video
     case live
+    case music
 }
 
 struct HistoryItem: Identifiable, Codable, Hashable {
@@ -48,6 +49,7 @@ struct HistoryItem: Identifiable, Codable, Hashable {
     }
 
     var isLive: Bool { kind == .live }
+    var isMusic: Bool { kind == .music }
 }
 
 enum HistoryStore {

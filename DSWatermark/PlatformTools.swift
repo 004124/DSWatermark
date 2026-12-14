@@ -248,6 +248,12 @@ struct PlatformToolView: View {
         Task {
             do {
                 let parsed = try await AnyMediaAPI.parse(platform: platform, text: link)
+                _ = HistoryStore.add(link: AnyMediaAPI.canonicalLink(link, platform: platform),
+                                     title: parsed.title,
+                                     cover: parsed.cover,
+                                     videoURL: parsed.best?.url,
+                                     kind: platform.isMusic ? .music : .video,
+                                     streams: platform.isMusic ? parsed.videos.map { $0.url } : nil)
                 await MainActor.run {
                     withAnimation(.spring(response: 0.42, dampingFraction: 0.85)) {
                         self.result = parsed
