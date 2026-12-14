@@ -13,6 +13,8 @@ struct GlassCard<Content: View>: View {
     var shadow: Bool
     let content: Content
 
+    @Environment(\.colorScheme) private var scheme
+
     init(padding: CGFloat = 18,
          corner: CGFloat = 24,
          style: Style = .glass,
@@ -25,32 +27,46 @@ struct GlassCard<Content: View>: View {
         self.content = content()
     }
 
+    private var isLight: Bool { scheme == .light }
+
     var body: some View {
         content
             .padding(padding)
             .background {
                 let shape = RoundedRectangle(cornerRadius: corner, style: .continuous)
                 ZStack {
-                    if style == .glass {
+                    if style == .glass && !isLight {
                         shape.fill(.ultraThinMaterial)
+                    } else if isLight {
+                        shape.fill(Color.white.opacity(0.88))
                     } else {
                         shape.fill(Color.primary.opacity(0.055))
                     }
+
                     shape.fill(
-                        LinearGradient(colors: [Color.primary.opacity(0.10), Color.primary.opacity(0.015)],
-                                       startPoint: .top, endPoint: .bottom)
+                        LinearGradient(
+                            colors: isLight
+                                ? [Color.white.opacity(0.95), Color.white.opacity(0.55)]
+                                : [Color.primary.opacity(0.10), Color.primary.opacity(0.015)],
+                            startPoint: .top, endPoint: .bottom
+                        )
                     )
+
                     shape.strokeBorder(
-                        LinearGradient(colors: [Color.primary.opacity(0.22), Color.primary.opacity(0.04)],
-                                       startPoint: .topLeading, endPoint: .bottomTrailing),
+                        LinearGradient(
+                            colors: isLight
+                                ? [Color.black.opacity(0.07), Color.black.opacity(0.02)]
+                                : [Color.primary.opacity(0.22), Color.primary.opacity(0.04)],
+                            startPoint: .topLeading, endPoint: .bottomTrailing
+                        ),
                         lineWidth: 1
                     )
                 }
             }
-            .shadow(color: Color.black.opacity(shadow ? 0.30 : 0.0),
-                    radius: shadow ? 16 : 0,
+            .shadow(color: Color.black.opacity(shadow ? (isLight ? 0.08 : 0.30) : 0),
+                    radius: shadow ? (isLight ? 12 : 16) : 0,
                     x: 0,
-                    y: shadow ? 8 : 0)
+                    y: shadow ? (isLight ? 6 : 8) : 0)
     }
 }
 

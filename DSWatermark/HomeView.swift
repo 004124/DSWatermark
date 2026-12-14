@@ -4,6 +4,7 @@ import AVKit
 
 struct HomeView: View {
     @EnvironmentObject private var toast: ToastCenter
+    @Environment(\.colorScheme) private var scheme
 
     @AppStorage("apiKey") private var apiKey = DouyinAPI.defaultKey
     @AppStorage("apiBase") private var apiBase = DouyinAPI.defaultBase
@@ -107,7 +108,9 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Greasy助手")
                         .font(.system(size: 26, weight: .heavy))
-                        .foregroundStyle(DSTheme.softGradient)
+                        .foregroundStyle(scheme == .light
+                                         ? AnyShapeStyle(Color(red: 0.05, green: 0.09, blue: 0.16))
+                                         : AnyShapeStyle(DSTheme.softGradient))
                     Text("无水印视频 · 直播拉流 · 一条链接搞定")
                         .font(.system(size: 12))
                         .foregroundStyle(Color.primary.opacity(0.55))
