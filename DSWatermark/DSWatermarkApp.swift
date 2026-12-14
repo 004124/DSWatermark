@@ -8,7 +8,7 @@ struct DSWatermarkApp: App {
         WindowGroup {
             RootView()
                 .preferredColorScheme(colorScheme)
-                .tint(DSTheme.accent)
+                .tint(DSTheme.systemBlue)
         }
     }
 

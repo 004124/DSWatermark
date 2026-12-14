@@ -23,7 +23,10 @@ enum AppTab: String, CaseIterable, Identifiable {
 
 struct RootView: View {
     @State private var tab: AppTab = .home
+    @State private var homeMode: HomeMode = .video
+
     @StateObject private var toast = ToastCenter()
+    @StateObject private var download = DownloadHub()
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -32,7 +35,7 @@ struct RootView: View {
             Group {
                 switch tab {
                 case .home:
-                    HomeView()
+                    HomeView(mode: $homeMode)
                 case .settings:
                     SettingsView()
                 }
@@ -41,15 +44,25 @@ struct RootView: View {
             TabBar(selection: $tab)
                 .padding(.horizontal, 72)
         }
+        .overlay(alignment: .top) {
+            if download.active {
+                DynamicIslandHUD(progress: download.progress,
+                                 title: download.title,
+                                 detail: download.detail)
+                    .padding(.top, 8)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .zIndex(10)
+            }
+        }
+        .animation(.spring(response: 0.42, dampingFraction: 0.85), value: download.active)
         .toastHost()
         .environmentObject(toast)
+        .environmentObject(download)
     }
 }
 
 struct TabBar: View {
     @Binding var selection: AppTab
-    @Environment(\.colorScheme) private var scheme
-    @Namespace private var dockNamespace
 
     var body: some View {
         HStack(spacing: 0) {
@@ -65,8 +78,7 @@ struct TabBar: View {
         .overlay {
             Capsule().strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)
         }
-        .shadow(color: Color.black.opacity(scheme == .light ? 0.12 : 0.32),
-                radius: 14, x: 0, y: 7)
+        .shadow(color: Color.black.opacity(0.22), radius: 12, x: 0, y: 6)
         .padding(.bottom, 6)
     }
 
@@ -89,34 +101,60 @@ struct TabBar: View {
             .foregroundStyle(isSelected ? DSTheme.systemBlue : Color.primary.opacity(0.45))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
-            .background {
-                if isSelected {
-                    Capsule()
-                        .fill(
-                            LinearGradient(
-                                colors: scheme == .light
-                                    ? [Color.white.opacity(1.0), Color.white.opacity(0.55)]
-                                    : [Color.white.opacity(0.22), Color.white.opacity(0.03)],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
-                        .overlay {
-                            Capsule()
-                                .strokeBorder(
-                                    Color.white.opacity(scheme == .light ? 0.95 : 0.22),
-                                    lineWidth: 1
-                                )
-                        }
-                        .shadow(color: Color.black.opacity(scheme == .light ? 0.06 : 0.18),
-                                radius: 6, x: 0, y: 2)
-                        .matchedGeometryEffect(id: "dockSelection", in: dockNamespace)
-                }
-            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .scaleEffect(isSelected ? 1.04 : 1.0)
-        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: isSelected)
+        .animation(.easeOut(duration: 0.2), value: isSelected)
+    }
+}
+
+/// 灵动岛样式的下载浮窗
+struct DynamicIslandHUD: View {
+    let progress: Double
+    let title: String
+    let detail: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            ZStack {
+                Circle()
+                    .stroke(Color.white.opacity(0.16), lineWidth: 3)
+                Circle()
+                    .trim(from: 0, to: max(0.02, progress))
+                    .stroke(DSTheme.systemBlue,
+                            style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(.linear(duration: 0.25), value: progress)
+                Image(systemName: progress >= 1 ? "checkmark" : "arrow.down")
+                    .font(.system(size: 9, weight: .heavy))
+                    .foregroundStyle(.white)
+            }
+            .frame(width: 28, height: 28)
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.white)
+                Text(detail)
+                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.65))
+            }
+
+            Spacer(minLength: 0)
+
+            Text("\(Int(progress * 100))%")
+                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .foregroundStyle(.white.opacity(0.85))
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .frame(width: 232)
+        .background {
+            Capsule().fill(Color.black.opacity(0.88))
+        }
+        .overlay {
+            Capsule().strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
+        }
+        .shadow(color: Color.black.opacity(0.35), radius: 18, x: 0, y: 8)
     }
 }

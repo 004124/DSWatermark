@@ -68,7 +68,7 @@ struct ResultCard: View {
                     HStack(spacing: 10) {
                         ActionChip(title: "保存视频",
                                    systemImage: "arrow.down.to.line",
-                                   tint: DSTheme.accent,
+                                   tint: DSTheme.systemBlue,
                                    busy: busyID == best.id.uuidString) {
                             onSaveVideo(best)
                         }
@@ -86,7 +86,7 @@ struct ResultCard: View {
                     }
                 } else if result.isImagePost {
                     HStack(spacing: 10) {
-                        ActionChip(title: "保存首图", systemImage: "photo", tint: DSTheme.accent) {
+                        ActionChip(title: "保存首图", systemImage: "photo", tint: DSTheme.systemBlue) {
                             if let first = result.images.first { onSaveCover(first) }
                         }
                         ActionChip(title: "复制图片链接", systemImage: "doc.on.doc") {
@@ -118,7 +118,7 @@ struct ResultCard: View {
                                     HStack(spacing: 10) {
                                         Text("\(index + 1)")
                                             .font(.system(size: 11, weight: .bold, design: .monospaced))
-                                            .foregroundStyle(DSTheme.accent)
+                                            .foregroundStyle(DSTheme.systemBlue)
                                             .frame(width: 22, height: 22)
                                             .background(Color.primary.opacity(0.08), in: Circle())
                                         VStack(alignment: .leading, spacing: 2) {

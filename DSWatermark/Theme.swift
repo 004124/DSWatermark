@@ -47,7 +47,7 @@ enum DSTheme {
     }
 }
 
-/// 背景：径向渐变堆叠，深色/浅色两套
+/// 背景：蓝调径向光，深浅两套（不含粉/青霓虹）
 struct AppBackground: View {
     @Environment(\.colorScheme) private var scheme
 
@@ -56,34 +56,34 @@ struct AppBackground: View {
             if scheme == .light {
                 Color(red: 0.972, green: 0.976, blue: 0.984)
 
-                RadialGradient(colors: [DSTheme.accent.opacity(0.34), DSTheme.accent.opacity(0.0)],
-                               center: UnitPoint(x: 0.10, y: 0.04),
+                RadialGradient(colors: [DSTheme.systemBlue.opacity(0.12), DSTheme.systemBlue.opacity(0.0)],
+                               center: UnitPoint(x: 0.10, y: 0.02),
                                startRadius: 6,
-                               endRadius: 460)
+                               endRadius: 480)
 
-                RadialGradient(colors: [DSTheme.accent2.opacity(0.22), DSTheme.accent2.opacity(0.0)],
-                               center: UnitPoint(x: 0.96, y: 0.34),
+                RadialGradient(colors: [DSTheme.systemBlue.opacity(0.06), DSTheme.systemBlue.opacity(0.0)],
+                               center: UnitPoint(x: 0.95, y: 0.30),
                                startRadius: 6,
-                               endRadius: 440)
+                               endRadius: 420)
 
-                RadialGradient(colors: [Color.black.opacity(0.06), Color.black.opacity(0.0)],
+                RadialGradient(colors: [Color.black.opacity(0.05), Color.black.opacity(0.0)],
                                center: UnitPoint(x: 0.5, y: 1.05),
                                startRadius: 20,
                                endRadius: 620)
             } else {
-                DSTheme.ink
+                Color(red: 0.03, green: 0.035, blue: 0.06)
 
-                RadialGradient(colors: [DSTheme.accent.opacity(0.24), DSTheme.accent.opacity(0.0)],
-                               center: UnitPoint(x: 0.16, y: 0.10),
+                RadialGradient(colors: [DSTheme.systemBlue.opacity(0.20), DSTheme.systemBlue.opacity(0.0)],
+                               center: UnitPoint(x: 0.16, y: 0.06),
                                startRadius: 8,
                                endRadius: 520)
 
-                RadialGradient(colors: [DSTheme.accent2.opacity(0.18), DSTheme.accent2.opacity(0.0)],
-                               center: UnitPoint(x: 0.92, y: 0.46),
+                RadialGradient(colors: [DSTheme.systemBlue.opacity(0.10), DSTheme.systemBlue.opacity(0.0)],
+                               center: UnitPoint(x: 0.92, y: 0.42),
                                startRadius: 6,
-                               endRadius: 480)
+                               endRadius: 460)
 
-                LinearGradient(colors: [Color.black.opacity(0.0), Color.black.opacity(0.45)],
+                LinearGradient(colors: [Color.black.opacity(0.0), Color.black.opacity(0.40)],
                                startPoint: .center,
                                endPoint: .bottom)
             }

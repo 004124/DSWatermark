@@ -81,21 +81,22 @@ struct GradientButton: View {
         Button(action: action) {
             HStack(spacing: 9) {
                 if isLoading {
-                    ProgressView().progressViewStyle(.circular).tint(.black)
+                    ProgressView().progressViewStyle(.circular).tint(.white)
                 } else {
-                    Image(systemName: systemImage).font(.system(size: 16, weight: .heavy))
+                    Image(systemName: systemImage).font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(.white)
                 }
-                Text(title).font(.system(size: 17, weight: .heavy))
+                Text(title).font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(.white)
             }
-            .foregroundStyle(Color.black.opacity(0.9))
             .frame(maxWidth: .infinity)
             .frame(height: 56)
-            .background(DSTheme.gradient, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
+            .background(DSTheme.systemBlue, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 19, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.35), lineWidth: 1)
+                    .strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
             }
-            .shadow(color: DSTheme.accent.opacity(enabled ? 0.35 : 0), radius: 20, x: 0, y: 10)
+            .shadow(color: DSTheme.systemBlue.opacity(enabled ? 0.28 : 0), radius: 12, x: 0, y: 5)
             .opacity(enabled ? 1 : 0.4)
         }
         .buttonStyle(PressableStyle())
@@ -147,7 +148,7 @@ struct ToastView: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(DSTheme.accent)
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(DSTheme.systemBlue)
             Text(text).font(.system(size: 14, weight: .medium)).foregroundStyle(Color.primary)
         }
         .padding(.horizontal, 18)

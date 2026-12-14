@@ -46,13 +46,13 @@ struct HistorySheet: View {
                             items = []
                             toast.show("解析记录已清空")
                         }
-                        .foregroundStyle(DSTheme.accent2)
+                        .foregroundStyle(Color.red)
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("完成") { dismiss() }
                         .fontWeight(.semibold)
-                        .foregroundStyle(DSTheme.accent)
+                        .foregroundStyle(DSTheme.systemBlue)
                 }
             }
         }
@@ -75,7 +75,7 @@ struct HistorySheet: View {
                         .foregroundStyle(Color.primary.opacity(0.35))
                     Text(shortLink(item.link))
                         .font(.system(size: 10.5, design: .monospaced))
-                        .foregroundStyle(DSTheme.accent.opacity(0.9))
+                        .foregroundStyle(DSTheme.systemBlue.opacity(0.9))
                         .lineLimit(1)
                 }
             }
@@ -88,9 +88,9 @@ struct HistorySheet: View {
             } label: {
                 Image(systemName: "doc.on.doc.fill")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(DSTheme.accent)
+                    .foregroundStyle(DSTheme.systemBlue)
                     .frame(width: 34, height: 34)
-                    .background(DSTheme.accent.opacity(0.14), in: Circle())
+                    .background(DSTheme.systemBlue.opacity(0.14), in: Circle())
             }
             .buttonStyle(.plain)
 
@@ -102,9 +102,9 @@ struct HistorySheet: View {
             } label: {
                 Image(systemName: "trash.fill")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(DSTheme.accent2)
+                    .foregroundStyle(Color.red)
                     .frame(width: 34, height: 34)
-                    .background(DSTheme.accent2.opacity(0.14), in: Circle())
+                    .background(Color.red.opacity(0.14), in: Circle())
             }
             .buttonStyle(.plain)
         }

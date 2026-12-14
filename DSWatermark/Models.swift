@@ -85,3 +85,41 @@ final class ToastCenter: ObservableObject {
         }
     }
 }
+
+/// 下载进度中心（驱动顶部灵动岛浮窗）
+final class DownloadHub: ObservableObject {
+    @Published var active = false
+    @Published var progress: Double = 0
+    @Published var title = "正在保存视频"
+    @Published var detail = "准备中…"
+
+    func begin(_ text: String = "正在保存视频") {
+        DispatchQueue.main.async {
+            self.title = text
+            self.detail = "连接中…"
+            self.progress = 0
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
+                self.active = true
+            }
+        }
+    }
+
+    func update(_ value: Double, detail text: String? = nil) {
+        DispatchQueue.main.async {
+            self.progress = min(max(value, 0), 1)
+            self.detail = text ?? "\(Int(self.progress * 100))%"
+        }
+    }
+
+    func finish(_ text: String = "已保存到相册") {
+        DispatchQueue.main.async {
+            self.progress = 1
+            self.detail = text
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
+                withAnimation(.easeOut(duration: 0.28)) {
+                    self.active = false
+                }
+            }
+        }
+    }
+}

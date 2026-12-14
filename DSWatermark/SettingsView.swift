@@ -30,21 +30,21 @@ struct SettingsView: View {
                 profileHeader
 
                 section(title: "解析设置") {
-                    row(icon: "key.fill", tint: DSTheme.accent, title: "接口密钥",
+                    row(icon: "key.fill", tint: DSTheme.systemBlue, title: "接口密钥",
                         detail: apiKey.isEmpty ? "未填写" : apiKey) {
                         draftKey = apiKey
                         showKeyEditor = true
                     }
                     divider
-                    toggleRow(icon: "doc.on.clipboard.fill", tint: DSTheme.accent2,
+                    toggleRow(icon: "doc.on.clipboard.fill", tint: DSTheme.systemBlue,
                               title: "自动读取剪贴板", subtitle: "进主页自动填入抖音链接",
                               value: $autoClipboard)
                     divider
-                    toggleRow(icon: "arrow.down.to.line.circle.fill", tint: DSTheme.accent,
+                    toggleRow(icon: "arrow.down.to.line.circle.fill", tint: DSTheme.systemBlue,
                               title: "解析后自动保存", subtitle: "自动把无水印视频存进相册",
                               value: $autoSave)
                     divider
-                    row(icon: "server.rack", tint: DSTheme.accent2, title: "接口地址",
+                    row(icon: "server.rack", tint: DSTheme.systemBlue, title: "接口地址",
                         detail: apiBase.contains("qsy.ink") ? "默认线路" : "自定义") {
                         apiBase = DouyinAPI.defaultBase
                         toast.show("已恢复默认接口")
@@ -54,7 +54,7 @@ struct SettingsView: View {
                 section(title: "解析线路") {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(spacing: 12) {
-                            iconBadge("arrow.triangle.branch", DSTheme.accent)
+                            iconBadge("arrow.triangle.branch", DSTheme.systemBlue)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("优先接口")
                                     .font(.system(size: 15, weight: .medium))
@@ -74,13 +74,13 @@ struct SettingsView: View {
                     }
                     .padding(.vertical, 4)
                     divider
-                    row(icon: "externaldrive.connected.to.line.below", tint: DSTheme.accent2,
+                    row(icon: "externaldrive.connected.to.line.below", tint: DSTheme.systemBlue,
                         title: "备用接口", detail: "") {
                         UIPasteboard.general.string = DouyinAPI.backupBase
                         toast.show("备用接口地址已复制")
                     }
                     divider
-                    row(icon: "dot.radiowaves.left.and.right", tint: DSTheme.accent,
+                    row(icon: "dot.radiowaves.left.and.right", tint: DSTheme.systemBlue,
                         title: "直播接口", detail: "") {
                         UIPasteboard.general.string = liveBase
                         toast.show("直播接口地址已复制")
@@ -90,7 +90,7 @@ struct SettingsView: View {
                 section(title: "外观") {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(spacing: 12) {
-                            iconBadge("circle.lefthalf.filled", DSTheme.accent)
+                            iconBadge("circle.lefthalf.filled", DSTheme.systemBlue)
                             Text("显示模式")
                                 .font(.system(size: 15, weight: .medium))
                                 .foregroundStyle(Color.primary.opacity(0.9))
@@ -107,24 +107,24 @@ struct SettingsView: View {
                 }
 
                 section(title: "通用") {
-                    row(icon: "clock.arrow.circlepath", tint: DSTheme.accent2,
+                    row(icon: "clock.arrow.circlepath", tint: DSTheme.systemBlue,
                         title: "解析记录", detail: "\(historyCount) 条") {
                         showHistory = true
                     }
                     divider
-                    row(icon: "arrow.counterclockwise.circle.fill", tint: DSTheme.accent,
+                    row(icon: "arrow.counterclockwise.circle.fill", tint: DSTheme.systemBlue,
                         title: "重置所有设置", detail: "") {
                         resetAll()
                     }
                 }
 
                 section(title: "关于") {
-                    row(icon: "info.circle.fill", tint: DSTheme.accent, title: "关于软件",
+                    row(icon: "info.circle.fill", tint: DSTheme.systemBlue, title: "关于软件",
                         detail: version) {
                         showAbout = true
                     }
                     divider
-                    row(icon: "person.2.fill", tint: DSTheme.accent2, title: "开发者",
+                    row(icon: "person.2.fill", tint: DSTheme.systemBlue, title: "开发者",
                         detail: "Greasy") {
                         openDeveloper()
                     }
@@ -166,10 +166,10 @@ struct SettingsView: View {
             HStack(spacing: 14) {
                 Image(systemName: "play.slash.fill")
                     .font(.system(size: 24, weight: .bold))
-                    .foregroundStyle(DSTheme.brandInk)
+                    .foregroundStyle(Color.white)
                     .frame(width: 58, height: 58)
-                    .background(DSTheme.brandGradient, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .shadow(color: DSTheme.brand.opacity(0.28), radius: 12, y: 5)
+                    .background(DSTheme.systemBlue, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .shadow(color: DSTheme.systemBlue.opacity(0.26), radius: 12, y: 5)
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Greasy助手")
@@ -251,7 +251,7 @@ struct SettingsView: View {
             Spacer(minLength: 8)
             Toggle("", isOn: value)
                 .labelsHidden()
-                .tint(DSTheme.accent)
+                .tint(DSTheme.systemBlue)
         }
         .padding(.vertical, 8)
     }
@@ -292,10 +292,10 @@ struct AboutSheet: View {
                 VStack(spacing: 16) {
                     Image(systemName: "play.slash.fill")
                         .font(.system(size: 30, weight: .bold))
-                        .foregroundStyle(DSTheme.brandInk)
+                        .foregroundStyle(Color.white)
                         .frame(width: 78, height: 78)
-                        .background(DSTheme.brandGradient, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                        .shadow(color: DSTheme.brand.opacity(0.3), radius: 16, y: 8)
+                        .background(DSTheme.systemBlue, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .shadow(color: DSTheme.systemBlue.opacity(0.26), radius: 16, y: 8)
                         .padding(.top, 32)
 
                     Text("Greasy助手")
@@ -309,7 +309,7 @@ struct AboutSheet: View {
                         VStack(alignment: .leading, spacing: 10) {
                             Text("软件说明")
                                 .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(DSTheme.accent)
+                                .foregroundStyle(DSTheme.systemBlue)
                             Text("粘贴抖音分享文案会自动识别链接，解析无水印视频与封面，支持保存相册、复制直链、系统分享；另支持直播间拉流地址提取（HLS / FLV / RTMP）。")
                                 .font(.system(size: 13))
                                 .foregroundStyle(Color.primary.opacity(0.75))

@@ -5,13 +5,14 @@ import AVKit
 struct HomeView: View {
     @EnvironmentObject private var toast: ToastCenter
     @Environment(\.colorScheme) private var scheme
+    @EnvironmentObject private var download: DownloadHub
 
     @AppStorage("apiKey") private var apiKey = DouyinAPI.defaultKey
     @AppStorage("apiBase") private var apiBase = DouyinAPI.defaultBase
     @AppStorage("autoClipboard") private var autoClipboard = true
     @AppStorage("autoSave") private var autoSave = false
     @AppStorage("sourceMode") private var sourceMode = "auto"
-    @State private var mode: HomeMode = .video
+    @Binding var mode: HomeMode
 
     @State private var text = ""
     @State private var isLoading = false
@@ -102,16 +103,14 @@ struct HomeView: View {
             HStack(spacing: 10) {
                 Image(systemName: "play.slash.fill")
                     .font(.system(size: 20, weight: .bold))
-                    .foregroundStyle(DSTheme.brandInk)
+                    .foregroundStyle(Color.white)
                     .frame(width: 40, height: 40)
-                    .background(DSTheme.brandGradient, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-                    .shadow(color: DSTheme.brand.opacity(0.30), radius: 8, x: 0, y: 3)
+                    .background(DSTheme.systemBlue, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    .shadow(color: DSTheme.systemBlue.opacity(0.28), radius: 8, x: 0, y: 3)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Greasy助手")
                         .font(.system(size: 26, weight: .heavy))
-                        .foregroundStyle(scheme == .light
-                                         ? AnyShapeStyle(Color(red: 0.05, green: 0.09, blue: 0.16))
-                                         : AnyShapeStyle(DSTheme.softGradient))
+                        .foregroundStyle(Color.primary)
                     Text("无水印视频 · 直播拉流 · 一条链接搞定")
                         .font(.system(size: 12))
                         .foregroundStyle(Color.primary.opacity(0.55))
@@ -139,19 +138,8 @@ struct HomeView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 9)
                     .background {
-                        if mode == item {
-                            Capsule()
-                                .fill(
-                                    LinearGradient(
-                                        colors: [DSTheme.systemBlue.opacity(0.24), DSTheme.systemBlue.opacity(0.04)],
-                                        startPoint: .top,
-                                        endPoint: .bottom
-                                    )
-                                )
-                                .overlay {
-                                    Capsule().strokeBorder(DSTheme.systemBlue.opacity(0.26), lineWidth: 1)
-                                }
-                        }
+                        // 选中不再加背景，只靠颜色区分
+                        EmptyView()
                     }
                 }
                 .buttonStyle(.plain)
@@ -168,7 +156,7 @@ struct HomeView: View {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 13))
-                .foregroundStyle(DSTheme.accent2)
+                .foregroundStyle(DSTheme.systemBlue2)
             VStack(alignment: .leading, spacing: 2) {
                 Text("这次没解析出来")
                     .font(.system(size: 12.5, weight: .semibold))
@@ -242,7 +230,7 @@ struct HomeView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .keyboardType(.URL)
-                    .tint(DSTheme.accent)
+                    .tint(DSTheme.systemBlue)
             }
         }
     }
@@ -343,16 +331,24 @@ struct HomeView: View {
 
     private func saveVideo(_ item: VideoItem) {
         busyID = item.id.uuidString
+        download.begin("正在保存视频")
+
         Task {
             do {
-                try await MediaSaver.saveVideo(from: item.url)
+                let file = try await MediaSaver.downloadWithProgress(item.url) { value in
+                    download.update(value)
+                }
+                download.update(0.99, detail: "写入相册…")
+                try await MediaSaver.saveVideoFile(file)
                 await MainActor.run {
                     busyID = nil
+                    download.finish("已保存到相册")
                     toast.show("视频已保存到相册")
                 }
             } catch {
                 await MainActor.run {
                     busyID = nil
+                    download.finish("保存失败")
                     toast.show(error.localizedDescription)
                 }
             }
@@ -445,7 +441,7 @@ struct DiagSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("关闭") { dismiss() }
-                        .foregroundStyle(DSTheme.accent)
+                        .foregroundStyle(DSTheme.systemBlue)
                 }
             }
         }
@@ -455,7 +451,7 @@ struct DiagSheet: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(DSTheme.accent)
+                .foregroundStyle(DSTheme.systemBlue)
             Text(body)
                 .font(.system(size: 11.5, design: .monospaced))
                 .foregroundStyle(Color.primary.opacity(0.75))

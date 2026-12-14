@@ -93,7 +93,7 @@ struct LiveSection: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .keyboardType(.URL)
-                    .tint(DSTheme.accent)
+                    .tint(DSTheme.systemBlue)
             }
         }
     }
@@ -102,7 +102,7 @@ struct LiveSection: View {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 13))
-                .foregroundStyle(DSTheme.accent2)
+                .foregroundStyle(DSTheme.systemBlue)
             VStack(alignment: .leading, spacing: 2) {
                 Text("这次没提取到拉流地址")
                     .font(.system(size: 12.5, weight: .semibold))
@@ -215,7 +215,7 @@ struct LiveSection: View {
                 }
 
                 HStack(spacing: 10) {
-                    ActionChip(title: "复制全部", systemImage: "doc.on.doc.fill", tint: DSTheme.accent) {
+                    ActionChip(title: "复制全部", systemImage: "doc.on.doc.fill", tint: DSTheme.systemBlue) {
                         UIPasteboard.general.string = result.streams.map { $0.url }.joined(separator: "\n")
                         toast.show("已复制 \(result.streams.count) 条地址")
                     }
