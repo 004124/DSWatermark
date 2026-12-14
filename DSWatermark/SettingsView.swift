@@ -242,15 +242,24 @@ struct SettingsView: View {
     }
 
     private func openDeveloper() {
-        let wxid = "wxid_f9zu1l156d4u22"
-        UIPasteboard.general.string = wxid
+        // 优先唤起 QQ 名片页；没有 QQ 则回退到网页版
+        let card = "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=1628818830&card_type=person&source=sharecard"
+        let web = "https://ti.qq.com/open_qq/index2.html?url=mqqapi%3A%2F%2Fuserprofile%2Ffriend_profile_card%3Fsrc_type%3Dweb%26version%3D1.0%26source%3D2%26uin%3D1628818830"
 
-        guard let wechat = URL(string: "weixin://") else {
-            toast.show("微信号已复制：\(wxid)")
+        if let url = URL(string: card), UIApplication.shared.canOpenURL(url) {
+            UIApplication.shared.open(url, options: [:]) { ok in
+                if ok { return }
+                if let fallback = URL(string: web) { UIApplication.shared.open(fallback) }
+            }
             return
         }
-        UIApplication.shared.open(wechat, options: [:]) { opened in
-            toast.show(opened ? "微信号已复制，去微信搜索添加" : "微信号已复制：\(wxid)")
+        if let url = URL(string: web) {
+            UIApplication.shared.open(url, options: [:]) { ok in
+                if !ok {
+                    UIPasteboard.general.string = "1628818830"
+                    toast.show("没安装 QQ，QQ 号已复制：1628818830")
+                }
+            }
         }
     }
 

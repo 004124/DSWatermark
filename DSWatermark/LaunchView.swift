@@ -100,21 +100,22 @@ struct SplashView: View {
 
                 VStack(spacing: 6) {
                     Text("Greasy Tool")
-                        .font(.system(size: 32, weight: .black, design: .rounded))
-                        .tracking(1.2)
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [Color(red: 0.10, green: 0.53, blue: 1.0),
-                                         Color(red: 0.36, green: 0.86, blue: 0.99)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .shadow(color: Color(red: 0.10, green: 0.53, blue: 1.0).opacity(0.28), radius: 10, y: 4)
+                        .font(.system(size: 27, weight: .bold))
+                        .foregroundStyle(Color.primary)
+
                     Text("轻而巧")
                         .font(.system(size: 12, weight: .medium))
-                        .tracking(3.4)
+                        .tracking(3.2)
                         .foregroundStyle(Color.primary.opacity(0.42))
+
+                    HStack(spacing: 14) {
+                        feature("eye.slash", "无广告")
+                        dot
+                        feature("wifi.slash", "免联网")
+                        dot
+                        feature("gift", "纯免费")
+                    }
+                    .padding(.top, 2)
                 }
                 .opacity(titleOpacity)
             }
@@ -134,6 +135,23 @@ struct SplashView: View {
             }
         }
     }
+}
+
+private func feature(_ icon: String, _ text: String) -> some View {
+    HStack(spacing: 4) {
+        Image(systemName: icon)
+            .font(.system(size: 10, weight: .semibold))
+            .foregroundStyle(DSTheme.systemBlue)
+        Text(text)
+            .font(.system(size: 11, weight: .medium))
+            .foregroundStyle(Color.primary.opacity(0.5))
+    }
+}
+
+private var dot: some View {
+    Circle()
+        .fill(Color.primary.opacity(0.18))
+        .frame(width: 3, height: 3)
 }
 
 // MARK: - 首次启动：隐私协议
