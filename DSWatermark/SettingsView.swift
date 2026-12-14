@@ -148,15 +148,12 @@ struct SettingsView: View {
         }
         .fullScreenCover(isPresented: $showAbout) {
             AboutSheet(version: version)
-                .pageEntrance()
         }
         .fullScreenCover(isPresented: $showTip) {
             TipSheet()
-                .pageEntrance()
         }
         .fullScreenCover(isPresented: $showHistory) {
             HistorySheet()
-                .pageEntrance()
                 .onDisappear { historyCount = HistoryStore.load().count }
         }
         .fullScreenCover(isPresented: $showKeyEditor) {
@@ -164,7 +161,6 @@ struct SettingsView: View {
                 apiKey = draftKey.trimmingCharacters(in: .whitespacesAndNewlines)
                 toast.show("密钥已更新")
             }
-            .pageEntrance()
         }
     }
 

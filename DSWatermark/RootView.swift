@@ -42,7 +42,6 @@ struct RootView: View {
                     .opacity(tab == .settings ? 1 : 0)
                     .allowsHitTesting(tab == .settings)
             }
-            .animation(.easeInOut(duration: 0.2), value: tab)
 
             TabBar(selection: $tab)
                 .padding(.horizontal, 72)

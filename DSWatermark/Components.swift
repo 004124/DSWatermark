@@ -188,24 +188,3 @@ struct ShareSheet: UIViewControllerRepresentable {
 }
 
 
-/// 整页跳转的入场过渡：轻微缩放 + 上浮 + 淡入
-struct PageEntrance: ViewModifier {
-    @State private var shown = false
-
-    func body(content: Content) -> some View {
-        content
-            .opacity(shown ? 1 : 0)
-            .scaleEffect(shown ? 1 : 0.975)
-            .offset(y: shown ? 0 : 16)
-            .onAppear {
-                guard !shown else { return }
-                withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) {
-                    shown = true
-                }
-            }
-    }
-}
-
-extension View {
-    func pageEntrance() -> some View { modifier(PageEntrance()) }
-}

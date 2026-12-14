@@ -196,16 +196,7 @@ struct TipRow: View {
                 Spacer(minLength: 6)
 
                 if isSaving {
-                    ProgressView().scaleEffect(0.9)
-                } else if isSaved {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(Color(red: 0.13, green: 0.72, blue: 0.35))
-                        .transition(.scale.combined(with: .opacity))
-                } else {
-                    Image(systemName: "arrow.down.circle.fill")
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(DSTheme.systemBlue)
+                    ProgressView().scaleEffect(0.85)
                 }
             }
             .padding(10)
