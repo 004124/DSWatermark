@@ -243,10 +243,9 @@ struct IDPhotoBGTool: View {
                     ToolSaveButton(title: "保存换底照片", image: result)
                 }
 
-                Text("使用本机人像分割换底，适合纯色背景的半身证件照")
+                Label("使用本机人像分割换底，适合纯色背景的半身证件照", systemImage: "person.crop.rectangle")
                     .font(.system(size: 11))
-                    .foregroundStyle(Color.primary.opacity(0.38))
-                    .multilineTextAlignment(.center)
+                    .foregroundStyle(Color.primary.opacity(0.42))
             }
             .padding(.horizontal, toolHorizontalPadding)
             .padding(.vertical, 16)
@@ -315,13 +314,13 @@ struct CompressTool: View {
                     Slider(value: $quality, in: 0.05...1.0)
                         .tint(DSTheme.systemBlue)
                     HStack {
-                        Text("原图 \(originalText)")
+                        Label("原图 \(originalText)", systemImage: "photo")
+                            .foregroundStyle(Color.primary.opacity(0.45))
                         Spacer()
-                        Text("压缩后 \(compressedText)")
+                        Label("压缩后 \(compressedText)", systemImage: "arrow.down.right.and.arrow.up.left")
                             .foregroundStyle(DSTheme.systemBlue)
                     }
                     .font(.system(size: 11))
-                    .foregroundStyle(Color.primary.opacity(0.45))
                 }
                 .padding(14)
                 .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -369,7 +368,7 @@ struct ResizeTool: View {
                     }
                     Slider(value: $factor, in: 0.1...2.0, step: 0.05)
                         .tint(DSTheme.systemBlue)
-                    Text("输出尺寸：\(sizeText)")
+                    Label("输出尺寸：\(sizeText)", systemImage: "ruler")
                         .font(.system(size: 11))
                         .foregroundStyle(Color.primary.opacity(0.45))
                 }
@@ -472,7 +471,7 @@ struct CropTool: View {
                 ToolPreviewBox(image: result ?? image, placeholder: "选一张图，选择比例后居中裁切")
 
                 if let result {
-                    Text("裁切结果 \(Int(result.size.width)) × \(Int(result.size.height)) px")
+                    Label("裁切结果 \(Int(result.size.width)) × \(Int(result.size.height)) px", systemImage: "crop")
                         .font(.system(size: 11))
                         .foregroundStyle(Color.primary.opacity(0.45))
                 }
@@ -572,6 +571,11 @@ struct QRGenTool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
+                Label("内容", systemImage: "text.alignleft")
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(DSTheme.systemBlue)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
                 TextField("输入文字或链接", text: $text)
                     .font(.system(size: 15))
                     .foregroundStyle(Color.primary)
@@ -620,6 +624,11 @@ struct QRScanTool: View {
                 ToolPreviewBox(image: image, placeholder: "选一张带二维码的图，自动识别")
 
                 if scanned {
+                    Label("识别结果", systemImage: results.isEmpty ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .foregroundStyle(results.isEmpty ? Color.red : DSTheme.systemBlue)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
                     if results.isEmpty {
                         Text("没有识别到二维码")
                             .font(.system(size: 13))
@@ -960,11 +969,11 @@ struct VideoCompressTool: View {
                 ], selection: $presetIndex)
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(status)
+                    Label(status, systemImage: working ? "hourglass" : "info.circle.fill")
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(Color.primary.opacity(0.75))
                     if inputSize > 0 {
-                        Text("原视频 \(ByteCountFormatter.string(fromByteCount: inputSize, countStyle: .file))")
+                        Label("原视频 \(ByteCountFormatter.string(fromByteCount: inputSize, countStyle: .file))", systemImage: "film")
                             .font(.system(size: 11))
                             .foregroundStyle(Color.primary.opacity(0.45))
                     }
@@ -1035,5 +1044,546 @@ struct VideoCompressTool: View {
                 }
             }
         }
+    }
+}
+
+// MARK: - 13. 图片旋转翻转
+
+struct RotateTool: View {
+    @State private var image: UIImage?
+    @State private var result: UIImage?
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 14) {
+                PickImageButton(image: $image, title: "选择图片") { picked in
+                    result = picked
+                }
+
+                ToolPreviewBox(image: result ?? image, placeholder: "选一张图，用下面的按钮旋转或翻转")
+
+                if result != nil {
+                    HStack(spacing: 10) {
+                        ActionChip(title: "左转 90°", systemImage: "rotate.left", tint: DSTheme.systemBlue) {
+                            if let current = result { result = ImageOps.rotated(current, clockwise: false) }
+                        }
+                        ActionChip(title: "右转 90°", systemImage: "rotate.right", tint: DSTheme.systemBlue) {
+                            if let current = result { result = ImageOps.rotated(current, clockwise: true) }
+                        }
+                        ActionChip(title: "水平翻转", systemImage: "arrow.left.and.right.righttriangle.left.righttriangle.right", tint: DSTheme.systemBlue) {
+                            if let current = result { result = ImageOps.flipped(current, horizontal: true) }
+                        }
+                        ActionChip(title: "垂直翻转", systemImage: "arrow.up.and.down.righttriangle.up.righttriangle.down", tint: DSTheme.systemBlue) {
+                            if let current = result { result = ImageOps.flipped(current, horizontal: false) }
+                        }
+                    }
+
+                    if let result {
+                        Label("当前结果 \(Int(result.size.width)) × \(Int(result.size.height)) px",
+                              systemImage: "ruler")
+                            .font(.system(size: 11))
+                            .foregroundStyle(Color.primary.opacity(0.45))
+                    }
+
+                    ToolSaveButton(title: "保存旋转结果", image: result)
+                }
+            }
+            .padding(.horizontal, toolHorizontalPadding)
+            .padding(.vertical, 16)
+        }
+    }
+}
+
+// MARK: - 14. 图片模糊
+
+struct BlurTool: View {
+    @State private var image: UIImage?
+    @State private var radius: Double = 12
+
+    private var result: UIImage? {
+        guard let image else { return nil }
+        return ImageOps.blurred(image, radius: CGFloat(radius)) ?? image
+    }
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 14) {
+                PickImageButton(image: $image, title: "选择图片")
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("模糊强度", systemImage: "camera.filters")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(Color.primary.opacity(0.75))
+                    Slider(value: $radius, in: 0...60, step: 1)
+                        .tint(DSTheme.systemBlue)
+                    HStack {
+                        Label("半径", systemImage: "circle.dotted")
+                            .font(.system(size: 11))
+                            .foregroundStyle(Color.primary.opacity(0.45))
+                        Spacer()
+                        Text("\(Int(radius)) px")
+                            .font(.system(size: 12, weight: .semibold, design: .rounded))
+                            .foregroundStyle(DSTheme.systemBlue)
+                    }
+                }
+                .padding(14)
+                .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+
+                ToolPreviewBox(image: result ?? image, placeholder: "选一张图，拖动滑块调整模糊程度")
+
+                ToolSaveButton(title: "保存模糊结果", image: result)
+            }
+            .padding(.horizontal, toolHorizontalPadding)
+            .padding(.vertical, 16)
+        }
+    }
+}
+
+// MARK: - 15. Base64 编解码
+
+struct Base64Tool: View {
+    @EnvironmentObject private var toast: ToastCenter
+
+    @State private var input = ""
+    @State private var output = ""
+    @State private var isError = false
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 14) {
+                Label("输入内容", systemImage: "text.alignleft")
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(DSTheme.systemBlue)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                TextEditor(text: $input)
+                    .font(.system(size: 14, design: .monospaced))
+                    .foregroundStyle(Color.primary)
+                    .scrollContentBackground(.hidden)
+                    .frame(height: 120)
+                    .padding(10)
+                    .background(Color.primary.opacity(0.055), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                    }
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+
+                HStack(spacing: 10) {
+                    GradientButton(title: "编码", systemImage: "lock.fill",
+                                   enabled: !input.isEmpty) {
+                        encode()
+                    }
+                    GradientButton(title: "解码", systemImage: "lock.open.fill",
+                                   enabled: !input.isEmpty) {
+                        decode()
+                    }
+                }
+
+                Label("结果", systemImage: isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(isError ? Color.red : DSTheme.systemBlue)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                ScrollView {
+                    Text(output.isEmpty ? "结果会显示在这里" : output)
+                        .font(.system(size: 13, design: .monospaced))
+                        .foregroundStyle(output.isEmpty ? Color.primary.opacity(0.35) : Color.primary.opacity(0.85))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                }
+                .frame(height: 140)
+                .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+                if !output.isEmpty {
+                    HStack(spacing: 10) {
+                        ActionChip(title: "复制结果", systemImage: "doc.on.doc.fill", tint: DSTheme.systemBlue) {
+                            UIPasteboard.general.string = output
+                            toast.show("结果已复制")
+                        }
+                        ActionChip(title: "清空", systemImage: "trash") {
+                            input = ""
+                            output = ""
+                            isError = false
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, toolHorizontalPadding)
+            .padding(.vertical, 16)
+        }
+    }
+
+    private func encode() {
+        let data = Data(input.utf8)
+        output = data.base64EncodedString()
+        isError = false
+    }
+
+    private func decode() {
+        let cleaned = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let data = Data(base64Encoded: cleaned, options: [.ignoreUnknownCharacters]),
+           let text = String(data: data, encoding: .utf8) {
+            output = text
+            isError = false
+        } else {
+            output = "不是有效的 Base64 内容"
+            isError = true
+        }
+    }
+}
+
+// MARK: - 16. 时间戳转换
+
+struct TimestampTool: View {
+    @EnvironmentObject private var toast: ToastCenter
+
+    @State private var now = Date()
+    @State private var tsInput = ""
+    @State private var dateResult = ""
+    @State private var pickDate = Date()
+
+    private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 14) {
+                GlassCard(padding: 14, corner: 18, style: .solid, shadow: false) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label("当前时间", systemImage: "clock.fill")
+                            .font(.system(size: 12.5, weight: .semibold))
+                            .foregroundStyle(DSTheme.systemBlue)
+                        Text("\(Int(now.timeIntervalSince1970))")
+                            .font(.system(size: 22, weight: .bold, design: .monospaced))
+                            .foregroundStyle(Color.primary)
+                        Text(now.formatted(date: .numeric, time: .standard))
+                            .font(.system(size: 11))
+                            .foregroundStyle(Color.primary.opacity(0.45))
+                        Button {
+                            UIPasteboard.general.string = "\(Int(now.timeIntervalSince1970))"
+                            toast.show("时间戳已复制")
+                        } label: {
+                            Label("复制时间戳", systemImage: "doc.on.doc")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(DSTheme.systemBlue)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Label("时间戳 → 时间", systemImage: "arrow.right.circle")
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .foregroundStyle(DSTheme.systemBlue)
+
+                    TextField("输入秒或毫秒时间戳，如 1797220360", text: $tsInput)
+                        .font(.system(size: 14, design: .monospaced))
+                        .foregroundStyle(Color.primary)
+                        .keyboardType(.numberPad)
+                        .padding(12)
+                        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+                    GradientButton(title: "转换", systemImage: "arrow.triangle.2.circlepath",
+                                   enabled: !tsInput.isEmpty) {
+                        convert()
+                    }
+
+                    if !dateResult.isEmpty {
+                        Label(dateResult, systemImage: "calendar")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(Color.primary.opacity(0.85))
+                            .textSelection(.enabled)
+                    }
+                }
+                .padding(14)
+                .background(Color(uiColor: .secondarySystemBackground).opacity(0.5),
+                            in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Label("时间 → 时间戳", systemImage: "calendar.badge.clock")
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .foregroundStyle(DSTheme.systemBlue)
+
+                    DatePicker("选择时间", selection: $pickDate)
+                        .datePickerStyle(.compact)
+                        .font(.system(size: 13))
+
+                    HStack {
+                        Text("\(Int(pickDate.timeIntervalSince1970))")
+                            .font(.system(size: 15, weight: .semibold, design: .monospaced))
+                            .foregroundStyle(Color.primary)
+                            .textSelection(.enabled)
+                        Spacer()
+                        Button {
+                            UIPasteboard.general.string = "\(Int(pickDate.timeIntervalSince1970))"
+                            toast.show("时间戳已复制")
+                        } label: {
+                            Label("复制", systemImage: "doc.on.doc")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(DSTheme.systemBlue)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(14)
+                .background(Color(uiColor: .secondarySystemBackground).opacity(0.5),
+                            in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
+            .padding(.horizontal, toolHorizontalPadding)
+            .padding(.vertical, 16)
+        }
+        .onReceive(timer) { value in
+            now = value
+        }
+    }
+
+    private func convert() {
+        let raw = tsInput.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let value = Double(raw) else {
+            dateResult = "请输入纯数字时间戳"
+            return
+        }
+        // 13 位按毫秒处理
+        let seconds = value > 100_000_000_000 ? value / 1000 : value
+        let date = Date(timeIntervalSince1970: seconds)
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "zh_CN")
+        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        dateResult = formatter.string(from: date)
+    }
+}
+
+// MARK: - 17. 颜色格式转换
+
+struct ColorConvertTool: View {
+    @EnvironmentObject private var toast: ToastCenter
+
+    @State private var hexInput = "#007AFF"
+    @State private var color = Color(red: 0.0, green: 0.478, blue: 1.0)
+    @State private var rgbText = "0, 122, 255"
+    @State private var uiColorText = "UIColor(red: 0/255, green: 122/255, blue: 255/255, alpha: 1)"
+    @State private var valid = true
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 14) {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(color)
+                    .frame(height: 120)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
+                    }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("输入颜色（HEX 或 RGB）", systemImage: "eyedropper.halffull")
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .foregroundStyle(DSTheme.systemBlue)
+
+                    TextField("如 #007AFF 或 0,122,255", text: $hexInput)
+                        .font(.system(size: 14, design: .monospaced))
+                        .foregroundStyle(Color.primary)
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                        .padding(12)
+                        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .onSubmit { parse() }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                GradientButton(title: "转换", systemImage: "paintpalette.fill",
+                               enabled: !hexInput.isEmpty) {
+                    parse()
+                }
+
+                if !valid {
+                    Label("格式无法识别，试试 #RRGGBB 或 r,g,b", systemImage: "exclamationmark.triangle.fill")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Color.red)
+                }
+
+                VStack(spacing: 10) {
+                    resultRow(title: "HEX", value: hexText, icon: "number")
+                    resultRow(title: "RGB", value: rgbText, icon: "drop.fill")
+                    resultRow(title: "UIColor", value: uiColorText, icon: "swatchpalette")
+                }
+            }
+            .padding(.horizontal, toolHorizontalPadding)
+            .padding(.vertical, 16)
+        }
+        .onAppear { parse() }
+    }
+
+    private var hexText: String {
+        let c = components
+        return String(format: "#%02X%02X%02X", Int(round(c.0 * 255)), Int(round(c.1 * 255)), Int(round(c.2 * 255)))
+    }
+
+    private var components: (CGFloat, CGFloat, CGFloat) {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
+        return (r, g, b)
+    }
+
+    private func resultRow(title: String, value: String, icon: String) -> some View {
+        HStack(spacing: 10) {
+            Label(title, systemImage: icon)
+                .font(.system(size: 11.5, weight: .semibold))
+                .foregroundStyle(Color.primary.opacity(0.45))
+                .frame(width: 86, alignment: .leading)
+            Text(value)
+                .font(.system(size: 12, design: .monospaced))
+                .foregroundStyle(Color.primary.opacity(0.88))
+                .textSelection(.enabled)
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
+            Spacer(minLength: 0)
+            Button {
+                UIPasteboard.general.string = value
+                toast.show("\(title) 已复制")
+            } label: {
+                Image(systemName: "doc.on.doc")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(DSTheme.systemBlue)
+                    .frame(width: 30, height: 30)
+                    .background(DSTheme.systemBlue.opacity(0.12), in: Circle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(10)
+        .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private func parse() {
+        let raw = hexInput.trimmingCharacters(in: .whitespacesAndNewlines)
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
+        var parsed = false
+
+        if raw.hasPrefix("#") || (raw.count == 6 && raw.allSatisfy { $0.isHexDigit }) {
+            let hex = raw.replacingOccurrences(of: "#", with: "")
+            var value: UInt64 = 0
+            if hex.count == 6, Scanner(string: hex).scanHexInt64(&value) {
+                r = CGFloat((value >> 16) & 0xFF) / 255
+                g = CGFloat((value >> 8) & 0xFF) / 255
+                b = CGFloat(value & 0xFF) / 255
+                parsed = true
+            }
+        } else {
+            let parts = raw.split(whereSeparator: { $0 == "," || $0 == " " }).compactMap { Double($0) }
+            if parts.count >= 3, parts[0] >= 0, parts[0] <= 255, parts[1] >= 0, parts[1] <= 255, parts[2] >= 0, parts[2] <= 255 {
+                r = CGFloat(parts[0]) / 255
+                g = CGFloat(parts[1]) / 255
+                b = CGFloat(parts[2]) / 255
+                parsed = true
+            }
+        }
+
+        valid = parsed
+        guard parsed else { return }
+        color = Color(red: Double(r), green: Double(g), blue: Double(b))
+        rgbText = "\(Int(round(r * 255))), \(Int(round(g * 255))), \(Int(round(b * 255)))"
+        uiColorText = "UIColor(red: \(Int(round(r * 255)))/255, green: \(Int(round(g * 255)))/255, blue: \(Int(round(b * 255)))/255, alpha: 1)"
+    }
+}
+
+// MARK: - 18. 随机密码生成
+
+struct PasswordTool: View {
+    @EnvironmentObject private var toast: ToastCenter
+
+    @State private var length: Double = 16
+    @State private var useUpper = true
+    @State private var useDigits = true
+    @State private var useSymbols = true
+    @State private var result = ""
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 14) {
+                Label("生成结果", systemImage: "key.fill")
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(DSTheme.systemBlue)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                Text(result.isEmpty ? "点下面「生成密码」" : result)
+                    .font(.system(size: 17, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(result.isEmpty ? Color.primary.opacity(0.35) : Color.primary)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity)
+                    .padding(16)
+                    .background(Color.primary.opacity(0.055), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                    }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("长度", systemImage: "ruler")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(Color.primary.opacity(0.75))
+                    Slider(value: $length, in: 6...32, step: 1)
+                        .tint(DSTheme.systemBlue)
+                    Text("\(Int(length)) 位")
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .foregroundStyle(DSTheme.systemBlue)
+                }
+                .padding(14)
+                .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+
+                VStack(spacing: 4) {
+                    Toggle(isOn: $useUpper) {
+                        Label("包含大写字母 A-Z", systemImage: "textformat.abc")
+                            .font(.system(size: 13))
+                    }
+                    .tint(DSTheme.systemBlue)
+                    Toggle(isOn: $useDigits) {
+                        Label("包含数字 0-9", systemImage: "number")
+                            .font(.system(size: 13))
+                    }
+                    .tint(DSTheme.systemBlue)
+                    Toggle(isOn: $useSymbols) {
+                        Label("包含符号 !@#$", systemImage: "asterisk")
+                            .font(.system(size: 13))
+                    }
+                    .tint(DSTheme.systemBlue)
+                }
+                .padding(14)
+                .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+
+                GradientButton(title: "生成密码", systemImage: "arrow.clockwise") {
+                    result = makePassword()
+                }
+
+                if !result.isEmpty {
+                    ActionChip(title: "复制密码", systemImage: "doc.on.doc.fill", tint: DSTheme.systemBlue) {
+                        UIPasteboard.general.string = result
+                        toast.show("密码已复制")
+                    }
+                }
+            }
+            .padding(.horizontal, toolHorizontalPadding)
+            .padding(.vertical, 16)
+        }
+    }
+
+    private func makePassword() -> String {
+        var pool = "abcdefghijklmnopqrstuvwxyz"
+        if useUpper { pool += "ABCDEFGHIJKLMNOPQRSTUVWXYZ" }
+        if useDigits { pool += "0123456789" }
+        if useSymbols { pool += "!@#$%^&*()-_=+[]{}<>?" }
+
+        let count = Int(length)
+        let chars = Array(pool)
+        var output = ""
+        for _ in 0..<count {
+            if chars.isEmpty { break }
+            let index = Int.random(in: 0..<chars.count)
+            output.append(chars[index])
+        }
+        guard !output.isEmpty else { return "请至少勾选一项字符类型" }
+        return output
     }
 }

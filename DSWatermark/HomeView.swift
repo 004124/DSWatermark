@@ -259,10 +259,6 @@ struct HomeView: View {
                                     .font(.system(size: 13, weight: .medium))
                                     .foregroundStyle(Color.primary.opacity(0.85))
                                     .lineLimit(1)
-                                Text(item.link.replacingOccurrences(of: "https://", with: ""))
-                                    .font(.system(size: 11))
-                                    .foregroundStyle(Color.primary.opacity(0.50))
-                                    .lineLimit(1)
                             }
                             Spacer(minLength: 0)
                             Image(systemName: "arrow.up.right")

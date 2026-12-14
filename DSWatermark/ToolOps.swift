@@ -118,7 +118,7 @@ enum ImageOps {
         return render(sharp?.outputImage)
     }
 
-    private static func render(_ ci: CIImage?) -> UIImage? {
+    static func render(_ ci: CIImage?) -> UIImage? {
         guard let ci else { return nil }
         let ctx = CIContext()
         guard let cg = ctx.createCGImage(ci, from: ci.extent) else { return nil }
@@ -197,6 +197,42 @@ enum ImageOps {
         let ctx = CIContext()
         guard let outCG = ctx.createCGImage(output, from: original.extent) else { return nil }
         return UIImage(cgImage: outCG)
+    }
+
+    static func rotated(_ image: UIImage, clockwise: Bool) -> UIImage {
+        let img = normalized(image)
+        let size = img.size
+        let newSize = CGSize(width: size.height, height: size.width)
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: newSize, format: format).image { ctx in
+            let cg = ctx.cgContext
+            cg.translateBy(x: newSize.width / 2, y: newSize.height / 2)
+            cg.rotate(by: clockwise ? .pi / 2 : -.pi / 2)
+            img.draw(in: CGRect(x: -size.width / 2, y: -size.height / 2, width: size.width, height: size.height))
+        }
+    }
+
+    static func flipped(_ image: UIImage, horizontal: Bool) -> UIImage {
+        let img = normalized(image)
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: img.size, format: format).image { ctx in
+            let cg = ctx.cgContext
+            cg.translateBy(x: horizontal ? img.size.width : 0, y: horizontal ? 0 : img.size.height)
+            cg.scaleBy(x: horizontal ? -1 : 1, y: horizontal ? 1 : -1)
+            img.draw(in: CGRect(origin: .zero, size: img.size))
+        }
+    }
+
+    static func blurred(_ image: UIImage, radius: CGFloat) -> UIImage? {
+        guard let input = CIImage(image: normalized(image)) else { return nil }
+        let clamped = input.clampedToExtent()
+        guard let filter = CIFilter(name: "CIGaussianBlur") else { return nil }
+        filter.setValue(clamped, forKey: kCIInputImageKey)
+        filter.setValue(max(0, radius), forKey: kCIInputRadiusKey)
+        guard let output = filter.outputImage else { return nil }
+        return render(output.cropped(to: input.extent))
     }
 
     static func fileSizeText(_ data: Data?) -> String {

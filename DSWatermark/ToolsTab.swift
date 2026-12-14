@@ -13,6 +13,12 @@ enum ToolKind: String, CaseIterable, Identifiable {
     case qrScan
     case colorPicker
     case videoCompress
+    case rotate
+    case blur
+    case base64
+    case timestamp
+    case colorConvert
+    case password
 
     var id: String { rawValue }
 
@@ -30,6 +36,12 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .qrScan: return "二维码识别"
         case .colorPicker: return "图片取色"
         case .videoCompress: return "视频压缩"
+        case .rotate: return "旋转翻转"
+        case .blur: return "图片模糊"
+        case .base64: return "Base64 编解码"
+        case .timestamp: return "时间戳转换"
+        case .colorConvert: return "颜色转换"
+        case .password: return "随机密码"
         }
     }
 
@@ -47,6 +59,12 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .qrScan: return "从图片里读码"
         case .colorPicker: return "点图取 HEX 色值"
         case .videoCompress: return "中等 / 低质量导出"
+        case .rotate: return "左转右转 / 翻转"
+        case .blur: return "调节高斯模糊强度"
+        case .base64: return "文本 ↔ Base64"
+        case .timestamp: return "秒 / 毫秒 ↔ 日期"
+        case .colorConvert: return "HEX ↔ RGB ↔ UIColor"
+        case .password: return "随机强密码，可复制"
         }
     }
 
@@ -64,6 +82,12 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .qrScan: return "qrcode.viewfinder"
         case .colorPicker: return "eyedropper"
         case .videoCompress: return "film.stack"
+        case .rotate: return "rotate.right"
+        case .blur: return "camera.filters"
+        case .base64: return "chevron.left.forwardslash.chevron.right"
+        case .timestamp: return "clock.badge.checkmark"
+        case .colorConvert: return "paintpalette"
+        case .password: return "key"
         }
     }
 
@@ -81,6 +105,12 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .qrScan: return Color(red: 0.20, green: 0.66, blue: 0.52)
         case .colorPicker: return Color(red: 0.92, green: 0.42, blue: 0.62)
         case .videoCompress: return Color(red: 0.58, green: 0.40, blue: 0.85)
+        case .rotate: return Color(red: 0.10, green: 0.47, blue: 0.95)
+        case .blur: return Color(red: 0.32, green: 0.45, blue: 0.55)
+        case .base64: return Color(red: 0.13, green: 0.72, blue: 0.45)
+        case .timestamp: return Color(red: 0.95, green: 0.55, blue: 0.15)
+        case .colorConvert: return Color(red: 0.92, green: 0.42, blue: 0.62)
+        case .password: return Color(red: 0.36, green: 0.40, blue: 0.90)
         }
     }
 }
@@ -206,6 +236,18 @@ struct ToolHostView: View {
                     ColorPickTool()
                 case .videoCompress:
                     VideoCompressTool()
+                case .rotate:
+                    RotateTool()
+                case .blur:
+                    BlurTool()
+                case .base64:
+                    Base64Tool()
+                case .timestamp:
+                    TimestampTool()
+                case .colorConvert:
+                    ColorConvertTool()
+                case .password:
+                    PasswordTool()
                 }
             }
             .navigationTitle(kind.title)
