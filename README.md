@@ -20,6 +20,18 @@ SwiftUI 原生 App，输入/粘贴抖音分享链接 → 解析无水印视频�
 - 直播拉流：支持链接或 19 位 room_id，递归抓 HLS/FLV/RTMP，逐条复制或播放
 - 失败时出现「诊断」按钮，可看请求地址、HTTP 状态、接口原始 JSON
 
+## 赞赏码内置（v1.9.0）
+
+赞赏页只读内置资源，没有任何选图入口。把两张图放进 `DSH-Go` 后执行：
+
+```bash
+node tools/import_qr.js      # 装进 Assets.xcassets 的 qr_wechat / qr_alipay imageset
+node tools/dsh_iterate.js    # 推 CI 出包
+```
+
+文件名：`qr_wechat.jpg`（微信赞赏）、`qr_alipay.jpg`（支付宝），png 也认。
+找不到内置资源时会回退读 App 沙盒 Documents 里的同名 jpg（老版本选过图就不会丢）。
+
 ## 目录
 
 ```

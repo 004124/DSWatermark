@@ -45,6 +45,16 @@ enum MediaSaver {
         try? FileManager.default.removeItem(at: fileURL)
     }
 
+    static func saveImage(_ image: UIImage) async throws {
+        guard await requestPermission() else { throw ParseError.permission }
+        let authorized = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+        guard authorized == .authorized || authorized == .limited else { throw ParseError.permission }
+
+        try await PHPhotoLibrary.shared().performChanges {
+            PHAssetChangeRequest.creationRequestForAsset(from: image)
+        }
+    }
+
     static func saveImage(from urlString: String,
                           onProgress: ((Double) -> Void)? = nil) async throws {
         guard let url = URL(string: urlString) else { throw ParseError.badLink }
