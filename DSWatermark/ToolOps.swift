@@ -187,8 +187,8 @@ enum ImageOps {
         let sy = original.extent.height / max(1, mask.extent.height)
         mask = mask.transformed(by: CGAffineTransform(scaleX: sx, y: sy))
 
-        guard let solid = CIImage(color: CIColor(color: color)).cropped(to: original.extent),
-              let blend = CIFilter(name: "CIBlendWithMask") else { return nil }
+        let solid = CIImage(color: CIColor(color: color)).cropped(to: original.extent)
+        guard let blend = CIFilter(name: "CIBlendWithMask") else { return nil }
         blend.setValue(original, forKey: kCIInputImageKey)
         blend.setValue(solid, forKey: kCIInputBackgroundImageKey)
         blend.setValue(mask, forKey: kCIInputMaskImageKey)
