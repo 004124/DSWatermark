@@ -15,22 +15,42 @@ if (!TOKEN) { console.error('缺 GITHUB_TOKEN'); process.exit(1); }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function api(p, opts = {}) {
-  const res = await fetch(API + p, {
-    method: opts.method || 'GET',
-    headers: {
-      Authorization: 'Bearer ' + TOKEN,
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-      'User-Agent': 'dsh',
-      ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
-    },
-    body: opts.body ? JSON.stringify(opts.body) : undefined,
-  });
-  const t = await res.text();
-  let j = null; try { j = t ? JSON.parse(t) : null; } catch (_) {}
-  if (!res.ok) throw new Error(res.status + ' ' + p + ' -> ' + ((j && j.message) || t.slice(0, 200)));
-  return j;
+  const tryOnce = async () => {
+    const res = await fetch(API + p, {
+      method: opts.method || 'GET',
+      headers: {
+        Authorization: 'Bearer ' + TOKEN,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'User-Agent': 'dsh',
+        ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      signal: AbortSignal.timeout(25000),
+    });
+    const t = await res.text();
+    let j = null; try { j = t ? JSON.parse(t) : null; } catch (_) {}
+    if (!res.ok) {
+      const err = new Error(res.status + ' ' + p + ' -> ' + ((j && j.message) || t.slice(0, 200)));
+      err.status = res.status;
+      throw err;
+    }
+    return j;
+  };
+
+  let lastErr;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      return await tryOnce();
+    } catch (e) {
+      lastErr = e;
+      if (e.status && e.status < 500) throw e;   // 4xx 不重试
+      await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
+    }
+  }
+  throw lastErr;
 }
+
 function collect(dir, base, acc) {
   for (const name of fs.readdirSync(dir)) {
     if (['build', '.git', 'node_modules'].includes(name)) continue;
@@ -51,6 +71,7 @@ function collect(dir, base, acc) {
   const parentCommit = await api('/repos/' + owner + '/' + REPO + '/git/commits/' + parent);
 
   const files = collect(ROOT, '', []);
+  console.log('==> 待上传', files.length, '个文件');
   const tree = [];
   for (const f of files) {
     const blob = await api('/repos/' + owner + '/' + REPO + '/git/blobs', {
