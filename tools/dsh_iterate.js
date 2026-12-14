@@ -44,7 +44,7 @@ async function api(p, opts = {}) {
   let lastErr;
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
-      return await tryOnce();
+      return await raceTimeout(tryOnce(), 20000);
     } catch (e) {
       lastErr = e;
       if (e.status && e.status < 500) throw e;   // 4xx 不重试
