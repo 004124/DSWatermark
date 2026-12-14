@@ -114,7 +114,7 @@ struct QRCard: View {
                         Image(systemName: "qrcode")
                             .font(.system(size: 34, weight: .light))
                             .foregroundStyle(Color.primary.opacity(0.25))
-                        Text("赞赏码加载失败")
+                        Text("赞赏码未内置")
                             .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(Color.primary.opacity(0.45))
                     }
