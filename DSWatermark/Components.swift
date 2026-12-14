@@ -1,0 +1,151 @@
+import SwiftUI
+import UIKit
+
+struct GlassCard<Content: View>: View {
+    var padding: CGFloat
+    var corner: CGFloat
+    let content: Content
+
+    init(padding: CGFloat = 18, corner: CGFloat = 24, @ViewBuilder content: () -> Content) {
+        self.padding = padding
+        self.corner = corner
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .padding(padding)
+            .background {
+                RoundedRectangle(cornerRadius: corner, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: corner, style: .continuous)
+                            .fill(LinearGradient(colors: [Color.white.opacity(0.10), Color.white.opacity(0.02)],
+                                                 startPoint: .top, endPoint: .bottom))
+                    }
+                    .overlay {
+                        RoundedRectangle(cornerRadius: corner, style: .continuous)
+                            .strokeBorder(LinearGradient(colors: [Color.white.opacity(0.22), Color.white.opacity(0.05)],
+                                                         startPoint: .topLeading, endPoint: .bottomTrailing),
+                                          lineWidth: 1)
+                    }
+            }
+            .shadow(color: Color.black.opacity(0.35), radius: 22, x: 0, y: 12)
+    }
+}
+
+struct GradientButton: View {
+    let title: String
+    let systemImage: String
+    var isLoading: Bool = false
+    var enabled: Bool = true
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 9) {
+                if isLoading {
+                    ProgressView().progressViewStyle(.circular).tint(.black)
+                } else {
+                    Image(systemName: systemImage).font(.system(size: 16, weight: .heavy))
+                }
+                Text(title).font(.system(size: 17, weight: .heavy))
+            }
+            .foregroundStyle(Color.black.opacity(0.9))
+            .frame(maxWidth: .infinity)
+            .frame(height: 56)
+            .background(DSTheme.gradient, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 19, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.35), lineWidth: 1)
+            }
+            .shadow(color: DSTheme.accent.opacity(enabled ? 0.35 : 0), radius: 20, x: 0, y: 10)
+            .opacity(enabled ? 1 : 0.4)
+        }
+        .buttonStyle(PressableStyle())
+        .disabled(!enabled || isLoading)
+    }
+}
+
+struct ActionChip: View {
+    let title: String
+    let systemImage: String
+    var tint: Color = .white
+    var busy: Bool = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 7) {
+                if busy {
+                    ProgressView().tint(tint).frame(height: 20)
+                } else {
+                    Image(systemName: systemImage).font(.system(size: 18, weight: .semibold)).frame(height: 20)
+                }
+                Text(title).font(.system(size: 12, weight: .medium)).lineLimit(1)
+            }
+            .foregroundStyle(tint)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
+            }
+        }
+        .buttonStyle(PressableStyle())
+        .disabled(busy)
+    }
+}
+
+struct PressableStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
+    }
+}
+
+struct ToastView: View {
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(DSTheme.accent)
+            Text(text).font(.system(size: 14, weight: .medium)).foregroundStyle(.white)
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay { Capsule().strokeBorder(Color.white.opacity(0.15), lineWidth: 1) }
+        .shadow(color: .black.opacity(0.4), radius: 16, y: 8)
+    }
+}
+
+struct ToastHost: ViewModifier {
+    @EnvironmentObject private var toast: ToastCenter
+
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .bottom) {
+            if let message = toast.message {
+                ToastView(text: message)
+                    .padding(.bottom, 120)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+    }
+}
+
+extension View {
+    func toastHost() -> some View { modifier(ToastHost()) }
+}
+
+struct ShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}

@@ -1,0 +1,304 @@
+import SwiftUI
+import UIKit
+import AVKit
+
+struct HomeView: View {
+    @EnvironmentObject private var toast: ToastCenter
+
+    @AppStorage("apiKey") private var apiKey = DouyinAPI.defaultKey
+    @AppStorage("apiBase") private var apiBase = DouyinAPI.defaultBase
+    @AppStorage("autoClipboard") private var autoClipboard = true
+    @AppStorage("autoSave") private var autoSave = false
+
+    @State private var text = ""
+    @State private var isLoading = false
+    @State private var result: ParseResult?
+    @State private var history: [HistoryItem] = HistoryStore.load()
+    @State private var previewURL: URL?
+    @State private var shareItems: [Any] = []
+    @State private var showShare = false
+    @State private var busyID: String?
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 16) {
+                header
+                inputCard
+                GradientButton(title: isLoading ? "解析中…" : "开始解析",
+                               systemImage: "wand.and.stars",
+                               isLoading: isLoading,
+                               enabled: !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                               action: parse)
+
+                if let result {
+                    ResultCard(result: result,
+                               busyID: busyID,
+                               onPreview: { url in previewURL = url },
+                               onSaveVideo: saveVideo,
+                               onSaveCover: saveCover,
+                               onCopy: { value in
+                                   UIPasteboard.general.string = value
+                                   toast.show("已复制到剪贴板")
+                               },
+                               onShare: { url in
+                                   shareItems = [url]
+                                   showShare = true
+                               })
+                    .transition(.asymmetric(insertion: .scale(scale: 0.94).combined(with: .opacity),
+                                            removal: .opacity))
+                } else if !history.isEmpty {
+                    historyCard
+                }
+
+                Text("当前支持抖音 · 解析服务由第三方接口提供")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.white.opacity(0.32))
+                    .padding(.top, 4)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 130)
+        }
+        .onAppear { fillFromClipboard() }
+        .sheet(isPresented: Binding(get: { previewURL != nil },
+                                   set: { if !$0 { previewURL = nil } })) {
+            if let url = previewURL { PlayerSheet(url: url) }
+        }
+        .sheet(isPresented: $showShare) {
+            ShareSheet(items: shareItems)
+        }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                Image(systemName: "play.slash.fill")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(Color.black.opacity(0.85))
+                    .frame(width: 40, height: 40)
+                    .background(DSTheme.gradient, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("去水印")
+                        .font(.system(size: 26, weight: .heavy))
+                        .foregroundStyle(DSTheme.softGradient)
+                    Text("粘贴分享链接，一键保存无水印视频")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.white.opacity(0.55))
+                }
+                Spacer(minLength: 0)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 8)
+    }
+
+    private var inputCard: some View {
+        GlassCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Label("视频链接", systemImage: "link")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.7))
+                    Spacer()
+                    Button {
+                        fillFromClipboard(force: true)
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "doc.on.clipboard")
+                            Text("粘贴")
+                        }
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(DSTheme.accent)
+                    }
+                    if !text.isEmpty {
+                        Button {
+                            text = ""
+                            withAnimation { result = nil }
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(.white.opacity(0.4))
+                        }
+                    }
+                }
+
+                TextField("https://v.douyin.com/…", text: $text, axis: .vertical)
+                    .font(.system(size: 15))
+                    .foregroundStyle(.white)
+                    .lineLimit(2...5)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .keyboardType(.URL)
+                    .tint(DSTheme.accent)
+            }
+        }
+    }
+
+    private var historyCard: some View {
+        GlassCard(padding: 14) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Label("最近解析", systemImage: "clock.arrow.circlepath")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.7))
+                    Spacer()
+                    Button("清空") {
+                        HistoryStore.clear()
+                        withAnimation { history = [] }
+                    }
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.45))
+                }
+
+                ForEach(history.prefix(5)) { item in
+                    Button {
+                        text = item.link
+                        parse()
+                    } label: {
+                        HStack(spacing: 10) {
+                            CoverImage(urlString: item.cover, aspect: 1)
+                                .frame(width: 44, height: 44)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(item.title)
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundStyle(.white.opacity(0.85))
+                                    .lineLimit(1)
+                                Text(item.link.replacingOccurrences(of: "https://", with: ""))
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(.white.opacity(0.35))
+                                    .lineLimit(1)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "arrow.up.right")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(.white.opacity(0.3))
+                        }
+                        .padding(.vertical, 4)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private func fillFromClipboard(force: Bool = false) {
+        guard force || (autoClipboard && text.isEmpty && result == nil) else { return }
+        guard let clip = UIPasteboard.general.string,
+              let link = DouyinAPI.extractLink(from: clip) else {
+            if force { toast.show("剪贴板里没有找到链接") }
+            return
+        }
+        text = link
+        if force { toast.show("已粘贴链接") }
+    }
+
+    private func parse() {
+        let input = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !input.isEmpty else {
+            toast.show("先粘贴一条抖音分享链接")
+            return
+        }
+        hideKeyboard()
+        isLoading = true
+        withAnimation { result = nil }
+
+        Task {
+            do {
+                let parsed = try await DouyinAPI.parse(text: input, key: apiKey, base: apiBase)
+                let link = DouyinAPI.extractLink(from: input) ?? input
+                let newHistory = HistoryStore.add(link: link, title: parsed.title, cover: parsed.cover)
+                await MainActor.run {
+                    withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                        self.result = parsed
+                        self.isLoading = false
+                        self.history = newHistory
+                    }
+                    if autoSave, let video = parsed.best {
+                        self.saveVideo(video)
+                    }
+                }
+            } catch {
+                await MainActor.run {
+                    withAnimation { self.isLoading = false }
+                    self.toast.show(error.localizedDescription)
+                }
+            }
+        }
+    }
+
+    private func saveVideo(_ item: VideoItem) {
+        busyID = item.id.uuidString
+        Task {
+            do {
+                try await MediaSaver.saveVideo(from: item.url)
+                await MainActor.run {
+                    busyID = nil
+                    toast.show("视频已保存到相册")
+                }
+            } catch {
+                await MainActor.run {
+                    busyID = nil
+                    toast.show(error.localizedDescription)
+                }
+            }
+        }
+    }
+
+    private func saveCover(_ urlString: String) {
+        busyID = "cover"
+        Task {
+            do {
+                try await MediaSaver.saveImage(from: urlString)
+                await MainActor.run {
+                    busyID = nil
+                    toast.show("封面已保存到相册")
+                }
+            } catch {
+                await MainActor.run {
+                    busyID = nil
+                    toast.show(error.localizedDescription)
+                }
+            }
+        }
+    }
+
+    private func hideKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
+                                        to: nil, from: nil, for: nil)
+    }
+}
+
+struct PreviewBox: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
+struct PlayerSheet: View {
+    let url: URL
+    @Environment(\.dismiss) private var dismiss
+    @State private var player: AVPlayer
+
+    init(url: URL) {
+        self.url = url
+        _player = State(initialValue: AVPlayer(url: url))
+    }
+
+    var body: some View {
+        NavigationStack {
+            VideoPlayer(player: player)
+                .ignoresSafeArea()
+                .background(Color.black)
+                .navigationTitle("预览")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("关闭") {
+                            player.pause()
+                            dismiss()
+                        }
+                    }
+                }
+                .onAppear { player.play() }
+                .onDisappear { player.pause() }
+        }
+    }
+}

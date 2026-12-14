@@ -1,0 +1,22 @@
+import SwiftUI
+
+@main
+struct DSWatermarkApp: App {
+    @AppStorage("appearance") private var appearance: String = "dark"
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .preferredColorScheme(colorScheme)
+                .tint(DSTheme.accent)
+        }
+    }
+
+    private var colorScheme: ColorScheme? {
+        switch appearance {
+        case "dark": return .dark
+        case "light": return .light
+        default: return nil
+        }
+    }
+}

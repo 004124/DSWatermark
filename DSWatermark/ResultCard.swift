@@ -1,0 +1,176 @@
+import SwiftUI
+
+struct ResultCard: View {
+    let result: ParseResult
+    let busyID: String?
+    let onPreview: (URL) -> Void
+    let onSaveVideo: (VideoItem) -> Void
+    let onSaveCover: (String) -> Void
+    let onCopy: (String) -> Void
+    let onShare: (URL) -> Void
+
+    @State private var showAllLines = false
+
+    private var primaryURL: URL? {
+        guard let best = result.best else { return nil }
+        return URL(string: best.url)
+    }
+
+    var body: some View {
+        GlassCard(padding: 16) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .top, spacing: 12) {
+                    ZStack {
+                        CoverImage(urlString: result.cover, aspect: 3.0 / 4.0)
+                            .frame(width: 96)
+                        if let url = primaryURL {
+                            Button {
+                                onPreview(url)
+                            } label: {
+                                Image(systemName: "play.fill")
+                                    .font(.system(size: 15, weight: .bold))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 34, height: 34)
+                                    .background(Color.black.opacity(0.45), in: Circle())
+                                    .overlay { Circle().strokeBorder(Color.white.opacity(0.5), lineWidth: 1) }
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(result.title)
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.92))
+                            .lineLimit(3)
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        HStack(spacing: 6) {
+                            Pill(text: result.isImagePost ? "\(result.images.count) 张图" : "\(result.videos.count) 条线路",
+                                 icon: result.isImagePost ? "photo.on.rectangle" : "film")
+                            if let size = result.best?.sizeText, size != "—" {
+                                Pill(text: size, icon: "internaldrive")
+                            }
+                        }
+
+                        if let vid = result.vid {
+                            Text("ID \(vid)")
+                                .font(.system(size: 10, design: .monospaced))
+                                .foregroundStyle(.white.opacity(0.3))
+                                .lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    Spacer(minLength: 0)
+                }
+
+                if let best = result.best, let url = primaryURL {
+                    HStack(spacing: 10) {
+                        ActionChip(title: "保存视频",
+                                   systemImage: "arrow.down.to.line",
+                                   tint: DSTheme.accent,
+                                   busy: busyID == best.id.uuidString) {
+                            onSaveVideo(best)
+                        }
+                        ActionChip(title: "保存封面",
+                                   systemImage: "photo",
+                                   busy: busyID == "cover") {
+                            if let cover = result.cover { onSaveCover(cover) }
+                        }
+                        ActionChip(title: "复制直链", systemImage: "doc.on.doc") {
+                            onCopy(best.url)
+                        }
+                        ActionChip(title: "分享", systemImage: "square.and.arrow.up") {
+                            onShare(url)
+                        }
+                    }
+                } else if result.isImagePost {
+                    HStack(spacing: 10) {
+                        ActionChip(title: "保存首图", systemImage: "photo", tint: DSTheme.accent) {
+                            if let first = result.images.first { onSaveCover(first) }
+                        }
+                        ActionChip(title: "复制图片链接", systemImage: "doc.on.doc") {
+                            onCopy(result.images.joined(separator: "\n"))
+                        }
+                    }
+                }
+
+                if result.videos.count > 1 {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Button {
+                            withAnimation(.spring(response: 0.32, dampingFraction: 0.85)) {
+                                showAllLines.toggle()
+                            }
+                        } label: {
+                            HStack(spacing: 5) {
+                                Text(showAllLines ? "收起其他线路" : "查看全部 \(result.videos.count) 条线路")
+                                Image(systemName: showAllLines ? "chevron.up" : "chevron.down")
+                                    .font(.system(size: 10, weight: .bold))
+                            }
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.55))
+                        }
+                        .buttonStyle(.plain)
+
+                        if showAllLines {
+                            VStack(spacing: 8) {
+                                ForEach(Array(result.videos.enumerated()), id: \.element.id) { index, item in
+                                    HStack(spacing: 10) {
+                                        Text("\(index + 1)")
+                                            .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                            .foregroundStyle(DSTheme.accent)
+                                            .frame(width: 22, height: 22)
+                                            .background(Color.white.opacity(0.08), in: Circle())
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(item.quality)
+                                                .font(.system(size: 12, weight: .semibold))
+                                                .foregroundStyle(.white.opacity(0.85))
+                                            Text(item.sizeText)
+                                                .font(.system(size: 10))
+                                                .foregroundStyle(.white.opacity(0.35))
+                                        }
+                                        Spacer(minLength: 0)
+                                        Button {
+                                            onSaveVideo(item)
+                                        } label: {
+                                            Group {
+                                                if busyID == item.id.uuidString {
+                                                    ProgressView().tint(.white)
+                                                } else {
+                                                    Image(systemName: "arrow.down.circle")
+                                                        .font(.system(size: 18))
+                                                }
+                                            }
+                                            .foregroundStyle(.white.opacity(0.8))
+                                            .frame(width: 30, height: 30)
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
+                                    .padding(.vertical, 2)
+                                }
+                            }
+                            .padding(.top, 2)
+                            .transition(.opacity)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct Pill: View {
+    let text: String
+    let icon: String
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: icon).font(.system(size: 9, weight: .bold))
+            Text(text).font(.system(size: 10, weight: .semibold))
+        }
+        .foregroundStyle(.white.opacity(0.7))
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(Color.white.opacity(0.09), in: Capsule())
+    }
+}
