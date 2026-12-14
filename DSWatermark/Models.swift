@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import SwiftUI
 
 struct VideoItem: Identifiable, Hashable {
     let id = UUID()

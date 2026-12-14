@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 final class CoverCache {
     static let shared = NSCache<NSString, UIImage>()
