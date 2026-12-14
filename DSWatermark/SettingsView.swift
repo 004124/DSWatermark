@@ -13,8 +13,6 @@ struct SettingsView: View {
     @AppStorage("liveBase") private var liveBase = LiveAPI.defaultBase
 
     @State private var showAbout = false
-    @State private var showKeyEditor = false
-    @State private var draftKey = ""
     @State private var historyCount = 0
     @State private var showHistory = false
     @State private var showTip = false
@@ -31,12 +29,6 @@ struct SettingsView: View {
                 profileHeader
 
                 section(title: "解析设置") {
-                    row(icon: "key.fill", tint: DSTheme.systemBlue, title: "接口密钥",
-                        detail: apiKey.isEmpty ? "未填写" : apiKey) {
-                        draftKey = apiKey
-                        showKeyEditor = true
-                    }
-                    divider
                     toggleRow(icon: "doc.on.clipboard.fill", tint: DSTheme.systemBlue,
                               title: "自动读取剪贴板", subtitle: "进主页自动填入抖音链接",
                               value: $autoClipboard)
@@ -155,12 +147,6 @@ struct SettingsView: View {
         .fullScreenCover(isPresented: $showHistory) {
             HistorySheet()
                 .onDisappear { historyCount = HistoryStore.load().count }
-        }
-        .fullScreenCover(isPresented: $showKeyEditor) {
-            KeySheet(key: $draftKey) {
-                apiKey = draftKey.trimmingCharacters(in: .whitespacesAndNewlines)
-                toast.show("密钥已更新")
-            }
         }
     }
 
