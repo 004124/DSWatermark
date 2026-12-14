@@ -102,24 +102,27 @@ struct MusicPlayerSheet: View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            // 封面模糊壁纸
-            if let coverImage {
-                Image(uiImage: coverImage)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .clipped()
-                    .blur(radius: 46)
-                    .overlay(Color.black.opacity(0.44))
-                    .ignoresSafeArea()
-            } else {
-                AppBackground()
+            // 背景壁纸：用 GeometryReader 严格约束到屏幕大小，不参与内容布局计算
+            GeometryReader { geo in
+                if let coverImage {
+                    Image(uiImage: coverImage)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .clipped()
+                        .blur(radius: 46)
+                        .overlay(Color.black.opacity(0.44))
+                } else {
+                    AppBackground()
+                }
             }
+            .ignoresSafeArea()
 
+            // 内容严格限制在安全区内
             VStack(spacing: 0) {
                 topBar
 
-                Spacer(minLength: 8)
+                Spacer(minLength: 6)
 
                 // 当前音频封面
                 ZStack {
@@ -129,26 +132,26 @@ struct MusicPlayerSheet: View {
                         Image(uiImage: coverImage)
                             .resizable()
                             .scaledToFill()
-                            .frame(width: 264, height: 264)
+                            .frame(width: 250, height: 250)
                             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                     } else {
                         Image(systemName: "music.note")
-                            .font(.system(size: 68, weight: .semibold))
+                            .font(.system(size: 64, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.8))
                     }
                 }
-                .frame(width: 264, height: 264)
+                .frame(width: 250, height: 250)
                 .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .shadow(color: Color.black.opacity(0.55), radius: 30, x: 0, y: 16)
+                .shadow(color: Color.black.opacity(0.55), radius: 28, x: 0, y: 14)
                 .scaleEffect(isPlaying ? 1.0 : 0.95)
                 .animation(.spring(response: 0.45, dampingFraction: 0.8), value: isPlaying)
 
-                Spacer(minLength: 12)
+                Spacer(minLength: 10)
 
                 // 歌名 / 音质
                 VStack(spacing: 5) {
                     Text(title)
-                        .font(.system(size: 20, weight: .bold))
+                        .font(.system(size: 19, weight: .bold))
                         .foregroundStyle(.white)
                         .lineLimit(2)
                         .multilineTextAlignment(.center)
@@ -162,7 +165,7 @@ struct MusicPlayerSheet: View {
                     }
                 }
 
-                // Apple Music 风格进度条 + 下方时间
+                // Apple Music 风格进度条 + 下方时间（左已播 / 右总时长）
                 VStack(spacing: 2) {
                     MusicProgressBar(value: current, total: duration, onSeek: { target in
                         seek(target)
@@ -170,15 +173,14 @@ struct MusicPlayerSheet: View {
 
                     HStack {
                         Text(formatTime(current))
-                            .font(.system(size: 11.5, weight: .medium, design: .monospaced))
-                        Spacer()
+                        Spacer(minLength: 0)
                         Text(formatTime(duration))
-                            .font(.system(size: 11.5, weight: .medium, design: .monospaced))
                     }
-                    .foregroundStyle(.white.opacity(0.55))
+                    .font(.system(size: 11.5, weight: .medium, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.62))
                 }
-                .padding(.horizontal, 26)
-                .padding(.top, 18)
+                .padding(.horizontal, 28)
+                .padding(.top, 16)
 
                 // 控制：上一首 / 播放暂停 / 下一首
                 HStack(spacing: 46) {
@@ -186,7 +188,7 @@ struct MusicPlayerSheet: View {
                         previous()
                     } label: {
                         Image(systemName: "backward.fill")
-                            .font(.system(size: 28, weight: .semibold))
+                            .font(.system(size: 27, weight: .semibold))
                             .foregroundStyle(tracks.count > 1 ? .white : .white.opacity(0.25))
                             .frame(width: 52, height: 52)
                     }
@@ -197,7 +199,7 @@ struct MusicPlayerSheet: View {
                         toggle()
                     } label: {
                         Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                            .font(.system(size: 80))
+                            .font(.system(size: 76))
                             .foregroundStyle(.white)
                             .shadow(color: Color.black.opacity(0.35), radius: 14, x: 0, y: 7)
                     }
@@ -207,17 +209,18 @@ struct MusicPlayerSheet: View {
                         next()
                     } label: {
                         Image(systemName: "forward.fill")
-                            .font(.system(size: 28, weight: .semibold))
+                            .font(.system(size: 27, weight: .semibold))
                             .foregroundStyle(tracks.count > 1 ? .white : .white.opacity(0.25))
                             .frame(width: 52, height: 52)
                     }
                     .buttonStyle(.plain)
                     .disabled(tracks.count <= 1)
                 }
-                .padding(.top, 22)
+                .padding(.top, 20)
 
-                Spacer(minLength: 22)
+                Spacer(minLength: 24)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .onAppear {
             loadCover()
