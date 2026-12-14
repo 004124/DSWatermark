@@ -12,7 +12,6 @@ struct HomeView: View {
     @AppStorage("autoClipboard") private var autoClipboard = true
     @AppStorage("autoSave") private var autoSave = false
     @AppStorage("sourceMode") private var sourceMode = "auto"
-    @AppStorage("homePlatform") private var platformRaw = "douyin"
     @Binding var mode: HomeMode
 
     @State private var text = ""
@@ -63,23 +62,8 @@ struct HomeView: View {
         }
     }
 
-    private var platform: HomePlatform {
-        HomePlatform(rawValue: platformRaw) ?? .douyin
-    }
-
-    private var platformPicker: some View {
-        ToolChipPicker(options: HomePlatform.allCases.enumerated().map { index, item in
-            ToolChip(id: index, title: item.title, icon: item.icon, color: item.color)
-        }, selection: Binding(
-            get: { HomePlatform.allCases.firstIndex(of: platform) ?? 0 },
-            set: { platformRaw = HomePlatform.allCases[$0].rawValue }
-        ))
-    }
-
     private var videoSection: some View {
         VStack(spacing: 16) {
-            platformPicker
-
             inputCard
 
             GradientButton(title: isLoading ? "解析中…" : "开始解析",
@@ -234,7 +218,7 @@ struct HomeView: View {
                     }
                 }
 
-                TextField(platform.placeholder, text: $text, axis: .vertical)
+                TextField("https://v.douyin.com/…", text: $text, axis: .vertical)
                     .font(.system(size: 15))
                     .foregroundStyle(Color.primary)
                     .lineLimit(2...5)
@@ -313,12 +297,7 @@ struct HomeView: View {
 
         Task {
             do {
-                let parsed: ParseResult
-                if platform == .douyin {
-                    parsed = try await DouyinAPI.parse(text: input, key: apiKey, primaryBase: apiBase, mode: sourceMode)
-                } else {
-                    parsed = try await AnyMediaAPI.parse(platform: platform, text: input)
-                }
+                let parsed = try await DouyinAPI.parse(text: input, key: apiKey, primaryBase: apiBase, mode: sourceMode)
                 let link = DouyinAPI.extractLink(from: input) ?? input
                 let newHistory = HistoryStore.add(link: link, title: parsed.title, cover: parsed.cover, videoURL: parsed.best?.url)
                 await MainActor.run {

@@ -12,6 +12,15 @@ enum HomePlatform: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .douyin: return "抖音"
+        case .channels: return "视频号解析"
+        case .qishui: return "汽水音乐解析"
+        case .netease: return "网易云音乐解析"
+        }
+    }
+
+    var shortTitle: String {
+        switch self {
+        case .douyin: return "抖音"
         case .channels: return "视频号"
         case .qishui: return "汽水"
         case .netease: return "网易云"
@@ -45,13 +54,26 @@ enum HomePlatform: String, CaseIterable, Identifiable {
         }
     }
 
+    var desc: String {
+        switch self {
+        case .douyin: return "抖音无水印解析"
+        case .channels: return "视频号分享链接解析"
+        case .qishui: return "汽水音乐分享链接"
+        case .netease: return "歌曲链接 / 分享文案"
+        }
+    }
+
     var placeholder: String {
         switch self {
-        case .douyin: return "https://v.douyin.com/… 或整段分享文案"
-        case .channels: return "视频号分享链接"
-        case .qishui: return "汽水音乐分享链接"
-        case .netease: return "https://music.163.com/song?id=… 或分享文案"
+        case .douyin: return "https://v.douyin.com/…"
+        case .channels: return "粘贴视频号分享链接或文案"
+        case .qishui: return "粘贴汽水音乐分享链接"
+        case .netease: return "粘贴网易云歌曲链接或分享文案"
         }
+    }
+
+    var isMusic: Bool {
+        self == .qishui || self == .netease
     }
 }
 
@@ -74,7 +96,7 @@ enum AnyMediaAPI {
 
         var diag = ParseDiagnostics()
         diag.requestURL = url.absoluteString
-        diag.note = "线路: " + platform.title
+        diag.note = "线路: " + platform.shortTitle
 
         var data: Data?
         var response: URLResponse?
@@ -102,7 +124,7 @@ enum AnyMediaAPI {
         if let http = response as? HTTPURLResponse { diag.httpStatus = http.statusCode }
         diag.rawResponse = String(data: data, encoding: .utf8) ?? "<\(data.count) 字节>"
 
-        guard let root = (try? JSONSerialization.jsonObject(with: data)) else {
+        guard let root = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) else {
             ParseLog.last = diag
             throw ParseError.server("返回的不是 JSON（HTTP \(diag.httpStatus)）")
         }
@@ -119,16 +141,21 @@ enum AnyMediaAPI {
             }
         }
 
-        // 元信息
-        let title = findString(root, keys: ["歌曲名", "title", "歌名", "标题", "desc", "description"]) ?? platform.title + "内容"
-        let author = findString(root, keys: ["歌手", "author", "nickname", "作者", "singer"])
-        let cover = findString(root, keys: ["封面", "cover", "封面图", "pic", "image", "thumbnail"])
-        let vid = findString(root, keys: ["歌曲ID", "aweme_id", "vid", "id"])
+        // 文本类字段（视频号接口用维吾尔语键名：quxanqa=文案；其余用中英文键名）
+        let titleKeys = ["quxanqa", "歌曲名", "title", "歌名", "文案", "标题", "desc", "description", "content"]
+        let coverKeys = ["mukawa", "封面", "cover", "封面图", "pic", "image", "thumbnail", "avatar"]
+        let authorKeys = ["歌手", "author", "nickname", "作者", "singer", "artist"]
+        let idKeys = ["歌曲ID", "aweme_id", "vid", "id", "music_id"]
 
-        // 媒体地址
+        let title = findString(root, keys: titleKeys, wantURL: false, preferredURL: false) ?? platform.shortTitle + "内容"
+        let author = findString(root, keys: authorKeys, wantURL: false, preferredURL: false)
+        let cover = findString(root, keys: coverKeys, wantURL: true, preferredURL: true)
+        let vid = findString(root, keys: idKeys, wantURL: false, preferredURL: false)
+
+        // 媒体地址：任意 http 字符串，排除封面和图片扩展名
         var media: [String] = []
         var seen = Set<String>()
-        collectMedia(root, key: "", into: &media, seen: &seen)
+        collectMedia(root, into: &media, seen: &seen, cover: cover)
 
         if media.isEmpty {
             ParseLog.last = diag
@@ -141,39 +168,50 @@ enum AnyMediaAPI {
                       size: nil)
         }
 
-        var fullTitle = title
-        if let author, !author.isEmpty, !title.contains(author) {
-            fullTitle = "\(title) - \(author)"
+        var fullTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let author, !author.isEmpty, !fullTitle.contains(author) {
+            fullTitle = "\(fullTitle) - \(author)"
         }
+        if fullTitle.isEmpty { fullTitle = platform.shortTitle + "内容" }
 
-        diag.note = "线路: \(platform.title) · \(videos.count) 条地址"
+        diag.note = "线路: \(platform.shortTitle) · \(videos.count) 条地址"
         ParseLog.last = diag
         return ParseResult(title: fullTitle,
                            cover: cover,
                            videos: videos,
                            images: [],
                            vid: vid,
-                           source: platform.title)
+                           source: platform.shortTitle)
     }
 
-    private static func collectMedia(_ any: Any, key: String, into acc: inout [String], seen: inout Set<String>) {
+    private static func isImageURL(_ s: String) -> Bool {
+        let l = s.lowercased()
+        let path = l.split(separator: "?").first.map(String.init) ?? l
+        return path.hasSuffix(".jpg") || path.hasSuffix(".jpeg") || path.hasSuffix(".png")
+            || path.hasSuffix(".webp") || path.hasSuffix(".gif") || path.hasSuffix(".heic")
+            || path.hasSuffix(".bmp")
+    }
+
+    private static func collectMedia(_ any: Any, key: String = "", into acc: inout [String], seen: inout Set<String>, cover: String?) {
         if let dict = any as? [String: Any] {
             for (k, value) in dict {
-                collectMedia(value, key: k, into: &acc, seen: &seen)
+                collectMedia(value, key: k, into: &acc, seen: &seen, cover: cover)
             }
         } else if let arr = any as? [Any] {
-            for item in arr { collectMedia(item, key: key, into: &acc, seen: &seen) }
+            for item in arr { collectMedia(item, key: key, into: &acc, seen: &seen, cover: cover) }
         } else if let s = any as? String {
             guard s.lowercased().hasPrefix("http") else { return }
-            let l = s.lowercased()
+            if let cover, s == cover { return }
+            if isImageURL(s) { return }
+
             let lk = key.lowercased()
-            let looksMedia = l.contains(".mp4") || l.contains(".m3u8") || l.contains(".mp3")
-                || l.contains(".m4a") || l.contains(".aac") || l.contains(".flac") || l.contains(".wav")
-                || l.contains(".flv") || l.contains("video_id") || l.contains("/video/")
-            let keySuggests = lk.contains("直链") || lk.contains("播放") || lk.contains("url")
-                || lk.contains("video") || lk.contains("audio") || lk.contains("music") || lk.contains("stream")
-            guard looksMedia || keySuggests else { return }
-            if l.hasSuffix(".jpg") || l.hasSuffix(".jpeg") || l.hasSuffix(".png") || l.hasSuffix(".webp") { return }
+            // 封面、分享页、来源页之类的字段不收
+            let skipKey = lk.contains("封面") || lk.contains("cover") || lk.contains("mukawa")
+                || lk.contains("pic") || lk.contains("image") || lk.contains("avatar")
+                || lk.contains("分享") || lk.contains("share") || lk.contains("page")
+                || lk.contains("版权") || lk.contains("音质")
+            if skipKey { return }
+
             if !seen.contains(s) {
                 seen.insert(s)
                 acc.append(s)
@@ -188,21 +226,28 @@ enum AnyMediaAPI {
         }
         if l.contains(".m3u8") { return "HLS" }
         if l.contains(".flv") { return "FLV" }
-        return index == 0 ? "播放直链" : "线路 \(index + 1)"
+        return index == 0 ? "视频直链" : "线路 \(index + 1)"
     }
 
-    private static func findString(_ any: Any, keys: [String]) -> String? {
+    /// 递归找字段：wantURL=true 时只接受 http 链接，否则只接受非链接文本
+    private static func findString(_ any: Any, keys: [String], wantURL: Bool, preferredURL: Bool) -> String? {
         if let dict = any as? [String: Any] {
             for key in keys {
-                if let s = dict[key] as? String, !s.isEmpty, !s.lowercased().hasPrefix("http") {
-                    return s
-                }
-                if let s = dict[key] as? String, !s.isEmpty, key.contains("封面") || key.lowercased().contains("cover") || key.lowercased().contains("pic") {
-                    return s
+                if let s = dict[key] as? String, !s.isEmpty {
+                    let isURL = s.lowercased().hasPrefix("http")
+                    if wantURL == isURL { return s }
                 }
             }
             for (_, value) in dict {
-                if let found = findString(value, keys: keys) { return found }
+                if let found = findString(value, keys: keys, wantURL: wantURL, preferredURL: preferredURL) {
+                    return found
+                }
+            }
+        } else if let arr = any as? [Any] {
+            for item in arr {
+                if let found = findString(item, keys: keys, wantURL: wantURL, preferredURL: preferredURL) {
+                    return found
+                }
             }
         }
         return nil

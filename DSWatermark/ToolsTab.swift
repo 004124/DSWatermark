@@ -23,6 +23,9 @@ enum ToolKind: String, CaseIterable, Identifiable {
     case wordCount
     case jsonFormat
     case morse
+    case channels
+    case qishui
+    case netease
 
     var id: String { rawValue }
 
@@ -50,6 +53,9 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .wordCount: return "字数统计"
         case .jsonFormat: return "JSON 格式化"
         case .morse: return "摩斯电码"
+        case .channels: return "视频号解析"
+        case .qishui: return "汽水音乐解析"
+        case .netease: return "网易云音乐解析"
         }
     }
 
@@ -77,6 +83,9 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .wordCount: return "字数 / 行数 / 字节"
         case .jsonFormat: return "美化与压缩 JSON"
         case .morse: return "英文数字转电码"
+        case .channels: return "视频号分享链接解析"
+        case .qishui: return "汽水音乐分享链接"
+        case .netease: return "歌曲链接 / 分享文案"
         }
     }
 
@@ -104,6 +113,9 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .wordCount: return "textformat.size"
         case .jsonFormat: return "curlybraces"
         case .morse: return "waveform"
+        case .channels: return "video.badge.waveform"
+        case .qishui: return "music.note"
+        case .netease: return "music.note.list"
         }
     }
 
@@ -131,6 +143,9 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .wordCount: return Color(red: 0.10, green: 0.47, blue: 0.95)
         case .jsonFormat: return Color(red: 0.55, green: 0.36, blue: 0.96)
         case .morse: return Color(red: 0.95, green: 0.55, blue: 0.15)
+        case .channels: return Color(red: 0.13, green: 0.72, blue: 0.45)
+        case .qishui: return Color(red: 0.92, green: 0.32, blue: 0.50)
+        case .netease: return Color(red: 0.85, green: 0.19, blue: 0.19)
         }
     }
 }
@@ -156,19 +171,36 @@ struct ToolsTabView: View {
                 header
 
                 if !favorites.isEmpty {
-                    Label("常用工具优先显示", systemImage: "star.fill")
-                        .font(.system(size: 11, weight: .semibold))
+                    Label("常用工具", systemImage: "star.fill")
+                        .font(.system(size: 11.5, weight: .semibold))
                         .foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.15))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.top, 2)
+
+                    LazyVGrid(columns: columns, spacing: 12) {
+                        ForEach(favorites) { tool in
+                            Button {
+                                selected = tool
+                            } label: {
+                                ToolCard(tool: tool, isFavorite: true)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+
+                    Label("全部工具", systemImage: "square.grid.2x2.fill")
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundStyle(Color.primary.opacity(0.45))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 4)
                 }
 
                 LazyVGrid(columns: columns, spacing: 12) {
-                    ForEach(ordered) { tool in
+                    ForEach(ToolKind.allCases) { tool in
                         Button {
                             selected = tool
                         } label: {
-                            ToolCard(tool: tool, isFavorite: favorites.contains(tool))
+                            ToolCard(tool: tool)
                         }
                         .buttonStyle(.plain)
                     }
@@ -306,6 +338,12 @@ struct ToolHostView: View {
                     JsonTool()
                 case .morse:
                     MorseTool()
+                case .channels:
+                    PlatformToolView(platform: .channels)
+                case .qishui:
+                    PlatformToolView(platform: .qishui)
+                case .netease:
+                    PlatformToolView(platform: .netease)
                 }
             }
             .navigationTitle(kind.title)
