@@ -145,4 +145,4 @@ struct TipSheet: View {
         }
         return nil
     }
-
+}
