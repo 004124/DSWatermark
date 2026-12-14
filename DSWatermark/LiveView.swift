@@ -269,6 +269,13 @@ struct LiveSection: View {
         Task {
             do {
                 let r = try await LiveAPI.fetch(text: raw, base: liveBase)
+                let link = LiveAPI.extractTarget(from: raw) ?? raw
+                _ = HistoryStore.add(link: link,
+                                     title: r.title,
+                                     cover: r.cover,
+                                     videoURL: r.streams.first?.url,
+                                     kind: .live,
+                                     streams: r.streams.map { $0.url })
                 await MainActor.run {
                     withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
                         self.result = r

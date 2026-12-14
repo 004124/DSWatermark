@@ -131,12 +131,7 @@ struct TipSheet: View {
 
     private var header: some View {
         VStack(spacing: 8) {
-            Image(systemName: "heart.fill")
-                .font(.system(size: 26, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(width: 62, height: 62)
-                .background(DSTheme.systemBlue, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .shadow(color: DSTheme.systemBlue.opacity(0.25), radius: 12, y: 6)
+            AppMark(size: 62)
 
             Text("赞赏 Greasy Tool")
                 .font(.system(size: 18, weight: .heavy))

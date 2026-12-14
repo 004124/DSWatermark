@@ -92,27 +92,29 @@ struct SplashView: View {
                         .scaleEffect(ringScale)
                         .opacity(ringOpacity)
 
-                    Image(systemName: "play.slash.fill")
-                        .font(.system(size: 34, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 90, height: 90)
-                        .background(DSTheme.systemBlue, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 26, style: .continuous)
-                                .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
-                        }
-                        .shadow(color: DSTheme.systemBlue.opacity(glow), radius: 30, x: 0, y: 12)
+                    AppMark(size: 90)
+                        .shadow(color: DSTheme.systemBlue.opacity(glow), radius: 34, x: 0, y: 14)
                         .scaleEffect(logoScale)
                         .opacity(logoOpacity)
                 }
 
                 VStack(spacing: 6) {
                     Text("Greasy Tool")
-                        .font(.system(size: 23, weight: .heavy))
-                        .foregroundStyle(Color.primary)
+                        .font(.system(size: 32, weight: .black, design: .rounded))
+                        .tracking(1.2)
+                        .foregroundStyle(
+                            LinearGradient(
+                                colors: [Color(red: 0.10, green: 0.53, blue: 1.0),
+                                         Color(red: 0.36, green: 0.86, blue: 0.99)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .shadow(color: Color(red: 0.10, green: 0.53, blue: 1.0).opacity(0.28), radius: 10, y: 4)
                     Text("轻而巧")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Color.primary.opacity(0.45))
+                        .font(.system(size: 12, weight: .medium))
+                        .tracking(3.4)
+                        .foregroundStyle(Color.primary.opacity(0.42))
                 }
                 .opacity(titleOpacity)
             }

@@ -157,12 +157,7 @@ struct SettingsView: View {
     private var profileHeader: some View {
         GlassCard(padding: 16, corner: 24, style: .solid, shadow: false) {
             HStack(spacing: 14) {
-                Image(systemName: "play.slash.fill")
-                    .font(.system(size: 24, weight: .bold))
-                    .foregroundStyle(Color.white)
-                    .frame(width: 58, height: 58)
-                    .background(DSTheme.systemBlue, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .shadow(color: DSTheme.systemBlue.opacity(0.26), radius: 12, y: 5)
+                AppMark(size: 58)
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Greasy Tool")
@@ -247,13 +242,15 @@ struct SettingsView: View {
     }
 
     private func openDeveloper() {
-        let link = "https://ti.qq.com/open_qq/index2.html?url=mqqapi%3A%2F%2Fuserprofile%2Ffriend_profile_card%3Fsrc_type%3Dweb%26version%3D1.0%26source%3D2%26uin%3D1628818830"
-        if let url = URL(string: link) {
-            UIApplication.shared.open(url, options: [:]) { ok in
-                if !ok, let fallback = URL(string: "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=1628818830&card_type=person&source=sharecard") {
-                    UIApplication.shared.open(fallback)
-                }
-            }
+        let wxid = "wxid_f9zu1l156d4u22"
+        UIPasteboard.general.string = wxid
+
+        guard let wechat = URL(string: "weixin://") else {
+            toast.show("微信号已复制：\(wxid)")
+            return
+        }
+        UIApplication.shared.open(wechat, options: [:]) { opened in
+            toast.show(opened ? "微信号已复制，去微信搜索添加" : "微信号已复制：\(wxid)")
         }
     }
 
@@ -280,12 +277,7 @@ struct AboutSheet: View {
             AppBackground()
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 16) {
-                    Image(systemName: "play.slash.fill")
-                        .font(.system(size: 30, weight: .bold))
-                        .foregroundStyle(Color.white)
-                        .frame(width: 78, height: 78)
-                        .background(DSTheme.systemBlue, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                        .shadow(color: DSTheme.systemBlue.opacity(0.26), radius: 16, y: 8)
+                    AppMark(size: 78)
                         .padding(.top, 32)
 
                     Text("Greasy Tool")

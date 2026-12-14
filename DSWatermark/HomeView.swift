@@ -101,12 +101,7 @@ struct HomeView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                Image(systemName: "play.slash.fill")
-                    .font(.system(size: 20, weight: .bold))
-                    .foregroundStyle(Color.white)
-                    .frame(width: 40, height: 40)
-                    .background(DSTheme.systemBlue, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-                    .shadow(color: DSTheme.systemBlue.opacity(0.28), radius: 8, x: 0, y: 3)
+                AppMark(size: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Greasy Tool")
                         .font(.system(size: 26, weight: .heavy))

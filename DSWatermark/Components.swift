@@ -188,3 +188,24 @@ struct ShareSheet: UIViewControllerRepresentable {
 }
 
 
+
+
+/// 与 App 图标一致的品牌图标（蓝底 play.slash）
+struct AppMark: View {
+    var size: CGFloat = 40
+    var cornerRatio: CGFloat = 0.30
+
+    var body: some View {
+        Image("AppMark")
+            .resizable()
+            .interpolation(.high)
+            .scaledToFill()
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: size * cornerRatio, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: size * cornerRatio, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.14), lineWidth: 1)
+            }
+            .shadow(color: DSTheme.systemBlue.opacity(0.28), radius: size * 0.22, x: 0, y: size * 0.10)
+    }
+}

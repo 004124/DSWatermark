@@ -27,6 +27,11 @@ struct ParseResult: Identifiable {
     var isImagePost: Bool { videos.isEmpty && !images.isEmpty }
 }
 
+enum HistoryKind: String, Codable {
+    case video
+    case live
+}
+
 struct HistoryItem: Identifiable, Codable, Hashable {
     var id = UUID()
     var title: String
@@ -34,6 +39,15 @@ struct HistoryItem: Identifiable, Codable, Hashable {
     var link: String
     var date: Date
     var videoURL: String?
+    /// 老记录没有这个字段，默认识别成视频
+    var kindRaw: String? = nil
+    var streamURLs: [String]? = nil
+
+    var kind: HistoryKind {
+        HistoryKind(rawValue: kindRaw ?? "video") ?? .video
+    }
+
+    var isLive: Bool { kind == .live }
 }
 
 enum HistoryStore {
@@ -45,9 +59,21 @@ enum HistoryStore {
         return list
     }
 
-    static func add(link: String, title: String, cover: String?, videoURL: String? = nil) -> [HistoryItem] {
+    static func add(link: String,
+                    title: String,
+                    cover: String?,
+                    videoURL: String? = nil,
+                    kind: HistoryKind = .video,
+                    streams: [String]? = nil) -> [HistoryItem] {
         var list = load().filter { $0.link != link }
-        list.insert(HistoryItem(title: title, cover: cover, link: link, date: Date(), videoURL: videoURL), at: 0)
+        list.insert(HistoryItem(title: title,
+                                cover: cover,
+                                link: link,
+                                date: Date(),
+                                videoURL: videoURL,
+                                kindRaw: kind.rawValue,
+                                streamURLs: streams),
+                    at: 0)
         if list.count > 30 { list = Array(list.prefix(30)) }
         save(list)
         return list

@@ -7,13 +7,21 @@ struct HistoryTabView: View {
     @EnvironmentObject private var toast: ToastCenter
 
     @State private var items: [HistoryItem] = HistoryStore.load()
+    @State private var filter = 0
     @State private var editing = false
     @State private var selected: Set<UUID> = []
     @State private var detail: HistoryItem?
     @State private var confirmDelete = false
 
+    private var videoCount: Int { items.filter { !$0.isLive }.count }
+    private var liveCount: Int { items.filter { $0.isLive }.count }
+
+    private var filtered: [HistoryItem] {
+        filter == 0 ? items.filter { !$0.isLive } : items.filter { $0.isLive }
+    }
+
     private var allSelected: Bool {
-        !items.isEmpty && selected.count == items.count
+        !filtered.isEmpty && selected.count == filtered.count
     }
 
     var body: some View {
@@ -21,12 +29,38 @@ struct HistoryTabView: View {
             LazyVStack(spacing: 10) {
                 header
 
+                if !items.isEmpty {
+                    ToolChipPicker(options: [
+                        ToolChip(id: 0, title: "视频 \(videoCount)",
+                                 icon: "play.rectangle.fill",
+                                 color: DSTheme.systemBlue),
+                        ToolChip(id: 1, title: "直播 \(liveCount)",
+                                 icon: "dot.radiowaves.left.and.right",
+                                 color: Color(red: 0.90, green: 0.30, blue: 0.42))
+                    ], selection: $filter)
+                    .onChange(of: filter) { _ in selected.removeAll(); editing = false }
+                }
+
                 if items.isEmpty {
                     emptyState
+                } else if filtered.isEmpty {
+                    VStack(spacing: 8) {
+                        Image(systemName: filter == 0 ? "play.rectangle" : "dot.radiowaves.left.and.right")
+                            .font(.system(size: 34, weight: .light))
+                            .foregroundStyle(Color.primary.opacity(0.2))
+                        Text(filter == 0 ? "还没有视频解析记录" : "还没有直播拉流记录")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(Color.primary.opacity(0.45))
+                        Text(filter == 0 ? "回主页解析一条视频" : "到主页切到「直播拉流」提取一次")
+                            .font(.system(size: 11))
+                            .foregroundStyle(Color.primary.opacity(0.32))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 70)
                 } else {
                     toolbar
 
-                    ForEach(items) { item in
+                    ForEach(filtered) { item in
                         HistoryTabRow(item: item,
                                       editing: editing,
                                       isSelected: selected.contains(item.id)) {
@@ -56,7 +90,7 @@ struct HistoryTabView: View {
             Button("删除", role: .destructive) { deleteSelected() }
             Button("取消", role: .cancel) {}
         } message: {
-            Text("只删除本机的解析记录，不会影响已经保存到相册的视频。")
+            Text("只删除本机的记录，不会影响已经保存到相册的文件。")
         }
     }
 
@@ -66,13 +100,15 @@ struct HistoryTabView: View {
                 Text("历史记录")
                     .font(.system(size: 26, weight: .heavy))
                     .foregroundStyle(Color.primary)
-                Text(items.isEmpty ? "解析过的视频会出现在这里" : "共 \(items.count) 条 · 点一下可预览")
+                Text(items.isEmpty
+                     ? "解析过的视频和直播会出现在这里"
+                     : "视频 \(videoCount) 条 · 直播 \(liveCount) 条 · 点一下看详情")
                     .font(.system(size: 12))
                     .foregroundStyle(Color.primary.opacity(0.45))
             }
             Spacer(minLength: 0)
 
-            if !items.isEmpty {
+            if !filtered.isEmpty {
                 Button {
                     withAnimation(.easeOut(duration: 0.18)) {
                         editing.toggle()
@@ -101,7 +137,7 @@ struct HistoryTabView: View {
                             if allSelected {
                                 selected.removeAll()
                             } else {
-                                selected = Set(items.map { $0.id })
+                                selected = Set(filtered.map { $0.id })
                             }
                         }
                     } label: {
@@ -145,10 +181,10 @@ struct HistoryTabView: View {
             Image(systemName: "clock.arrow.circlepath")
                 .font(.system(size: 40, weight: .light))
                 .foregroundStyle(Color.primary.opacity(0.22))
-            Text("还没有解析记录")
+            Text("还没有任何记录")
                 .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(Color.primary.opacity(0.5))
-            Text("回主页解析一条视频就会出现在这里")
+            Text("主页解析视频或提取直播流后会出现在这里")
                 .font(.system(size: 11))
                 .foregroundStyle(Color.primary.opacity(0.32))
         }
@@ -167,11 +203,11 @@ struct HistoryTabView: View {
     }
 
     private func deleteSelected() {
-        let links = Set(items.filter { selected.contains($0.id) }.map { $0.link })
+        let links = Set(filtered.filter { selected.contains($0.id) }.map { $0.link })
         withAnimation(.easeOut(duration: 0.22)) {
             items = HistoryStore.remove(links: links)
             selected.removeAll()
-            if items.isEmpty { editing = false }
+            if filtered.isEmpty { editing = false }
         }
         toast.show("已删除 \(links.count) 条记录")
     }
@@ -183,6 +219,15 @@ struct HistoryTabRow: View {
     let isSelected: Bool
     let action: () -> Void
 
+    private var badge: (text: String, color: Color)? {
+        if item.isLive {
+            let count = item.streamURLs?.count ?? 0
+            return ("直播" + (count > 0 ? " · \(count) 条流" : ""),
+                    Color(red: 0.90, green: 0.30, blue: 0.42))
+        }
+        return item.videoURL == nil ? nil : ("可预览", DSTheme.systemBlue)
+    }
+
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
@@ -193,9 +238,20 @@ struct HistoryTabRow: View {
                         .transition(.scale.combined(with: .opacity))
                 }
 
-                CoverImage(urlString: item.cover, aspect: 1)
-                    .frame(width: 58, height: 58)
-                    .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                ZStack {
+                    RoundedRectangle(cornerRadius: 13, style: .continuous)
+                        .fill((item.isLive ? Color(red: 0.90, green: 0.30, blue: 0.42) : DSTheme.systemBlue).opacity(0.12))
+                    if item.cover != nil {
+                        CoverImage(urlString: item.cover, aspect: 1)
+                            .frame(width: 58, height: 58)
+                            .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    } else {
+                        Image(systemName: item.isLive ? "dot.radiowaves.left.and.right" : "play.rectangle.fill")
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundStyle(item.isLive ? Color(red: 0.90, green: 0.30, blue: 0.42) : DSTheme.systemBlue)
+                    }
+                }
+                .frame(width: 58, height: 58)
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.title)
@@ -207,13 +263,13 @@ struct HistoryTabRow: View {
                         Text(item.date.formatted(date: .numeric, time: .shortened))
                             .font(.system(size: 10.5))
                             .foregroundStyle(Color.primary.opacity(0.35))
-                        if item.videoURL != nil {
-                            Text("可预览")
+                        if let badge {
+                            Text(badge.text)
                                 .font(.system(size: 9.5, weight: .semibold))
-                                .foregroundStyle(DSTheme.systemBlue)
+                                .foregroundStyle(badge.color)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
-                                .background(DSTheme.systemBlue.opacity(0.12), in: Capsule())
+                                .background(badge.color.opacity(0.12), in: Capsule())
                         }
                     }
                 }
@@ -240,7 +296,7 @@ struct HistoryTabRow: View {
     }
 }
 
-// MARK: - 记录详情 / 预览
+// MARK: - 详情 / 预览
 
 struct HistoryDetailView: View {
     let item: HistoryItem
@@ -252,16 +308,16 @@ struct HistoryDetailView: View {
     @AppStorage("sourceMode") private var sourceMode = "auto"
     @AppStorage("apiKey") private var apiKey = DouyinAPI.defaultKey
     @AppStorage("apiBase") private var apiBase = DouyinAPI.defaultBase
+    @AppStorage("liveBase") private var liveBase = LiveAPI.defaultBase
 
     @State private var videoURL: String?
+    @State private var streams: [String] = []
     @State private var isLoading = false
     @State private var isSaving = false
     @State private var previewURL: URL?
     @State private var shareURL: URL?
 
-    private var playURL: URL? {
-        videoURL.flatMap { URL(string: $0) }
-    }
+    private var playURL: URL? { videoURL.flatMap { URL(string: $0) } }
 
     var body: some View {
         NavigationStack {
@@ -270,7 +326,7 @@ struct HistoryDetailView: View {
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 16) {
-                        CoverImage(urlString: item.cover, aspect: 16.0 / 10.0)
+                        CoverImage(urlString: item.cover, aspect: item.isLive ? 16.0 / 9.0 : 16.0 / 10.0)
                             .frame(maxWidth: .infinity)
                             .overlay {
                                 if isLoading {
@@ -301,8 +357,11 @@ struct HistoryDetailView: View {
                             HStack(spacing: 8) {
                                 Pill(text: item.date.formatted(date: .numeric, time: .shortened),
                                      icon: "calendar")
-                                Pill(text: playURL == nil ? "未缓存直链" : "直链就绪",
-                                     icon: playURL == nil ? "exclamationmark.circle" : "checkmark.circle")
+                                Pill(text: item.isLive ? "直播" : "视频",
+                                     icon: item.isLive ? "dot.radiowaves.left.and.right" : "play.rectangle.fill")
+                                if item.isLive, !streams.isEmpty {
+                                    Pill(text: "\(streams.count) 条流", icon: "waveform")
+                                }
                             }
 
                             Text(item.link)
@@ -312,33 +371,10 @@ struct HistoryDetailView: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
 
-                        HStack(spacing: 10) {
-                            ActionChip(title: "播放", systemImage: "play.fill", tint: DSTheme.systemBlue) {
-                                if let url = playURL {
-                                    previewURL = url
-                                } else {
-                                    resolve()
-                                }
-                            }
-                            ActionChip(title: "保存视频", systemImage: "arrow.down.to.line",
-                                       tint: DSTheme.systemBlue, busy: isSaving) {
-                                saveVideo()
-                            }
-                            ActionChip(title: "复制链接", systemImage: "doc.on.doc") {
-                                UIPasteboard.general.string = videoURL ?? item.link
-                                toast.show("链接已复制")
-                            }
-                            ActionChip(title: "分享", systemImage: "square.and.arrow.up") {
-                                if let url = playURL { shareURL = url } else { toast.show("还没有直链，先解析一次") }
-                            }
-                        }
-
-                        if playURL == nil {
-                            GradientButton(title: isLoading ? "解析中…" : "重新解析这条记录",
-                                           systemImage: "wand.and.stars",
-                                           isLoading: isLoading,
-                                           enabled: !isLoading,
-                                           action: resolve)
+                        if item.isLive {
+                            liveActions
+                        } else {
+                            videoActions
                         }
                     }
                     .padding(.horizontal, 20)
@@ -346,7 +382,7 @@ struct HistoryDetailView: View {
                     .padding(.bottom, 40)
                 }
             }
-            .navigationTitle("记录详情")
+            .navigationTitle(item.isLive ? "直播记录" : "记录详情")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -366,7 +402,120 @@ struct HistoryDetailView: View {
         .toastHost()
         .onAppear {
             videoURL = item.videoURL
+            streams = item.streamURLs ?? []
         }
+    }
+
+    private var videoActions: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 10) {
+                ActionChip(title: "播放", systemImage: "play.fill", tint: DSTheme.systemBlue) {
+                    if let url = playURL { previewURL = url } else { resolve() }
+                }
+                ActionChip(title: "保存视频", systemImage: "arrow.down.to.line",
+                           tint: DSTheme.systemBlue, busy: isSaving) {
+                    saveVideo()
+                }
+                ActionChip(title: "复制直链", systemImage: "doc.on.doc") {
+                    UIPasteboard.general.string = videoURL ?? item.link
+                    toast.show("直链已复制")
+                }
+                ActionChip(title: "分享", systemImage: "square.and.arrow.up") {
+                    if let url = playURL { shareURL = url } else { toast.show("还没有直链，先解析一次") }
+                }
+            }
+
+            if playURL == nil {
+                GradientButton(title: isLoading ? "解析中…" : "重新解析这条记录",
+                               systemImage: "wand.and.stars",
+                               isLoading: isLoading,
+                               enabled: !isLoading,
+                               action: resolve)
+            }
+        }
+    }
+
+    private var liveActions: some View {
+        VStack(spacing: 12) {
+            if streams.isEmpty {
+                GradientButton(title: isLoading ? "提取中…" : "重新提取拉流地址",
+                               systemImage: "dot.radiowaves.left.and.right",
+                               isLoading: isLoading,
+                               enabled: !isLoading,
+                               action: resolveLive)
+            } else {
+                VStack(spacing: 8) {
+                    ForEach(Array(streams.enumerated()), id: \.offset) { index, urlString in
+                        HStack(spacing: 10) {
+                            Text("\(index + 1)")
+                                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                .foregroundStyle(Color(red: 0.90, green: 0.30, blue: 0.42))
+                                .frame(width: 22, height: 22)
+                                .background(Color(red: 0.90, green: 0.30, blue: 0.42).opacity(0.12), in: Circle())
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(streamLabel(urlString))
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(Color.primary.opacity(0.85))
+                                Text(urlString)
+                                    .font(.system(size: 10, design: .monospaced))
+                                    .foregroundStyle(Color.primary.opacity(0.35))
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                            }
+
+                            Spacer(minLength: 4)
+
+                            Button {
+                                UIPasteboard.general.string = urlString
+                                toast.show("拉流地址已复制")
+                            } label: {
+                                Image(systemName: "doc.on.doc")
+                                    .font(.system(size: 14, weight: .semibold))
+                                    .foregroundStyle(DSTheme.systemBlue)
+                                    .frame(width: 32, height: 32)
+                                    .background(DSTheme.systemBlue.opacity(0.12), in: Circle())
+                            }
+                            .buttonStyle(.plain)
+
+                            Button {
+                                if let url = URL(string: urlString) { previewURL = url }
+                            } label: {
+                                Image(systemName: "play.fill")
+                                    .font(.system(size: 12, weight: .bold))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 32, height: 32)
+                                    .background(DSTheme.systemBlue, in: Circle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding(10)
+                        .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                }
+
+                HStack(spacing: 10) {
+                    ActionChip(title: "复制全部", systemImage: "doc.on.doc.fill", tint: DSTheme.systemBlue) {
+                        UIPasteboard.general.string = streams.joined(separator: "\n")
+                        toast.show("已复制 \(streams.count) 条地址")
+                    }
+                    ActionChip(title: "重新提取", systemImage: "arrow.clockwise") {
+                        resolveLive()
+                    }
+                    ActionChip(title: "分享", systemImage: "square.and.arrow.up") {
+                        if let first = streams.first, let url = URL(string: first) { shareURL = url }
+                    }
+                }
+            }
+        }
+    }
+
+    private func streamLabel(_ url: String) -> String {
+        let l = url.lowercased()
+        if l.contains(".flv") { return "FLV 拉流" }
+        if l.contains(".m3u8") { return "HLS 拉流" }
+        if l.contains("rtmp") { return "RTMP 拉流" }
+        return "拉流地址"
     }
 
     private func resolve() {
@@ -381,11 +530,29 @@ struct HistoryDetailView: View {
                 await MainActor.run {
                     isLoading = false
                     videoURL = parsed.best?.url
-                    if let url = videoURL {
-                        toast.show("已拿到直链，可播放或保存")
-                    } else {
-                        toast.show("这条记录没有可下载的视频")
-                    }
+                    toast.show(videoURL == nil ? "这条记录没有可下载的视频" : "已拿到直链，可播放或保存")
+                }
+            } catch {
+                await MainActor.run {
+                    isLoading = false
+                    toast.show(error.localizedDescription)
+                }
+            }
+        }
+    }
+
+    private func resolveLive() {
+        guard !isLoading else { return }
+        isLoading = true
+        let target = LiveAPI.extractTarget(from: item.link) ?? item.link
+        Task {
+            do {
+                let result = try await LiveAPI.fetch(text: target, base: liveBase)
+                await MainActor.run {
+                    isLoading = false
+                    streams = result.streams.map { $0.url }
+                    videoURL = streams.first
+                    toast.show("拉到 \(streams.count) 条流")
                 }
             } catch {
                 await MainActor.run {
