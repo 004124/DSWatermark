@@ -16,8 +16,8 @@ if [ "$MODE" = "store" ]; then
     "SWIFT_ACTIVE_COMPILATION_CONDITIONS=APPSTORE"
     "TARGETED_DEVICE_FAMILY=1"
     "PRODUCT_BUNDLE_IDENTIFIER=com.greasy.tool"
-    "MARKETING_VERSION=2.0.2"
-    "CURRENT_PROJECT_VERSION=42"
+    "MARKETING_VERSION=2.0.3"
+    "CURRENT_PROJECT_VERSION=43"
   )
 else
   OUT="DSWatermark-unsigned.ipa"
@@ -44,12 +44,6 @@ APP_PATH="$BUILD/Release-iphoneos/$APP.app"
 if [ ! -d "$APP_PATH" ]; then
   echo "!! 没找到产物 $APP_PATH"
   exit 1
-fi
-
-if [ "$MODE" != "store" ]; then
-  # 侧载版允许 http：QQ 音乐接口服务可能是自建 http://ip:3300
-  /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" "$APP_PATH/Info.plist" 2>/dev/null || true
-  /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" "$APP_PATH/Info.plist" 2>/dev/null || true
 fi
 
 mkdir -p "$BUILD/ipa/Payload"

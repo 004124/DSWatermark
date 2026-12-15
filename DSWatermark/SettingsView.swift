@@ -10,8 +10,6 @@ struct SettingsView: View {
     @AppStorage("autoSave") private var autoSave = false
     @AppStorage("appearance") private var appearance = "system"
     @AppStorage("appLang") private var appLang = "zh"
-    @AppStorage(QQMusicService.baseKey) private var qqMusicBase = ""
-    @State private var showMusicService = false
     @State private var pendingLanguage: AppLanguage?
     @State private var showLanguageAlert = false
     @AppStorage("sourceMode") private var sourceMode = "auto"
@@ -101,15 +99,6 @@ struct SettingsView: View {
                     ))
                 }
 
-                if !isAppStoreBuild {
-                    section(title: "音乐服务") {
-                        row(icon: "music.note.list", tint: DSTheme.systemBlue,
-                            title: "QQ 音乐接口", detail: qqMusicBase.isEmpty ? "未设置" : "已设置") {
-                            showMusicService = true
-                        }
-                    }
-                }
-
                 section(title: L("外观")) {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(spacing: 12) {
@@ -182,9 +171,6 @@ struct SettingsView: View {
                                      })
                 .zIndex(99)
             }
-        }
-        .sheet(isPresented: $showMusicService) {
-            MusicServiceSettingsView()
         }
         .scrollDismissesKeyboard(.interactively)
         .onAppear {
