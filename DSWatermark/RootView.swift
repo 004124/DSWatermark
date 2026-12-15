@@ -97,7 +97,6 @@ struct RootView: View {
 
 struct TabBar: View {
     @Binding var selection: AppTab
-    @Namespace private var lens
 
     var body: some View {
         HStack(spacing: 0) {
@@ -108,35 +107,12 @@ struct TabBar: View {
         .padding(.horizontal, 6)
         .padding(.vertical, 5)
         .background {
-            ZStack {
-                Capsule().fill(.ultraThinMaterial)
-                Capsule().fill(
-                    LinearGradient(colors: [Color.white.opacity(0.30), Color.white.opacity(0.04), Color.white.opacity(0.10)],
-                                   startPoint: .top, endPoint: .bottom)
-                )
-                Capsule().fill(
-                    RadialGradient(colors: [Color.white.opacity(0.22), Color.clear],
-                                   center: .topLeading, startRadius: 2, endRadius: 160)
-                )
-            }
+            Capsule().fill(.regularMaterial)
         }
         .overlay {
-            Capsule().strokeBorder(
-                LinearGradient(colors: [Color.white.opacity(0.62), Color.white.opacity(0.10), Color.white.opacity(0.32)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing),
-                lineWidth: 1
-            )
+            Capsule().strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)
         }
-        .overlay(alignment: .top) {
-            Capsule()
-                .fill(LinearGradient(colors: [.clear, Color.white.opacity(0.70), .clear],
-                                     startPoint: .leading, endPoint: .trailing))
-                .frame(height: 1)
-                .padding(.horizontal, 30)
-                .blur(radius: 0.6)
-        }
-        .shadow(color: Color.black.opacity(0.18), radius: 20, x: 0, y: 10)
-        .shadow(color: Color.black.opacity(0.07), radius: 3, x: 0, y: 1)
+        .shadow(color: Color.black.opacity(0.22), radius: 12, x: 0, y: 6)
         .padding(.bottom, 6)
     }
 
@@ -145,7 +121,7 @@ struct TabBar: View {
         let isSelected = selection == item
         Button {
             guard !isSelected else { return }
-            withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
+            withAnimation(.spring(response: 0.32, dampingFraction: 0.9)) {
                 selection = item
             }
         } label: {
@@ -156,34 +132,16 @@ struct TabBar: View {
                 Text(item.title)
                     .font(AppFont.s(size: 10.5, weight: isSelected ? .semibold : .medium))
             }
-            .foregroundStyle(isSelected ? DSTheme.systemBlue : Color.primary.opacity(0.48))
+            .foregroundStyle(isSelected ? DSTheme.systemBlue : Color.primary.opacity(0.45))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
-            .background {
-                if isSelected {
-                    Capsule()
-                        .fill(.ultraThinMaterial)
-                        .overlay {
-                            Capsule().fill(LinearGradient(colors: [Color.white.opacity(0.26), Color.white.opacity(0.06)],
-                                                          startPoint: .top, endPoint: .bottom))
-                        }
-                        .overlay {
-                            Capsule().strokeBorder(
-                                LinearGradient(colors: [Color.white.opacity(0.75), Color.white.opacity(0.12)],
-                                               startPoint: .topLeading, endPoint: .bottomTrailing),
-                                lineWidth: 0.9
-                            )
-                        }
-                        .shadow(color: Color.black.opacity(0.10), radius: 6, x: 0, y: 3)
-                        .matchedGeometryEffect(id: "tabLens", in: lens)
-                }
-            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .animation(.easeOut(duration: 0.2), value: isSelected)
     }
 }
+
 struct DynamicIslandHUD: View {
     let progress: Double
     let title: String

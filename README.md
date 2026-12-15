@@ -2,12 +2,12 @@
 
 一款用 **SwiftUI** 写的 iOS 原生工具箱 + 视频 / 音乐解析 App。
 
-当前版本：**v1.28.0 (43)** · 最低系统：iOS 16.0 · 语言：简体中文 / English / ئۇيغۇرچە（维吾尔语 RTL + 内置 Uyfonts11 全局字体）
+当前版本：**v1.28.1 (44)** · 最低系统：iOS 16.0 · 语言：简体中文 / English / ئۇيغۇرچە（维吾尔语 RTL + 内置 Uyfonts11 全局字体）
 
 <p>
   <img alt="platform" src="https://img.shields.io/badge/iOS-16.0%2B-blue">
   <img alt="language" src="https://img.shields.io/badge/SwiftUI-5-orange">
-  <img alt="version" src="https://img.shields.io/badge/version-1.28.0-green">
+  <img alt="version" src="https://img.shields.io/badge/version-1.28.1-green">
 </p>
 
 ---
@@ -16,8 +16,8 @@
 
 未签名 IPA 在 **Releases** 页面：
 
-- **完整功能侧载版**：`DSWatermark-unsigned.ipa`（v1.28.0，bundle id `com.dsh.nowatermark`）
-- **App Store 审核版**：`GreasyTool-AppStore-unsigned.ipa`（v2.0.3，bundle id `com.greasy.tool`，仅本地工具箱）
+- **完整功能侧载版**：`DSWatermark-unsigned.ipa`（v1.28.1，bundle id `com.dsh.nowatermark`）
+- **App Store 审核版**：`GreasyTool-AppStore-unsigned.ipa`（v2.0.4，bundle id `com.greasy.tool`，仅本地工具箱）
 
 > 都是未签名包，需要用自己的 Apple ID 签名后安装（Sideloadly / AltStore / SideStore / TrollStore / 自签证书）。
 
@@ -47,7 +47,7 @@
 - **多语言**：简体中文、English、ئۇيغۇرچە；维吾尔语下全界面 RTL 镜像并使用内置 **Uyfonts11.ttf** 全局字体（标题、导航栏、分段选项、弹窗、抽屉全部覆盖）；中英文模式下含维吾尔文字的字符串也用该字体
 - **语言切换确认弹窗**：自绘卡片式弹窗（取消 / 切换），切换后整界面按新语言重新加载
 - **外观**：浅色 / 深色 / 跟随系统
-- **iOS 27 液态玻璃 dock**：毛玻璃胶囊 + 多层渐变高光 + 折射描边 + `matchedGeometryEffect` 液态透镜，点击时透镜带回弹滑动
+- **底部 dock**：半透明毛玻璃胶囊 + 浅色描边与投影，选中项高亮为蓝色
 - **用户协议与隐私政策**：首次启动需阅读同意（协议版本 2），版本更新会重新提示
 
 ---
@@ -62,7 +62,7 @@
 - `PrivacyInfo.xcprivacy`：不追踪、无数据收集，声明 UserDefaults（CA92.1）与 FileTimestamp（C617.1）
 - 默认 ATS（无 `NSAllowsArbitraryLoads`）、无外部支付入口
 - 仅 iPhone（`TARGETED_DEVICE_FAMILY = 1`），App 图标为无 alpha 的 RGB PNG
-- bundle id `com.greasy.tool`，版本 2.0.3
+- bundle id `com.greasy.tool`，版本 2.0.4
 
 ---
 
