@@ -37,7 +37,7 @@ xcodebuild \
   CODE_SIGNING_ALLOWED=NO \
   CODE_SIGNING_REQUIRED=NO \
   CODE_SIGN_IDENTITY="" \
-  "${EXTRA_SETTINGS[@]}" \
+  ${EXTRA_SETTINGS[@]+"${EXTRA_SETTINGS[@]}"} \
   build
 
 APP_PATH="$BUILD/Release-iphoneos/$APP.app"
