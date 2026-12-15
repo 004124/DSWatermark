@@ -3,6 +3,7 @@ import UIKit
 
 enum AppTab: String, CaseIterable, Identifiable {
     case home
+    case music
     case tools
     case history
     case settings
@@ -12,6 +13,7 @@ enum AppTab: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .home: return L("主页")
+        case .music: return "音乐"
         case .tools: return L("工具")
         case .history: return L("记录")
         case .settings: return L("设置")
@@ -21,6 +23,7 @@ enum AppTab: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .home: return "house.fill"
+        case .music: return "music.note"
         case .tools: return "wrench.and.screwdriver.fill"
         case .history: return "clock.arrow.circlepath"
         case .settings: return "gearshape.fill"
@@ -29,7 +32,7 @@ enum AppTab: String, CaseIterable, Identifiable {
 
     static var visibleTabs: [AppTab] {
         if isAppStoreBuild { return [.tools, .history, .settings] }
-        return [.home, .tools, .history, .settings]
+        return [.home, .music, .tools, .history, .settings]
     }
 }
 
@@ -40,6 +43,7 @@ struct RootView: View {
 
     @StateObject private var toast = ToastCenter()
     @StateObject private var download = DownloadHub()
+    @StateObject private var musicPlayer = MusicPlayerEngine()
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -51,6 +55,12 @@ struct RootView: View {
                     HomeView(mode: $homeMode)
                         .opacity(tab == .home ? 1 : 0)
                         .allowsHitTesting(tab == .home)
+                }
+
+                if !isAppStoreBuild {
+                    MusicTabView()
+                        .opacity(tab == .music ? 1 : 0)
+                        .allowsHitTesting(tab == .music)
                 }
 
                 ToolsTabView()
@@ -66,10 +76,15 @@ struct RootView: View {
                     .allowsHitTesting(tab == .settings)
             }
 
-            TabBar(selection: $tab)
-                .padding(.horizontal, 34)
-                .opacity(keyboardShown ? 0 : 1)
-                .ignoresSafeArea(.keyboard, edges: .bottom)
+            VStack(spacing: 8) {
+                if !isAppStoreBuild {
+                    MiniPlayerBar()
+                }
+                TabBar(selection: $tab)
+                    .padding(.horizontal, isAppStoreBuild ? 34 : 12)
+            }
+            .opacity(keyboardShown ? 0 : 1)
+            .ignoresSafeArea(.keyboard, edges: .bottom)
         }
         .overlay(alignment: .top) {
             if download.active {
@@ -89,9 +104,14 @@ struct RootView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
             withAnimation(.easeOut(duration: 0.18)) { keyboardShown = false }
         }
+        .fullScreenCover(isPresented: $musicPlayer.showNowPlaying) {
+            NowPlayingView()
+                .environmentObject(musicPlayer)
+        }
         .toastHost()
         .environmentObject(toast)
         .environmentObject(download)
+        .environmentObject(musicPlayer)
     }
 }
 
