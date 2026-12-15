@@ -15,6 +15,7 @@ struct DSWatermarkApp: App {
                 .preferredColorScheme(colorScheme)
                 .tint(DSTheme.systemBlue)
                 .environment(\.layoutDirection, language.layoutDirection)
+                .environment(\.font, AppFont.s(size: 15, weight: .regular))
                 .id(appLang)
         }
     }

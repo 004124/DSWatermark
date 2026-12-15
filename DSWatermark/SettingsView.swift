@@ -10,6 +10,8 @@ struct SettingsView: View {
     @AppStorage("autoSave") private var autoSave = false
     @AppStorage("appearance") private var appearance = "system"
     @AppStorage("appLang") private var appLang = "zh"
+    @State private var pendingLanguage: AppLanguage?
+    @State private var showLanguageAlert = false
     @AppStorage("sourceMode") private var sourceMode = "auto"
     @AppStorage("liveBase") private var liveBase = LiveAPI.defaultBase
 
@@ -83,7 +85,12 @@ struct SettingsView: View {
                         ToolChip(id: 2, title: "ئۇيغۇرچە", icon: "globe", color: Color(red: 0.55, green: 0.36, blue: 0.96))
                     ], selection: Binding(
                         get: { AppLanguage.allCases.firstIndex(of: AppLanguage(rawValue: appLang) ?? .zh) ?? 0 },
-                        set: { LanguageStore.set(AppLanguage.allCases[$0]) }
+                        set: { index in
+                            let target = AppLanguage.allCases[index]
+                            guard target != (AppLanguage(rawValue: appLang) ?? .zh) else { return }
+                            pendingLanguage = target
+                            showLanguageAlert = true
+                        }
                     ))
                 }
 
@@ -159,6 +166,14 @@ struct SettingsView: View {
         }
         .fullScreenCover(isPresented: $showTip) {
             TipSheet()
+        }
+        .alert(L("切换语言"), isPresented: $showLanguageAlert) {
+            Button(L("取消"), role: .cancel) { pendingLanguage = nil }
+            Button(L("切换")) { applyLanguageSwitch() }
+        } message: {
+            if let target = pendingLanguage {
+                Text(switchMessage(target))
+            }
         }
         .fullScreenCover(isPresented: $showHistory) {
             HistorySheet()
@@ -251,6 +266,23 @@ struct SettingsView: View {
                 .tint(DSTheme.systemBlue)
         }
         .padding(.vertical, 8)
+    }
+
+    private func switchMessage(_ target: AppLanguage) -> String {
+        switch target {
+        case .zh:
+            return "确定要把界面语言切换为简体中文吗？切换后界面会重新加载。"
+        case .en:
+            return "Switch the interface language to English? The app will reload."
+        case .ug:
+            return "ئۇيغۇرچە ئەپ تىلىگە ئالماشتۇرامسىز؟ ئالماشتۇرغاندىن كېيىن ئەپ قايتا يۈكلىنىدۇ."
+        }
+    }
+
+    private func applyLanguageSwitch() {
+        guard let target = pendingLanguage else { return }
+        pendingLanguage = nil
+        LanguageStore.set(target)
     }
 
     private func openDeveloper() {
