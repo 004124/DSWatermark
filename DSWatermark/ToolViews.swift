@@ -130,7 +130,7 @@ struct ToolChipPicker: View {
                                 .foregroundStyle(opt.color ?? DSTheme.systemBlue)
                         }
                         Text(opt.title)
-                            .font(AppFont.s(size: 12.5, weight: .semibold))
+                            .font(AppFont.text(opt.title, size: 12.5, weight: .semibold))
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
                     }

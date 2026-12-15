@@ -484,14 +484,35 @@ enum AppFont {
     }
 
     private static func customUIFont(size: CGFloat) -> UIFont? {
-        guard LanguageStore.isUyghur, let cgFont else { return nil }
+        guard let cgFont else { return nil }
         let ctFont = CTFontCreateWithGraphicsFont(cgFont, size, nil, nil)
         let uiFont: UIFont = unsafeBitCast(ctFont, to: UIFont.self)
         return uiFont
     }
 
+    /// 文本里是否含阿拉伯/维吾尔字母（Uyfonts11 只覆盖拉丁 + 维吾尔字形）
+    static func containsArabicScript(_ text: String) -> Bool {
+        for scalar in text.unicodeScalars {
+            let v = scalar.value
+            if (0x0600...0x06FF).contains(v) || (0x0750...0x077F).contains(v)
+                || (0x08A0...0x08FF).contains(v) || (0xFB50...0xFDFF).contains(v)
+                || (0xFE70...0xFEFF).contains(v) {
+                return true
+            }
+        }
+        return false
+    }
+
+    /// 按字符串决定字体：维吾尔语模式全部用，中文/英文模式下含维吾尔文字的字符串也用
+    static func text(_ string: String, size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
+        if LanguageStore.isUyghur || containsArabicScript(string) {
+            if let uiFont = customUIFont(size: size) { return Font(uiFont) }
+        }
+        return .system(size: size, weight: weight, design: design)
+    }
+
     static func s(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
-        if let uiFont = customUIFont(size: size) {
+        if LanguageStore.isUyghur, let uiFont = customUIFont(size: size) {
             return Font(uiFont)
         }
         return .system(size: size, weight: weight, design: design)

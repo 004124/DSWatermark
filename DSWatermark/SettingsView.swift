@@ -443,6 +443,18 @@ struct LanguageSwitchDialog: View {
     let onCancel: () -> Void
     let onConfirm: () -> Void
 
+    private var titleText: String {
+        target == .zh ? "切换语言" : (target == .ug ? "تىل ئالماشتۇرۇش" : "Change Language")
+    }
+
+    private var cancelText: String {
+        target == .zh ? "取消" : (target == .ug ? "بىكار قىلىش" : "Cancel")
+    }
+
+    private var confirmText: String {
+        target == .zh ? "切换" : (target == .ug ? "ئالماشتۇرۇش" : "Switch")
+    }
+
     private var message: String {
         switch target {
         case .zh:
@@ -461,12 +473,12 @@ struct LanguageSwitchDialog: View {
                 .onTapGesture { onCancel() }
 
             VStack(spacing: 14) {
-                Text(target == .zh ? "切换语言" : (target == .ug ? "تىل ئالماشتۇرۇش" : "Change Language"))
-                    .font(AppFont.s(size: 17, weight: .semibold))
+                Text(titleText)
+                    .font(AppFont.text(titleText, size: 17, weight: .semibold))
                     .foregroundStyle(Color.primary)
 
                 Text(message)
-                    .font(AppFont.s(size: 13.5))
+                    .font(AppFont.text(message, size: 13.5))
                     .foregroundStyle(Color.primary.opacity(0.68))
                     .multilineTextAlignment(.center)
                     .lineSpacing(3)
@@ -476,8 +488,8 @@ struct LanguageSwitchDialog: View {
                     Button {
                         onCancel()
                     } label: {
-                        Text(target == .zh ? "取消" : (target == .ug ? "بىكار قىلىش" : "Cancel"))
-                            .font(AppFont.s(size: 15, weight: .medium))
+                        Text(cancelText)
+                            .font(AppFont.text(cancelText, size: 15, weight: .medium))
                             .foregroundStyle(Color.primary.opacity(0.78))
                             .frame(maxWidth: .infinity)
                             .frame(height: 44)
@@ -488,8 +500,8 @@ struct LanguageSwitchDialog: View {
                     Button {
                         onConfirm()
                     } label: {
-                        Text(target == .zh ? "切换" : (target == .ug ? "ئالماشتۇرۇش" : "Switch"))
-                            .font(AppFont.s(size: 15, weight: .semibold))
+                        Text(confirmText)
+                            .font(AppFont.text(confirmText, size: 15, weight: .semibold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .frame(height: 44)
