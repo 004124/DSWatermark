@@ -1,110 +1,166 @@
-# DSWatermark · 抖音去水印 iOS App
+# Greasy Tool（Greasy助手）
 
-SwiftUI 原生 App，输入/粘贴抖音分享链接 → 解析无水印视频与封面 → 保存相册 / 复制直链 / 系统分享。
-底部两个 Tab：**主页**、**设置**。设置里有开发者、关于软件、接口密钥、自动读剪贴板、解析后自动保存、显示模式、解析记录、重置。
+一款用 **SwiftUI** 写的 iOS 原生工具箱 + 视频 / 音乐解析 App。
 
-- 最低系统：iOS 16.0
-- Bundle ID：`com.dsh.nowatermark`（要改就改这里的 `PRODUCT_BUNDLE_IDENTIFIER`）
-- 视频解析（主）：`https://api.qsy.ink/api/douyin?key=<key>&url=<链接>`
-- 视频解析（备）：`https://pan.hlywlkjj.cn/sph/index.php?dy=<链接>`
-- 直播拉流：`https://pan.hlywlkjj.cn/sph/index.php?live=<直播间链接 或 19位 room_id>`
-- 两条视频线路同一套字段：`data.title` `data.url` `data.cover` `data.video_list[]` `data.vid`；`video_list` 里混有广告图，客户端按 URL 特征过滤只留 mp4
-- 密钥 `DYYY` 已实测可用；设置页「接口密钥」可换
+当前版本：**v1.28.0 (43)** · 最低系统：iOS 16.0 · 语言：简体中文 / English / ئۇيغۇرچە（维吾尔语 RTL + 内置 Uyfonts11 全局字体）
 
-## v1.2.0 功能
+<p>
+  <img alt="platform" src="https://img.shields.io/badge/iOS-16.0%2B-blue">
+  <img alt="language" src="https://img.shields.io/badge/SwiftUI-5-orange">
+  <img alt="version" src="https://img.shields.io/badge/version-1.28.0-green">
+</p>
 
-- 主页顶部切换 **视频解析 / 直播拉流**
-- 粘贴整段抖音分享文案 → 自动收敛成 `https://v.douyin.com/xxxx/` 再请求
-- 视频解析走主接口，失败自动切备用接口（设置里可锁定单一线路）
-- 结果卡片标注本次走的线路（主接口 / 备用接口）
-- 直播拉流：支持链接或 19 位 room_id，递归抓 HLS/FLV/RTMP，逐条复制或播放
-- 失败时出现「诊断」按钮，可看请求地址、HTTP 状态、接口原始 JSON
+---
 
-## 赞赏码内置（v1.9.0）
+## 下载
 
-赞赏页只读内置资源，没有任何选图入口。把两张图放进 `DSH-Go` 后执行：
+未签名 IPA 在 **Releases** 页面：
+
+- **完整功能侧载版**：`DSWatermark-unsigned.ipa`（v1.28.0，bundle id `com.dsh.nowatermark`）
+- **App Store 审核版**：`GreasyTool-AppStore-unsigned.ipa`（v2.0.3，bundle id `com.greasy.tool`，仅本地工具箱）
+
+> 都是未签名包，需要用自己的 Apple ID 签名后安装（Sideloadly / AltStore / SideStore / TrollStore / 自签证书）。
+
+---
+
+## 功能
+
+### 解析与播放（侧载完整版）
+
+- **抖音无水印视频解析**：粘贴分享文案 / 链接 → 自动提取短链 → 主接口失败自动切备用接口；保存无水印视频与封面到相册、复制文案与直链、系统分享
+- **抖音直播拉流**：支持直播间链接或 19 位 room_id，递归提取 HLS / FLV / RTMP 地址，可复制或在线预览播放
+- **视频号 / 汽水音乐 / 网易云音乐解析**（工具页内）：自动识别平台，显示封面、歌名、歌手、文案，支持在线播放
+- **Apple Music 风格音乐播放器**：模糊封面壁纸、Apple Music 同款进度条（可拖动）、已播/总时长、上一首/暂停/下一首、封面自动加载（http 封面统一升级 https）
+- **解析诊断**（主页解析失败时可查看请求地址、状态码、接口原始返回）
+
+### 本地工具箱（22 个离线工具）
+
+- 图片 / 视频：证件照制作、证件照换底色、图片压缩、改尺寸、格式转换、裁剪、加水印、扫描件滤镜、取色器、旋转翻转、模糊、视频压缩
+- 二维码：生成、识别
+- 文本 / 编码：Base64 编解码、时间戳转换、颜色格式转换、随机密码、人民币大写、字数统计、JSON 格式化、摩斯电码
+
+侧载完整版工具箱额外含 3 个平台解析工具：视频号、汽水音乐、网易云音乐（共 25 个）。
+
+### 其他
+
+- **历史记录**：视频 / 直播 / 音乐 / 工具 四个分类，多选删除、点击回看详情、旧记录再次解析
+- **多语言**：简体中文、English、ئۇيغۇرچە；维吾尔语下全界面 RTL 镜像并使用内置 **Uyfonts11.ttf** 全局字体（标题、导航栏、分段选项、弹窗、抽屉全部覆盖）；中英文模式下含维吾尔文字的字符串也用该字体
+- **语言切换确认弹窗**：自绘卡片式弹窗（取消 / 切换），切换后整界面按新语言重新加载
+- **外观**：浅色 / 深色 / 跟随系统
+- **iOS 27 液态玻璃 dock**：毛玻璃胶囊 + 多层渐变高光 + 折射描边 + `matchedGeometryEffect` 液态透镜，点击时透镜带回弹滑动
+- **用户协议与隐私政策**：首次启动需阅读同意（协议版本 2），版本更新会重新提示
+
+---
+
+## App Store 审核版（`#if APPSTORE`）
+
+同一份代码，通过 `build.sh store` 传 `SWIFT_ACTIVE_COMPILATION_CONDITIONS=APPSTORE` 构建出符合审核要求的版本：
+
+- 隐藏主页、视频/直播/音乐解析、赞赏作者、开发者外链、解析设置与接口线路，只保留 **本地工具箱 + 工具历史 + 设置**
+- dock 只有 工具 / 记录 / 设置；语言、外观、协议保留
+- 协议换成纯本地工具版（离线处理、不收集数据）
+- `PrivacyInfo.xcprivacy`：不追踪、无数据收集，声明 UserDefaults（CA92.1）与 FileTimestamp（C617.1）
+- 默认 ATS（无 `NSAllowsArbitraryLoads`）、无外部支付入口
+- 仅 iPhone（`TARGETED_DEVICE_FAMILY = 1`），App 图标为无 alpha 的 RGB PNG
+- bundle id `com.greasy.tool`，版本 2.0.3
+
+---
+
+## 构建
+
+### 本地（macOS + Xcode 15/16）
 
 ```bash
-node tools/import_qr.js      # 装进 Assets.xcassets 的 qr_wechat / qr_alipay imageset
-node tools/dsh_iterate.js    # 推 CI 出包
+chmod +x build.sh
+./build.sh            # 完整功能版 → DSWatermark-unsigned.ipa
+./build.sh store      # App Store 审核版 → GreasyTool-AppStore-unsigned.ipa
 ```
 
-文件名：`qr_wechat.jpg`（微信赞赏）、`qr_alipay.jpg`（支付宝），png 也认。
-找不到内置资源时会回退读 App 沙盒 Documents 里的同名 jpg（老版本选过图就不会丢）。
+脚本执行 `xcodebuild -target DSWatermark -configuration Release -sdk iphoneos -arch arm64 CODE_SIGNING_ALLOWED=NO`，再组装 `Payload/` 打成 ipa，无需开发者账号。
 
-## 目录
+### GitHub Actions（无需 Mac）
+
+- `.github/workflows/build-ipa.yml`：push 到 main / 手动触发 → 产出 `DSWatermark-unsigned-ipa`
+- `.github/workflows/build-appstore.yml`：同上 → 产出 `GreasyTool-AppStore-unsigned-ipa`
+
+macOS runner 自带 Xcode，产物为未签名 ipa，可在 Actions 的 Artifacts 下载。
+
+### 在 Xcode 里装真机 / 上架
+
+打开 `DSWatermark.xcodeproj` → Target → Signing & Capabilities → 选自己的 Team（免费账号 7 天有效）→ 选设备运行。
+上架 App Store：用 `APPSTORE` 编译条件 + 自己的 Distribution 证书 Archive → Distribute App → App Store Connect。
+
+---
+
+## 项目结构
 
 ```
 DSWatermark/
-├── DSWatermark.xcodeproj/project.pbxproj   手写好的完整工程，双击即开
+├── DSWatermark.xcodeproj/         手写完整工程（gen_pbxproj.js 生成）
 ├── DSWatermark/
-│   ├── DSWatermarkApp.swift      入口 + 深浅色
-│   ├── RootView.swift            自定义玻璃 TabBar
-│   ├── HomeView.swift            主页：输入 / 解析 / 记录 / 预览播放
-│   ├── ResultCard.swift          结果卡片：保存视频、封面、复制、分享、多线路
-│   ├── SettingsView.swift        设置页 + 关于弹窗 + 密钥弹窗
-│   ├── DouyinAPI.swift           接口调用，容错解析，分享文案抽链接
-│   ├── MediaSaver.swift          下载 → 相册（PHPhotoLibrary）
-│   ├── CoverImage.swift          带 Referer 的封面加载与缓存
-│   ├── Components.swift          玻璃卡片、渐变按钮、Toast、分享面板
-│   ├── Theme.swift               配色与背景光晕
-│   ├── Models.swift              模型 / 历史记录 / ToastCenter
-│   ├── Info.plist                相册权限、ATS、QQ 唤起白名单
-│   └── Assets.xcassets           1024 图标（脚本生成）、强调色
-├── tools/make_icon.js            重新生成图标
-├── tools/gen_pbxproj.js          重新生成工程文件（加了 .swift 就跑一次）
-├── project.yml                   XcodeGen 写法（可选）
-├── build.sh                      一条命令出未签名 IPA
-└── .github/workflows/build-ipa.yml  push 即出 IPA 的 CI
+│   ├── DSWatermarkApp.swift       入口、深浅色、语言环境、字体注册
+│   ├── RootView.swift             主页/工具/记录/设置 容器 + 液态玻璃 TabBar + 下载 HUD
+│   ├── HomeView.swift             抖音视频解析 / 直播拉流 / 预览 / 诊断
+│   ├── ResultCard.swift           结果卡片（保存 / 复制 / 分享 / 多线路）
+│   ├── DouyinAPI.swift            抖音主备接口、分享文案抽链接
+│   ├── LiveAPI.swift              直播拉流接口
+│   ├── PlatformAPI.swift          视频号 / 汽水音乐 / 网易云 统一解析（AnyMediaAPI）
+│   ├── PlatformTools.swift        三个平台解析工具页
+│   ├── MusicPlayer.swift          Apple Music 风格播放器（MusicPlayerSheet / MusicProgressBar）
+│   ├── ToolsTab.swift             工具列表、收藏、搜索、ToolHostView
+│   ├── ToolViews.swift            各工具界面
+│   ├── ToolOps.swift              图片 / 二维码 / 视频压缩等本地处理
+│   ├── HistoryTab.swift           历史记录 + 详情页
+│   ├── HistoryView.swift          主页解析记录
+│   ├── SettingsView.swift         设置 / 关于 / 语言切换弹窗 / 协议
+│   ├── LaunchView.swift           开屏 / 协议门槛 / 协议正文
+│   ├── Localization.swift         中/英/维 翻译表、LanguageStore、AppFont（Uyfonts11）
+│   ├── StoreConfig.swift          APPSTORE 编译宏开关
+│   ├── Components.swift           GlassCard、渐变按钮、Toast、appNavigationTitle
+│   ├── Theme.swift                配色、蓝色背景
+│   ├── CoverImage.swift           带 Referer 的封面缓存加载 + http→https 升级
+│   ├── MediaSaver.swift           下载 → 相册
+│   ├── Downloader.swift           进度下载器
+│   ├── Models.swift               历史记录 / 工具使用统计 / ToastCenter / DownloadHub
+│   ├── TipView.swift              赞赏页 / QRImageLoader
+│   ├── Info.plist                 相册权限、UIAppFonts、出口合规
+│   ├── Resources/
+│   │   ├── Uyfonts11.ttf          维吾尔语全局字体（537 KB）
+│   │   └── PrivacyInfo.xcprivacy  隐私清单
+│   └── Assets.xcassets            1024 图标（RGB 无 alpha）
+├── tools/
+│   ├── gen_pbxproj.js             扫描 .swift 与 Resources 重新生成工程并升级版本号
+│   ├── import_font.js             把 DSH-Go/Uyfonts11.ttf 复制进 Resources
+│   ├── make_icon.js               生成 1024 图标（无 alpha PNG）
+│   ├── pack_kit.js                打包工程快照 zip
+│   ├── dsh_iterate.js             通过 GitHub API 推送并轮询构建
+│   ├── dsh_fetch_ipa.js           下载最新 CI 产物 ipa
+│   └── ...
+├── build.sh                       一条命令出未签名 ipa（dev / store 双模式）
+└── .github/workflows/
+    ├── build-ipa.yml              完整功能版 CI
+    └── build-appstore.yml         App Store 审核版 CI
 ```
 
-## 出 IPA 的三条路
+---
 
-### A. 有 Mac（最快）
+## 第三方接口说明
 
-```bash
-cd DSWatermark
-chmod +x build.sh
-./build.sh
-# 产物：DSWatermark-unsigned.ipa
-```
-
-脚本做了：`xcodebuild -target DSWatermark -configuration Release -sdk iphoneos -arch arm64 CODE_SIGNING_ALLOWED=NO` → 组装 `Payload/` → zip 成 ipa。
-
-### B. 没有 Mac：GitHub Actions 免费出包
-
-1. 把 `DSWatermark` 整个目录推到一个 GitHub 仓库（`.github/workflows/build-ipa.yml` 已在里面）
-2. Actions 里跑 `build-ipa`，或用 `workflow_dispatch` 手动触发
-3. 跑完在 Artifacts 下载 `DSWatermark-unsigned-ipa` → 里面就是 `DSWatermark-unsigned.ipa`
-
-macOS runner 自带 Xcode，不需要账号、不需要证书，产物是未签名的。
-
-### C. 有 Apple 开发者账号 / 想在 Xcode 里跑真机
-
-打开 `DSWatermark.xcodeproj` → Target → Signing & Capabilities → 勾 Automatically manage signing、选自己的 Team（免费账号也行，7 天有效）→ 选设备 Run。
-免费账号想长期用，用下面的侧载工具重签即可。
-
-## 安装未签名 IPA
-
-| 方式 | 说明 |
+| 用途 | 地址 |
 | --- | --- |
-| Sideloadly（Win/Mac） | 拖入 ipa，填 Apple ID，签完直接装，免费账号 7 天 |
-| AltStore / SideStore | 手机端自签，7 天自动续签 |
-| TrollStore | iOS 14.0–17.0 特定版本，装上即永久签名 |
-| 企业签名 / 自签工具 | 用你自己的 p12 + mobileprovision：`codesign -f -s "证书名" --entitlements ent.plist Payload/DSWatermark.app` |
+| 抖音无水印解析（主） | `https://api.qsy.ink/api/douyin` |
+| 抖音无水印解析（备） | `https://pan.hlywlkjj.cn/sph/index.php?dy=<链接>` |
+| 直播拉流 | `https://pan.hlywlkjj.cn/sph/index.php?live=<链接或 room_id>` |
+| 视频号 / 汽水音乐 / 网易云音乐解析 | 同上一个接口（`AnyMediaAPI` 统一解析） |
 
-## 免费账号注意事项
+解析类功能依赖第三方接口，接口字段与可用性可能随时变化；图片 / 视频 / 二维码 / 文本类工具全部在本机离线完成。
 
-- 免费签名 7 天过期，重签一次即可，App 内数据（历史记录）会保留
-- 相册写入权限首次保存时会弹窗，拒绝过就到「设置 → 去水印 → 照片」里打开
+---
 
-## 改东西的入口
+## 免责声明
 
-- 换接口 / 增加平台：`DouyinAPI.swift` 里 `parse(text:key:base:)`
-- 调 UI 配色：`Theme.swift` 的 `accent` / `accent2`
-- 加新的设置项：`SettingsView.swift` 里 `section { ... }` 加一条 `row(...)` 或 `toggleRow(...)`
-- 加了新的 `.swift` 文件后跑 `node tools/gen_pbxproj.js` 重新生成工程
+本项目仅用于个人学习、研究与备份自己拥有权利的内容。请勿用于侵犯他人著作权、肖像权、隐私权或其他合法权益的行为，不得用于商业转售、批量抓取或任何违法用途。因使用本项目产生的全部法律责任由使用者自行承担。
 
-## 网页版
+## License
 
-`../web/index.html`：同一套接口的纯前端版本，Safari 打开 → 分享 → 添加到主屏幕，等于一个不用签名的 App。适合先验证接口，或在没装 App 的设备上用。
+MIT
