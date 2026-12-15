@@ -465,6 +465,8 @@ struct HistoryDetailView: View {
     @State private var videoURL: String?
     @State private var streams: [String] = []
     @State private var showMusic = false
+    @State private var autoPlayAfterResolve = false
+    @State private var coverURL: String?
     @State private var isLoading = false
     @State private var isSaving = false
     @State private var previewURL: URL?
@@ -556,7 +558,7 @@ struct HistoryDetailView: View {
             }
             .fullScreenCover(isPresented: $showMusic) {
                 MusicPlayerSheet(title: item.title,
-                                 coverURL: item.cover,
+                                 coverURL: coverURL ?? item.cover,
                                  tracks: musicTracks,
                                  startIndex: 0)
             }
@@ -565,6 +567,7 @@ struct HistoryDetailView: View {
         .onAppear {
             videoURL = item.videoURL
             streams = item.streamURLs ?? []
+            coverURL = item.cover
         }
     }
 
@@ -586,6 +589,7 @@ struct HistoryDetailView: View {
                 ActionChip(title: L("播放"), systemImage: "play.fill",
                            tint: Color(red: 0.55, green: 0.36, blue: 0.96)) {
                     if musicTracks.isEmpty {
+                        autoPlayAfterResolve = true
                         resolveMusic()
                     } else {
                         showMusic = true
@@ -628,7 +632,14 @@ struct HistoryDetailView: View {
                     isLoading = false
                     streams = parsed.videos.map { $0.url }
                     videoURL = streams.first
+                    if let cover = parsed.cover {
+                        coverURL = cover
+                    }
                     toast.show("已拿到 \(streams.count) 条音源")
+                    if autoPlayAfterResolve && !streams.isEmpty {
+                        autoPlayAfterResolve = false
+                        showMusic = true
+                    }
                 }
             } catch {
                 await MainActor.run {

@@ -27,8 +27,9 @@ enum QRImageLoader {
     static let cache = NSCache<NSString, UIImage>()
 
     static func load(_ urlString: String, maxPixel: CGFloat = 2400) async -> UIImage? {
-        guard let url = URL(string: urlString) else { return nil }
-        if let hit = cache.object(forKey: urlString as NSString) { return hit }
+        let safeString = securedURLString(urlString)
+        guard let url = URL(string: safeString) else { return nil }
+        if let hit = cache.object(forKey: safeString as NSString) { return hit }
 
         var request = URLRequest(url: url)
         request.timeoutInterval = 30
@@ -53,7 +54,7 @@ enum QRImageLoader {
             image = UIImage(data: data)
         }
 
-        if let image { cache.setObject(image, forKey: urlString as NSString) }
+        if let image { cache.setObject(image, forKey: safeString as NSString) }
         return image
     }
 }

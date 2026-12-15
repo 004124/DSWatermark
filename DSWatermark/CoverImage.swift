@@ -1,3 +1,14 @@
+import Foundation
+
+/// ATS 默认禁止明文 HTTP：把 http:// 统一升级成 https://（网易云封面等接口会返回 http 链接）
+func securedURLString(_ raw: String) -> String {
+    let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    if trimmed.lowercased().hasPrefix("http://") {
+        return "https://" + trimmed.dropFirst("http://".count)
+    }
+    return trimmed
+}
+
 import SwiftUI
 import UIKit
 import ImageIO
@@ -7,8 +18,9 @@ final class CoverCache {
 
     /// 下载 + 降采样（JPEG/HEIC 都走 CGImageSource），避免整张大图解码卡滚动
     static func load(_ urlString: String, maxPixel: CGFloat = 640) async -> UIImage? {
-        if let cached = shared.object(forKey: urlString as NSString) { return cached }
-        guard let url = URL(string: urlString) else { return nil }
+        let safeString = securedURLString(urlString)
+        if let cached = shared.object(forKey: safeString as NSString) { return cached }
+        guard let url = URL(string: safeString) else { return nil }
 
         var request = URLRequest(url: url)
         request.timeoutInterval = 30
@@ -33,7 +45,7 @@ final class CoverCache {
         }
 
         if let image {
-            shared.setObject(image, forKey: urlString as NSString)
+            shared.setObject(image, forKey: safeString as NSString)
         }
         return image
     }

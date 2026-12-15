@@ -159,7 +159,7 @@ enum AnyMediaAPI {
 
         let title = findString(root, keys: titleKeys, wantURL: false, preferredURL: false) ?? platform.shortTitle + "内容"
         let author = findString(root, keys: authorKeys, wantURL: false, preferredURL: false)
-        let cover = findString(root, keys: coverKeys, wantURL: true, preferredURL: true)
+        let cover = findString(root, keys: coverKeys, wantURL: true, preferredURL: true).map(securedURLString)
         let vid = findString(root, keys: idKeys, wantURL: false, preferredURL: false)
 
         // 媒体地址：任意 http 字符串，排除封面和图片扩展名
@@ -222,9 +222,10 @@ enum AnyMediaAPI {
                 || lk.contains("版权") || lk.contains("音质")
             if skipKey { return }
 
-            if !seen.contains(s) {
-                seen.insert(s)
-                acc.append(s)
+            let safe = securedURLString(s)
+            if !seen.contains(safe) {
+                seen.insert(safe)
+                acc.append(safe)
             }
         }
     }
