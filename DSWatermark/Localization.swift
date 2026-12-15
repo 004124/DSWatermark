@@ -470,34 +470,29 @@ private let ugTable: [String: String] = [
 
 /// 全局字体：维吾尔语使用内置 Uyfonts11.ttf，其余使用系统字体
 enum AppFont {
-    static var resolvedName: String?
+    /// 直接从字体文件创建的 CGFont。
+    /// 注意：该字体内部 PostScript 名是 SFProDisplay-Semibold（基于 SF Pro Display 加了维吾尔语字形），
+    /// 用 UIFont(name:) 容易被系统同名字体顶掉，所以这里走 CGFont -> CTFont 桥接。
+    private static var cgFont: CGFont?
 
-    /// 启动时调用：注册 bundle 里的字体并解析出 PostScript 名称
     static func registerFonts() {
         guard let url = Bundle.main.url(forResource: "Uyfonts11", withExtension: "ttf") else { return }
         CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
-
-        guard let provider = CGDataProvider(url: url as CFURL),
-              let cgFont = CGFont(provider) else { return }
-        if let full = cgFont.fullName as String?, !full.isEmpty {
-            resolvedName = full
+        if let provider = CGDataProvider(url: url as CFURL), let font = CGFont(provider) {
+            cgFont = font
         }
     }
 
-    private static var customFontAvailable: Bool {
-        guard LanguageStore.isUyghur else { return false }
-        if let name = resolvedName, UIFont(name: name, size: 12) != nil { return true }
-        if UIFont(name: "Uyfonts11", size: 12) != nil {
-            resolvedName = "Uyfonts11"
-            return true
-        }
-        return false
+    private static func customUIFont(size: CGFloat) -> UIFont? {
+        guard LanguageStore.isUyghur, let cgFont else { return nil }
+        let ctFont = CTFontCreateWithGraphicsFont(cgFont, size, nil, nil)
+        let uiFont: UIFont = unsafeBitCast(ctFont, to: UIFont.self)
+        return uiFont
     }
 
     static func s(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
-        if customFontAvailable, let name = resolvedName {
-            let font = UIFont(name: name, size: size) ?? UIFont.systemFont(ofSize: size)
-            return Font(font)
+        if let uiFont = customUIFont(size: size) {
+            return Font(uiFont)
         }
         return .system(size: size, weight: weight, design: design)
     }
