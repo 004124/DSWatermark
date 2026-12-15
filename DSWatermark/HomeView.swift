@@ -427,7 +427,7 @@ struct PlayerSheet: View {
                         .ignoresSafeArea()
                 }
             }
-            .navigationTitle(isAudio ? "音频预览" : "预览")
+            .appNavigationTitle(isAudio ? L("音频预览") : L("预览"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -435,6 +435,7 @@ struct PlayerSheet: View {
                         player.pause()
                         dismiss()
                     }
+                    .font(AppFont.s(size: 15, weight: .semibold))
                     .foregroundStyle(.white)
                 }
             }
@@ -485,11 +486,12 @@ struct DiagSheet: View {
                     .padding(18)
                 }
             }
-            .navigationTitle(L("解析诊断"))
+            .appNavigationTitle(L("解析诊断"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(L("关闭")) { dismiss() }
+                        .font(AppFont.s(size: 15, weight: .semibold))
                         .foregroundStyle(DSTheme.systemBlue)
                 }
             }

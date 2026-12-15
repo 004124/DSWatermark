@@ -36,7 +36,7 @@ struct HistorySheet: View {
                     }
                 }
             }
-            .navigationTitle(L("解析记录"))
+            .appNavigationTitle(L("解析记录"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -46,12 +46,13 @@ struct HistorySheet: View {
                             items = []
                             toast.show(L("解析记录已清空"))
                         }
+                        .font(AppFont.s(size: 15, weight: .medium))
                         .foregroundStyle(Color.red)
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(L("完成")) { dismiss() }
-                        .fontWeight(.semibold)
+                        .font(AppFont.s(size: 15, weight: .semibold))
                         .foregroundStyle(DSTheme.systemBlue)
                 }
             }

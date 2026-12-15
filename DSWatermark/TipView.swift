@@ -124,11 +124,12 @@ struct TipSheet: View {
                     .padding(.bottom, 28)
                 }
             }
-            .navigationTitle(L("赞赏作者"))
+            .appNavigationTitle(L("赞赏作者"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(L("关闭")) { dismiss() }
+                        .font(AppFont.s(size: 15, weight: .semibold))
                         .foregroundStyle(DSTheme.systemBlue)
                 }
             }

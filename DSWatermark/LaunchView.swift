@@ -260,11 +260,12 @@ struct TermsDocView: View {
                         .padding(18)
                 }
             }
-            .navigationTitle(L("用户协议与隐私政策"))
+            .appNavigationTitle(L("用户协议与隐私政策"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(L("关闭")) { dismiss() }
+                        .font(AppFont.s(size: 15, weight: .semibold))
                         .foregroundStyle(DSTheme.systemBlue)
                 }
             }

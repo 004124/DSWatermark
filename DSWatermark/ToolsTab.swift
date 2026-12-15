@@ -424,12 +424,13 @@ struct ToolHostView: View {
                     PlatformToolView(platform: .netease)
                 }
             }
-            .navigationTitle(kind.title)
+            .appNavigationTitle(kind.title)
             .navigationBarTitleDisplayMode(.inline)
             .onAppear { ToolUsageStore.record(kind) }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(L("关闭")) { dismiss() }
+                        .font(AppFont.s(size: 15, weight: .semibold))
                         .foregroundStyle(DSTheme.systemBlue)
                 }
             }

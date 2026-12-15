@@ -534,11 +534,12 @@ struct HistoryDetailView: View {
                     .padding(.bottom, 40)
                 }
             }
-            .navigationTitle(item.isLive ? "直播记录" : (item.isMusic ? "音乐记录" : "记录详情"))
+            .appNavigationTitle(item.isLive ? L("直播记录") : (item.isMusic ? L("音乐记录") : L("记录详情")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(L("关闭")) { dismiss() }
+                        .font(AppFont.s(size: 15, weight: .semibold))
                         .foregroundStyle(DSTheme.systemBlue)
                 }
             }

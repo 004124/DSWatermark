@@ -56,12 +56,14 @@ struct SettingsView: View {
                             }
                             Spacer(minLength: 8)
                         }
-                        Picker("优先接口", selection: $sourceMode) {
-                            Text(L("自动")).tag("auto")
-                            Text(L("主接口")).tag("primary")
-                            Text(L("备用接口")).tag("backup")
-                        }
-                        .pickerStyle(.segmented)
+                        ToolChipPicker(options: [
+                            ToolChip(id: 0, title: L("自动"), icon: "gearshape.2.fill", color: Color(red: 0.10, green: 0.47, blue: 0.95)),
+                            ToolChip(id: 1, title: L("主接口"), icon: "1.circle.fill", color: Color(red: 0.13, green: 0.72, blue: 0.45)),
+                            ToolChip(id: 2, title: L("备用接口"), icon: "2.circle.fill", color: Color(red: 0.95, green: 0.55, blue: 0.15))
+                        ], selection: Binding(
+                            get: { ["auto": 0, "primary": 1, "backup": 2][sourceMode] ?? 0 },
+                            set: { sourceMode = ["auto", "primary", "backup"][$0] }
+                        ))
                     }
                     .padding(.vertical, 4)
                     divider
@@ -103,12 +105,14 @@ struct SettingsView: View {
                                 .foregroundStyle(Color.primary.opacity(0.9))
                             Spacer(minLength: 8)
                         }
-                        Picker("显示模式", selection: $appearance) {
-                            Text(L("浅色")).tag("light")
-                            Text(L("深色")).tag("dark")
-                            Text(L("跟随系统")).tag("system")
-                        }
-                        .pickerStyle(.segmented)
+                        ToolChipPicker(options: [
+                            ToolChip(id: 0, title: L("浅色"), icon: "sun.max.fill", color: Color(red: 0.95, green: 0.55, blue: 0.15)),
+                            ToolChip(id: 1, title: L("深色"), icon: "moon.fill", color: Color(red: 0.36, green: 0.40, blue: 0.90)),
+                            ToolChip(id: 2, title: L("跟随系统"), icon: "gearshape.fill", color: Color(red: 0.10, green: 0.47, blue: 0.95))
+                        ], selection: Binding(
+                            get: { ["light": 0, "dark": 1, "system": 2][appearance] ?? 2 },
+                            set: { appearance = ["light", "dark", "system"][$0] }
+                        ))
                     }
                     .padding(.vertical, 4)
                 }
@@ -152,6 +156,17 @@ struct SettingsView: View {
             .padding(.top, 6)
             .padding(.bottom, 130)
         }
+        .overlay {
+            if showLanguageAlert, let target = pendingLanguage {
+                LanguageSwitchDialog(target: target,
+                                     onCancel: { pendingLanguage = nil; showLanguageAlert = false },
+                                     onConfirm: {
+                                         showLanguageAlert = false
+                                         applyLanguageSwitch()
+                                     })
+                .zIndex(99)
+            }
+        }
         .scrollDismissesKeyboard(.interactively)
         .onAppear {
             if historyCount == 0 {
@@ -166,14 +181,6 @@ struct SettingsView: View {
         }
         .fullScreenCover(isPresented: $showTip) {
             TipSheet()
-        }
-        .alert(L("切换语言"), isPresented: $showLanguageAlert) {
-            Button(L("取消"), role: .cancel) { pendingLanguage = nil }
-            Button(L("切换")) { applyLanguageSwitch() }
-        } message: {
-            if let target = pendingLanguage {
-                Text(switchMessage(target))
-            }
         }
         .fullScreenCover(isPresented: $showHistory) {
             HistorySheet()
@@ -266,17 +273,6 @@ struct SettingsView: View {
                 .tint(DSTheme.systemBlue)
         }
         .padding(.vertical, 8)
-    }
-
-    private func switchMessage(_ target: AppLanguage) -> String {
-        switch target {
-        case .zh:
-            return "确定要把界面语言切换为简体中文吗？切换后界面会重新加载。"
-        case .en:
-            return "Switch the interface language to English? The app will reload."
-        case .ug:
-            return "ئۇيغۇرچە ئەپ تىلىگە ئالماشتۇرامسىز؟ ئالماشتۇرغاندىن كېيىن ئەپ قايتا يۈكلىنىدۇ."
-        }
     }
 
     private func applyLanguageSwitch() {
@@ -437,5 +433,89 @@ struct KeySheet: View {
             .padding(.top, 30)
         }
         .toastHost()
+    }
+}
+
+
+/// 语言切换确认弹窗（自绘，使用 AppFont，支持维吾尔语自定义字体与 RTL）
+struct LanguageSwitchDialog: View {
+    let target: AppLanguage
+    let onCancel: () -> Void
+    let onConfirm: () -> Void
+
+    private var message: String {
+        switch target {
+        case .zh:
+            return "确定要把界面语言切换为简体中文吗？切换后界面会重新加载。"
+        case .en:
+            return "Switch the interface language to English? The app will reload."
+        case .ug:
+            return "ئۇيغۇرچە ئەپ تىلىگە ئالماشتۇرامسىز؟ ئالماشتۇرغاندىن كېيىن ئەپ قايتا يۈكلىنىدۇ."
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.45)
+                .ignoresSafeArea()
+                .onTapGesture { onCancel() }
+
+            VStack(spacing: 14) {
+                Text(target == .zh ? "切换语言" : (target == .ug ? "تىل ئالماشتۇرۇش" : "Change Language"))
+                    .font(AppFont.s(size: 17, weight: .semibold))
+                    .foregroundStyle(Color.primary)
+
+                Text(message)
+                    .font(AppFont.s(size: 13.5))
+                    .foregroundStyle(Color.primary.opacity(0.68))
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                HStack(spacing: 10) {
+                    Button {
+                        onCancel()
+                    } label: {
+                        Text(target == .zh ? "取消" : (target == .ug ? "بىكار قىلىش" : "Cancel"))
+                            .font(AppFont.s(size: 15, weight: .medium))
+                            .foregroundStyle(Color.primary.opacity(0.78))
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 44)
+                            .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        onConfirm()
+                    } label: {
+                        Text(target == .zh ? "切换" : (target == .ug ? "ئالماشتۇرۇش" : "Switch"))
+                            .font(AppFont.s(size: 15, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 44)
+                            .background(DSTheme.systemBlue, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.top, 2)
+            }
+            .padding(20)
+            .frame(maxWidth: 300)
+            .background(
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .fill(Color(uiColor: .systemBackground).opacity(0.86))
+                    }
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)
+                    }
+            )
+            .shadow(color: Color.black.opacity(0.32), radius: 30, x: 0, y: 12)
+            .padding(.horizontal, 30)
+        }
+        .transition(.opacity)
     }
 }

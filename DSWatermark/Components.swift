@@ -209,3 +209,21 @@ struct AppMark: View {
             .shadow(color: DSTheme.systemBlue.opacity(0.28), radius: size * 0.22, x: 0, y: size * 0.10)
     }
 }
+
+
+extension View {
+    /// 自绘导航栏标题：系统 navigationTitle 用的是 UIKit 字体，维吾尔语自定义字体不生效
+    func appNavigationTitle(_ title: String) -> some View {
+        self
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(title)
+                        .font(AppFont.s(size: 17, weight: .semibold))
+                        .foregroundStyle(Color.primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
+    }
+}
