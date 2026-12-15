@@ -9,6 +9,7 @@ struct SettingsView: View {
     @AppStorage("autoClipboard") private var autoClipboard = true
     @AppStorage("autoSave") private var autoSave = false
     @AppStorage("appearance") private var appearance = "system"
+    @AppStorage("appLang") private var appLang = "zh"
     @AppStorage("sourceMode") private var sourceMode = "auto"
     @AppStorage("liveBase") private var liveBase = LiveAPI.defaultBase
 
@@ -29,101 +30,112 @@ struct SettingsView: View {
             LazyVStack(spacing: 14) {
                 profileHeader
 
-                section(title: "解析设置") {
+                section(title: L("解析设置")) {
                     toggleRow(icon: "doc.on.clipboard.fill", tint: DSTheme.systemBlue,
-                              title: "自动读取剪贴板", subtitle: "进主页自动填入抖音链接",
+                              title: L("自动读取剪贴板"), subtitle: L("进主页自动填入抖音链接"),
                               value: $autoClipboard)
                     divider
                     toggleRow(icon: "arrow.down.to.line.circle.fill", tint: DSTheme.systemBlue,
-                              title: "解析后自动保存", subtitle: "自动把无水印视频存进相册",
+                              title: L("解析后自动保存"), subtitle: L("自动把无水印视频存进相册"),
                               value: $autoSave)
                 }
 
-                section(title: "解析线路") {
+                section(title: L("解析线路")) {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(spacing: 12) {
                             iconBadge("arrow.triangle.branch", DSTheme.systemBlue)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("优先接口")
-                                    .font(.system(size: 15, weight: .medium))
+                                Text(L("优先接口"))
+                                    .font(AppFont.s(size: 15, weight: .medium))
                                     .foregroundStyle(Color.primary.opacity(0.9))
-                                Text("自动 = 主接口失败后切备用")
-                                    .font(.system(size: 11))
+                                Text(L("自动 = 主接口失败后切备用"))
+                                    .font(AppFont.s(size: 11))
                                     .foregroundStyle(Color.primary.opacity(0.50))
                             }
                             Spacer(minLength: 8)
                         }
                         Picker("优先接口", selection: $sourceMode) {
-                            Text("自动").tag("auto")
-                            Text("主接口").tag("primary")
-                            Text("备用接口").tag("backup")
+                            Text(L("自动")).tag("auto")
+                            Text(L("主接口")).tag("primary")
+                            Text(L("备用接口")).tag("backup")
                         }
                         .pickerStyle(.segmented)
                     }
                     .padding(.vertical, 4)
                     divider
                     row(icon: "externaldrive.connected.to.line.below", tint: DSTheme.systemBlue,
-                        title: "备用接口", detail: "") {
+                        title: L("备用接口"), detail: "") {
                         UIPasteboard.general.string = DouyinAPI.backupBase
-                        toast.show("备用接口地址已复制")
+                        toast.show(L("备用接口地址已复制"))
                     }
                     divider
                     row(icon: "dot.radiowaves.left.and.right", tint: DSTheme.systemBlue,
-                        title: "直播接口", detail: "") {
+                        title: L("直播接口"), detail: "") {
                         UIPasteboard.general.string = liveBase
-                        toast.show("直播接口地址已复制")
+                        toast.show(L("直播接口地址已复制"))
                     }
                 }
 
-                section(title: "外观") {
+                section(title: L("语言")) {
+                    ToolChipPicker(options: [
+                        ToolChip(id: 0, title: "简体中文", icon: "globe", color: DSTheme.systemBlue),
+                        ToolChip(id: 1, title: "English", icon: "globe", color: Color(red: 0.13, green: 0.72, blue: 0.45)),
+                        ToolChip(id: 2, title: "ئۇيغۇرچە", icon: "globe", color: Color(red: 0.55, green: 0.36, blue: 0.96))
+                    ], selection: Binding(
+                        get: { AppLanguage.allCases.firstIndex(of: AppLanguage(rawValue: appLang) ?? .zh) ?? 0 },
+                        set: { AppLanguage.set(AppLanguage.allCases[$0]) }
+                    ))
+                }
+
+                section(title: L("外观")) {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(spacing: 12) {
                             iconBadge("circle.lefthalf.filled", DSTheme.systemBlue)
-                            Text("显示模式")
-                                .font(.system(size: 15, weight: .medium))
+                            Text(L("显示模式"))
+                                .font(AppFont.s(size: 15, weight: .medium))
                                 .foregroundStyle(Color.primary.opacity(0.9))
                             Spacer(minLength: 8)
                         }
                         Picker("显示模式", selection: $appearance) {
-                            Text("浅色").tag("light")
-                            Text("深色").tag("dark")
-                            Text("跟随系统").tag("system")
+                            Text(L("浅色")).tag("light")
+                            Text(L("深色")).tag("dark")
+                            Text(L("跟随系统")).tag("system")
                         }
                         .pickerStyle(.segmented)
                     }
                     .padding(.vertical, 4)
                 }
 
-                section(title: "通用") {
+                section(title: L("通用")) {
                     row(icon: "clock.arrow.circlepath", tint: DSTheme.systemBlue,
-                        title: "解析记录", detail: "\(historyCount) 条") {
+                        title: L("解析记录"), detail: "\(historyCount) 条") {
                         showHistory = true
                     }
                     divider
                     row(icon: "arrow.counterclockwise.circle.fill", tint: DSTheme.systemBlue,
-                        title: "重置所有设置", detail: "") {
+                        title: L("重置所有设置"), detail: "") {
                         resetAll()
                     }
                 }
 
-                section(title: "关于") {
-                    row(icon: "info.circle.fill", tint: DSTheme.systemBlue, title: "关于软件",
+                section(title: L("关于")) {
+                    row(icon: "info.circle.fill", tint: DSTheme.systemBlue, title: L("关于软件"),
                         detail: version) {
                         showAbout = true
                     }
                     divider
-                    row(icon: "person.2.fill", tint: DSTheme.systemBlue, title: "开发者",
+                    row(icon: "person.2.fill", tint: DSTheme.systemBlue, title: L("开发者"),
                         detail: "Greasy") {
                         openDeveloper()
                     }
                     divider
                     row(icon: "heart.fill", tint: Color(red: 0.95, green: 0.30, blue: 0.42),
-                        title: "赞赏作者", detail: "为爱发电") {
+                        title: L("赞赏作者"), detail: L("为爱发电")) {
                         showTip = true
                     }
                     divider
                     row(icon: "doc.text.fill", tint: DSTheme.systemBlue,
-                        title: "用户协议与隐私", detail: "") {
+                        title: L("用户协议与隐私"), detail: "") {
                         showTerms = true
                     }
                 }
@@ -161,7 +173,7 @@ struct SettingsView: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Greasy Tool")
-                        .font(.system(size: 18, weight: .heavy))
+                        .font(AppFont.s(size: 18, weight: .heavy))
                         .foregroundStyle(Color.primary)
                 }
                 Spacer(minLength: 0)
@@ -172,7 +184,7 @@ struct SettingsView: View {
     private func section<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 7) {
             Text(title)
-                .font(.system(size: 12, weight: .semibold))
+                .font(AppFont.s(size: 12, weight: .semibold))
                 .foregroundStyle(Color.primary.opacity(0.53))
                 .padding(.leading, 8)
             GlassCard(padding: 12, corner: 20, style: .solid, shadow: false) {
@@ -190,7 +202,7 @@ struct SettingsView: View {
 
     private func iconBadge(_ name: String, _ tint: Color) -> some View {
         Image(systemName: name)
-            .font(.system(size: 14, weight: .semibold))
+            .font(AppFont.s(size: 14, weight: .semibold))
             .foregroundStyle(tint)
             .frame(width: 30, height: 30)
             .background(tint.opacity(0.16), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
@@ -202,17 +214,17 @@ struct SettingsView: View {
             HStack(spacing: 12) {
                 iconBadge(icon, tint)
                 Text(title)
-                    .font(.system(size: 15, weight: .medium))
+                    .font(AppFont.s(size: 15, weight: .medium))
                     .foregroundStyle(Color.primary.opacity(0.9))
                 Spacer(minLength: 8)
                 if !detail.isEmpty {
                     Text(detail)
-                        .font(.system(size: 13))
+                        .font(AppFont.s(size: 13))
                         .foregroundStyle(Color.primary.opacity(0.55))
                         .lineLimit(1)
                 }
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(AppFont.s(size: 11, weight: .bold))
                     .foregroundStyle(Color.primary.opacity(0.50))
             }
             .padding(.vertical, 10)
@@ -227,10 +239,10 @@ struct SettingsView: View {
             iconBadge(icon, tint)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 15, weight: .medium))
+                    .font(AppFont.s(size: 15, weight: .medium))
                     .foregroundStyle(Color.primary.opacity(0.9))
                 Text(subtitle)
-                    .font(.system(size: 11))
+                    .font(AppFont.s(size: 11))
                     .foregroundStyle(Color.primary.opacity(0.50))
             }
             Spacer(minLength: 8)
@@ -257,7 +269,7 @@ struct SettingsView: View {
             UIApplication.shared.open(url, options: [:]) { ok in
                 if !ok {
                     UIPasteboard.general.string = "1628818830"
-                    toast.show("没安装 QQ，QQ 号已复制：1628818830")
+                    toast.show(L("没安装 QQ，QQ 号已复制：1628818830"))
                 }
             }
         }
@@ -273,7 +285,7 @@ struct SettingsView: View {
         liveBase = LiveAPI.defaultBase
         HistoryStore.clear()
         historyCount = 0
-        toast.show("已恢复默认设置")
+        toast.show(L("已恢复默认设置"))
     }
 }
 
@@ -290,24 +302,24 @@ struct AboutSheet: View {
                         .padding(.top, 32)
 
                     Text("Greasy Tool")
-                        .font(.system(size: 22, weight: .heavy))
+                        .font(AppFont.s(size: 22, weight: .heavy))
                         .foregroundStyle(Color.primary)
                     Text("版本 \(version)")
-                        .font(.system(size: 12))
+                        .font(AppFont.s(size: 12))
                         .foregroundStyle(Color.primary.opacity(0.55))
 
                     GlassCard(padding: 16, corner: 22, style: .solid, shadow: false) {
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("软件说明")
-                                .font(.system(size: 13, weight: .semibold))
+                            Text(L("软件说明"))
+                                .font(AppFont.s(size: 13, weight: .semibold))
                                 .foregroundStyle(DSTheme.systemBlue)
-                            Text("粘贴抖音分享文案会自动识别链接，解析无水印视频与封面，支持保存相册、复制直链、系统分享；另支持直播间拉流地址提取（HLS / FLV / RTMP）。")
-                                .font(.system(size: 13))
+                            Text(L("粘贴抖音分享文案会自动识别链接，解析无水印视频与封面，支持保存相册、复制直链、系统分享；另支持直播间拉流地址提取（HLS / FLV / RTMP）。"))
+                                .font(AppFont.s(size: 13))
                                 .foregroundStyle(Color.primary.opacity(0.75))
                                 .fixedSize(horizontal: false, vertical: true)
                             Divider().overlay(Color.primary.opacity(0.08))
-                            Text("视频解析走主接口 + 备用接口双线路，解析服务由第三方提供。")
-                                .font(.system(size: 12))
+                            Text(L("视频解析走主接口 + 备用接口双线路，解析服务由第三方提供。"))
+                                .font(AppFont.s(size: 12))
                                 .foregroundStyle(Color.primary.opacity(0.55))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -317,8 +329,8 @@ struct AboutSheet: View {
                     Button {
                         dismiss()
                     } label: {
-                        Text("知道了")
-                            .font(.system(size: 16, weight: .bold))
+                        Text(L("知道了"))
+                            .font(AppFont.s(size: 16, weight: .bold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .frame(height: 52)
@@ -342,15 +354,15 @@ struct KeySheet: View {
         ZStack {
             AppBackground()
             VStack(alignment: .leading, spacing: 16) {
-                Text("接口密钥")
-                    .font(.system(size: 20, weight: .heavy))
+                Text(L("接口密钥"))
+                    .font(AppFont.s(size: 20, weight: .heavy))
                     .foregroundStyle(Color.primary)
-                Text("默认 DYYY 为公共测试密钥，失效可换成自己的。")
-                    .font(.system(size: 12))
+                Text(L("默认 DYYY 为公共测试密钥，失效可换成自己的。"))
+                    .font(AppFont.s(size: 12))
                     .foregroundStyle(Color.primary.opacity(0.55))
 
                 TextField("DYYY", text: $key)
-                    .font(.system(size: 16, design: .monospaced))
+                    .font(AppFont.s(size: 16, design: .monospaced))
                     .foregroundStyle(Color.primary)
                     .padding(14)
                     .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -365,8 +377,8 @@ struct KeySheet: View {
                     Button {
                         dismiss()
                     } label: {
-                        Text("取消")
-                            .font(.system(size: 16, weight: .semibold))
+                        Text(L("取消"))
+                            .font(AppFont.s(size: 16, weight: .semibold))
                             .foregroundStyle(Color.primary.opacity(0.7))
                             .frame(maxWidth: .infinity)
                             .frame(height: 50)
@@ -378,8 +390,8 @@ struct KeySheet: View {
                         onSave()
                         dismiss()
                     } label: {
-                        Text("保存")
-                            .font(.system(size: 16, weight: .bold))
+                        Text(L("保存"))
+                            .font(AppFont.s(size: 16, weight: .bold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .frame(height: 50)

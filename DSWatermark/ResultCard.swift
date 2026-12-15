@@ -28,7 +28,7 @@ struct ResultCard: View {
                                 onPreview(url)
                             } label: {
                                 Image(systemName: "play.fill")
-                                    .font(.system(size: 15, weight: .bold))
+                                    .font(AppFont.s(size: 15, weight: .bold))
                                     .foregroundStyle(Color.white)
                                     .frame(width: 34, height: 34)
                                     .background(Color.black.opacity(0.45), in: Circle())
@@ -40,7 +40,7 @@ struct ResultCard: View {
 
                     VStack(alignment: .leading, spacing: 8) {
                         Text(result.title)
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(AppFont.s(size: 15, weight: .semibold))
                             .foregroundStyle(Color.primary.opacity(0.92))
                             .lineLimit(3)
                             .fixedSize(horizontal: false, vertical: true)
@@ -55,7 +55,7 @@ struct ResultCard: View {
 
                         if let vid = result.vid {
                             Text("ID \(vid)")
-                                .font(.system(size: 10, design: .monospaced))
+                                .font(AppFont.s(size: 10, design: .monospaced))
                                 .foregroundStyle(Color.primary.opacity(0.3))
                                 .lineLimit(1)
                         }
@@ -67,34 +67,34 @@ struct ResultCard: View {
                 if let best = result.best, let url = primaryURL {
                     VStack(spacing: 10) {
                         HStack(spacing: 10) {
-                            ActionChip(title: "保存视频",
+                            ActionChip(title: L("保存视频"),
                                        systemImage: "arrow.down.to.line",
                                        tint: Color(red: 0.10, green: 0.47, blue: 0.95),
                                        busy: busyID == best.id.uuidString) {
                                 onSaveVideo(best)
                             }
-                            ActionChip(title: "保存封面",
+                            ActionChip(title: L("保存封面"),
                                        systemImage: "photo",
                                        tint: Color(red: 0.13, green: 0.72, blue: 0.45),
                                        busy: busyID == "cover") {
                                 if let cover = result.cover { onSaveCover(cover) }
                             }
-                            ActionChip(title: "复制文案", systemImage: "text.quote",
+                            ActionChip(title: L("复制文案"), systemImage: "text.quote",
                                        tint: Color(red: 0.95, green: 0.55, blue: 0.15)) {
                                 onCopy(result.title)
                             }
                         }
                         HStack(spacing: 10) {
-                            ActionChip(title: "复制直链", systemImage: "link",
+                            ActionChip(title: L("复制直链"), systemImage: "link",
                                        tint: Color(red: 0.00, green: 0.62, blue: 0.72)) {
                                 onCopy(best.url)
                             }
-                            ActionChip(title: "分享", systemImage: "square.and.arrow.up",
+                            ActionChip(title: L("分享"), systemImage: "square.and.arrow.up",
                                        tint: Color(red: 0.55, green: 0.36, blue: 0.96)) {
                                 onShare(url)
                             }
                             if let cover = result.cover {
-                                ActionChip(title: "复制封面链", systemImage: "photo.on.rectangle",
+                                ActionChip(title: L("复制封面链"), systemImage: "photo.on.rectangle",
                                            tint: Color(red: 0.92, green: 0.42, blue: 0.62)) {
                                     onCopy(cover)
                                 }
@@ -103,10 +103,10 @@ struct ResultCard: View {
                     }
                 } else if result.isImagePost {
                     HStack(spacing: 10) {
-                        ActionChip(title: "保存首图", systemImage: "photo", tint: DSTheme.systemBlue) {
+                        ActionChip(title: L("保存首图"), systemImage: "photo", tint: DSTheme.systemBlue) {
                             if let first = result.images.first { onSaveCover(first) }
                         }
-                        ActionChip(title: "复制图片链接", systemImage: "doc.on.doc") {
+                        ActionChip(title: L("复制图片链接"), systemImage: "doc.on.doc") {
                             onCopy(result.images.joined(separator: "\n"))
                         }
                     }
@@ -122,9 +122,9 @@ struct ResultCard: View {
                             HStack(spacing: 5) {
                                 Text(showAllLines ? "收起其他线路" : "查看全部 \(result.videos.count) 条线路")
                                 Image(systemName: showAllLines ? "chevron.up" : "chevron.down")
-                                    .font(.system(size: 10, weight: .bold))
+                                    .font(AppFont.s(size: 10, weight: .bold))
                             }
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(AppFont.s(size: 12, weight: .semibold))
                             .foregroundStyle(Color.primary.opacity(0.55))
                         }
                         .buttonStyle(.plain)
@@ -134,16 +134,16 @@ struct ResultCard: View {
                                 ForEach(Array(result.videos.enumerated()), id: \.element.id) { index, item in
                                     HStack(spacing: 10) {
                                         Text("\(index + 1)")
-                                            .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                            .font(AppFont.s(size: 11, weight: .bold, design: .monospaced))
                                             .foregroundStyle(DSTheme.systemBlue)
                                             .frame(width: 22, height: 22)
                                             .background(Color.primary.opacity(0.08), in: Circle())
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text(item.quality)
-                                                .font(.system(size: 12, weight: .semibold))
+                                                .font(AppFont.s(size: 12, weight: .semibold))
                                                 .foregroundStyle(Color.primary.opacity(0.85))
                                             Text(item.sizeText)
-                                                .font(.system(size: 10))
+                                                .font(AppFont.s(size: 10))
                                                 .foregroundStyle(Color.primary.opacity(0.50))
                                         }
                                         Spacer(minLength: 0)
@@ -155,7 +155,7 @@ struct ResultCard: View {
                                                     ProgressView().tint(.white)
                                                 } else {
                                                     Image(systemName: "arrow.down.circle")
-                                                        .font(.system(size: 18))
+                                                        .font(AppFont.s(size: 18))
                                                 }
                                             }
                                             .foregroundStyle(Color.primary.opacity(0.8))
@@ -170,8 +170,8 @@ struct ResultCard: View {
                                     }
                                 }
 
-                                Text("长按某条线路可复制解析直链")
-                                    .font(.system(size: 10.5))
+                                Text(L("长按某条线路可复制解析直链"))
+                                    .font(AppFont.s(size: 10.5))
                                     .foregroundStyle(Color.primary.opacity(0.35))
                             }
                             .padding(.top, 2)
@@ -190,8 +190,8 @@ struct Pill: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: icon).font(.system(size: 9, weight: .bold))
-            Text(text).font(.system(size: 10, weight: .semibold))
+            Image(systemName: icon).font(AppFont.s(size: 9, weight: .bold))
+            Text(text).font(AppFont.s(size: 10, weight: .semibold))
         }
         .foregroundStyle(Color.primary.opacity(0.7))
         .padding(.horizontal, 8)

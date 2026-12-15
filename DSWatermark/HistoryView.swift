@@ -15,13 +15,13 @@ struct HistorySheet: View {
                 if items.isEmpty {
                     VStack(spacing: 12) {
                         Image(systemName: "clock.arrow.circlepath")
-                            .font(.system(size: 34, weight: .light))
+                            .font(AppFont.s(size: 34, weight: .light))
                             .foregroundStyle(Color.primary.opacity(0.25))
-                        Text("还没有解析记录")
-                            .font(.system(size: 14, weight: .medium))
+                        Text(L("还没有解析记录"))
+                            .font(AppFont.s(size: 14, weight: .medium))
                             .foregroundStyle(Color.primary.opacity(0.45))
-                        Text("回主页解析一条视频就会出现在这里")
-                            .font(.system(size: 11))
+                        Text(L("回主页解析一条视频就会出现在这里"))
+                            .font(AppFont.s(size: 11))
                             .foregroundStyle(Color.primary.opacity(0.3))
                     }
                 } else {
@@ -36,21 +36,21 @@ struct HistorySheet: View {
                     }
                 }
             }
-            .navigationTitle("解析记录")
+            .navigationTitle(L("解析记录"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     if !items.isEmpty {
-                        Button("清空") {
+                        Button(L("清空")) {
                             HistoryStore.clear()
                             items = []
-                            toast.show("解析记录已清空")
+                            toast.show(L("解析记录已清空"))
                         }
                         .foregroundStyle(Color.red)
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("完成") { dismiss() }
+                    Button(L("完成")) { dismiss() }
                         .fontWeight(.semibold)
                         .foregroundStyle(DSTheme.systemBlue)
                 }
@@ -67,15 +67,15 @@ struct HistorySheet: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(item.title)
-                    .font(.system(size: 13.5, weight: .medium))
+                    .font(AppFont.s(size: 13.5, weight: .medium))
                     .foregroundStyle(Color.primary.opacity(0.9))
                     .lineLimit(2)
                 HStack(spacing: 6) {
                     Text(item.date.formatted(date: .numeric, time: .shortened))
-                        .font(.system(size: 10.5))
+                        .font(AppFont.s(size: 10.5))
                         .foregroundStyle(Color.primary.opacity(0.35))
                     Text(shortLink(item.link))
-                        .font(.system(size: 10.5, design: .monospaced))
+                        .font(AppFont.s(size: 10.5, design: .monospaced))
                         .foregroundStyle(DSTheme.systemBlue.opacity(0.9))
                         .lineLimit(1)
                 }
@@ -85,10 +85,10 @@ struct HistorySheet: View {
 
             Button {
                 UIPasteboard.general.string = item.link
-                toast.show("链接已复制")
+                toast.show(L("链接已复制"))
             } label: {
                 Image(systemName: "doc.on.doc.fill")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(AppFont.s(size: 14, weight: .semibold))
                     .foregroundStyle(DSTheme.systemBlue)
                     .frame(width: 34, height: 34)
                     .background(DSTheme.systemBlue.opacity(0.14), in: Circle())
@@ -99,10 +99,10 @@ struct HistorySheet: View {
                 withAnimation(.easeOut(duration: 0.2)) {
                     items = HistoryStore.remove(at: item.link)
                 }
-                toast.show("已删除这条记录")
+                toast.show(L("已删除这条记录"))
             } label: {
                 Image(systemName: "trash.fill")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(AppFont.s(size: 13, weight: .semibold))
                     .foregroundStyle(Color.red)
                     .frame(width: 34, height: 34)
                     .background(Color.red.opacity(0.14), in: Circle())

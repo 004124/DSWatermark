@@ -49,7 +49,7 @@ struct PlatformToolView: View {
 
                 Label(platform.isMusic ? "支持歌曲链接或整段分享文案，解析后可在线试听" : "粘贴视频号分享链接或整段分享文案",
                       systemImage: "info.circle")
-                    .font(.system(size: 11))
+                    .font(AppFont.s(size: 11))
                     .foregroundStyle(Color.primary.opacity(0.4))
             }
             .padding(.horizontal, platformToolPadding)
@@ -79,7 +79,7 @@ struct PlatformToolView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Label(platform.shortTitle + "链接", systemImage: platform.icon)
-                        .font(.system(size: 12.5, weight: .semibold))
+                        .font(AppFont.s(size: 12.5, weight: .semibold))
                         .foregroundStyle(platform.color)
                     Spacer()
                     Button {
@@ -87,9 +87,9 @@ struct PlatformToolView: View {
                     } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "doc.on.clipboard.fill")
-                            Text("粘贴")
+                            Text(L("粘贴"))
                         }
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(AppFont.s(size: 12, weight: .semibold))
                         .foregroundStyle(DSTheme.systemBlue)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
@@ -102,7 +102,7 @@ struct PlatformToolView: View {
                 }
 
                 TextField(platform.placeholder, text: $text, axis: .vertical)
-                    .font(.system(size: 14.5))
+                    .font(AppFont.s(size: 14.5))
                     .foregroundStyle(Color.primary)
                     .lineLimit(2...5)
                     .textInputAutocapitalization(.never)
@@ -114,22 +114,22 @@ struct PlatformToolView: View {
     private func failureBar(_ d: ParseDiagnostics) -> some View {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 13))
+                .font(AppFont.s(size: 13))
                 .foregroundStyle(platform.color)
             VStack(alignment: .leading, spacing: 2) {
-                Text("这次没解析出来")
-                    .font(.system(size: 12.5, weight: .semibold))
+                Text(L("这次没解析出来"))
+                    .font(AppFont.s(size: 12.5, weight: .semibold))
                     .foregroundStyle(Color.primary.opacity(0.8))
                 Text("HTTP \(d.httpStatus) · 点右边看接口原始返回")
-                    .font(.system(size: 11))
+                    .font(AppFont.s(size: 11))
                     .foregroundStyle(Color.primary.opacity(0.45))
             }
             Spacer(minLength: 6)
             Button {
                 showDiag = true
             } label: {
-                Text("诊断")
-                    .font(.system(size: 12, weight: .bold))
+                Text(L("诊断"))
+                    .font(AppFont.s(size: 12, weight: .bold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 7)
@@ -155,7 +155,7 @@ struct PlatformToolView: View {
 
                     VStack(alignment: .leading, spacing: 6) {
                         Text(result.title)
-                            .font(.system(size: 14.5, weight: .semibold))
+                            .font(AppFont.s(size: 14.5, weight: .semibold))
                             .foregroundStyle(Color.primary.opacity(0.92))
                             .lineLimit(4)
                             .fixedSize(horizontal: false, vertical: true)
@@ -171,7 +171,7 @@ struct PlatformToolView: View {
                 if let first = result.best {
                     VStack(spacing: 10) {
                         HStack(spacing: 10) {
-                            ActionChip(title: "播放", systemImage: "play.fill", tint: DSTheme.systemBlue) {
+                            ActionChip(title: L("播放"), systemImage: "play.fill", tint: DSTheme.systemBlue) {
                                 if let url = URL(string: first.url) {
                                     if platform.isMusic {
                                         musicRequest = MusicRequest(title: result.title,
@@ -182,12 +182,12 @@ struct PlatformToolView: View {
                                     }
                                 }
                             }
-                            ActionChip(title: "复制直链", systemImage: "link",
+                            ActionChip(title: L("复制直链"), systemImage: "link",
                                        tint: Color(red: 0.00, green: 0.62, blue: 0.72)) {
                                 UIPasteboard.general.string = first.url
-                                toast.show("直链已复制")
+                                toast.show(L("直链已复制"))
                             }
-                            ActionChip(title: "分享", systemImage: "square.and.arrow.up",
+                            ActionChip(title: L("分享"), systemImage: "square.and.arrow.up",
                                        tint: Color(red: 0.55, green: 0.36, blue: 0.96)) {
                                 if let url = URL(string: first.url) { shareURL = url }
                             }
@@ -195,14 +195,14 @@ struct PlatformToolView: View {
 
                         HStack(spacing: 10) {
                             if !platform.isMusic {
-                                ActionChip(title: "保存视频", systemImage: "arrow.down.to.line",
+                                ActionChip(title: L("保存视频"), systemImage: "arrow.down.to.line",
                                            tint: Color(red: 0.10, green: 0.47, blue: 0.95),
                                            busy: savingId == first.id.uuidString) {
                                     saveVideo(first)
                                 }
                             }
                             if result.cover != nil {
-                                ActionChip(title: "保存封面", systemImage: "photo",
+                                ActionChip(title: L("保存封面"), systemImage: "photo",
                                            tint: Color(red: 0.13, green: 0.72, blue: 0.45),
                                            busy: savingId == "cover") {
                                     saveCover(result.cover ?? "")
@@ -214,7 +214,7 @@ struct PlatformToolView: View {
 
                 if result.videos.count > 1 {
                     Label("共 \(result.videos.count) 条地址，长按任意一条可复制直链", systemImage: "hand.tap")
-                        .font(.system(size: 10.5))
+                        .font(AppFont.s(size: 10.5))
                         .foregroundStyle(Color.primary.opacity(0.4))
                 }
             }
@@ -223,18 +223,18 @@ struct PlatformToolView: View {
 
     private func paste() {
         guard let clip = UIPasteboard.general.string, !clip.isEmpty else {
-            toast.show("剪贴板是空的")
+            toast.show(L("剪贴板是空的"))
             return
         }
         let link = DouyinAPI.extractLink(from: clip) ?? clip
         text = link
-        toast.show("已粘贴")
+        toast.show(L("已粘贴"))
     }
 
     private func parse() {
         let raw = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !raw.isEmpty else {
-            toast.show("先粘贴分享链接")
+            toast.show(L("先粘贴分享链接"))
             return
         }
         let link = DouyinAPI.extractLink(from: raw) ?? raw
@@ -284,7 +284,7 @@ struct PlatformToolView: View {
                 await MainActor.run {
                     savingId = nil
                     download.finish("已保存到相册")
-                    toast.show("视频已保存到相册")
+                    toast.show(L("视频已保存到相册"))
                 }
             } catch {
                 await MainActor.run {
@@ -304,7 +304,7 @@ struct PlatformToolView: View {
                 try await MediaSaver.saveImage(from: urlString)
                 await MainActor.run {
                     savingId = nil
-                    toast.show("封面已保存到相册")
+                    toast.show(L("封面已保存到相册"))
                 }
             } catch {
                 await MainActor.run {

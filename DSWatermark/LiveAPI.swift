@@ -159,10 +159,10 @@ enum LiveAPI {
 
     private static func nameForPlainURL(_ url: String) -> String {
         let l = url.lowercased()
-        if l.contains(".flv") { return "FLV 拉流" }
-        if l.contains(".m3u8") { return "HLS 拉流" }
-        if l.contains("rtmp") { return "RTMP 拉流" }
-        return "拉流地址"
+        if l.contains(".flv") { return L("FLV 拉流") }
+        if l.contains(".m3u8") { return L("HLS 拉流") }
+        if l.contains("rtmp") { return L("RTMP 拉流") }
+        return L("拉流地址")
     }
 
     private static func plainURLs(in text: String) -> [String] {

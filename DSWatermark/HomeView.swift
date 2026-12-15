@@ -35,13 +35,13 @@ struct HomeView: View {
                     videoSection
                 } else {
                     LiveSection()
-                    Text("直播拉流地址有时效，提取后请尽快播放或下载")
-                        .font(.system(size: 11))
+                    Text(L("直播拉流地址有时效，提取后请尽快播放或下载"))
+                        .font(AppFont.s(size: 11))
                         .foregroundStyle(Color.primary.opacity(0.50))
                 }
 
                 Text(mode == .video ? "当前支持抖音 · 视频解析主备双线路" : "直播支持 HLS / FLV / RTMP")
-                    .font(.system(size: 11))
+                    .font(AppFont.s(size: 11))
                     .foregroundStyle(Color.primary.opacity(0.50))
                     .padding(.top, 4)
             }
@@ -84,7 +84,7 @@ struct HomeView: View {
                            onSaveCover: saveCover,
                            onCopy: { value in
                                UIPasteboard.general.string = value
-                               toast.show("已复制到剪贴板")
+                               toast.show(L("已复制到剪贴板"))
                            },
                            onShare: { url in
                                shareItems = [url]
@@ -104,10 +104,10 @@ struct HomeView: View {
                 AppMark(size: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Greasy Tool")
-                        .font(.system(size: 26, weight: .heavy))
+                        .font(AppFont.s(size: 26, weight: .heavy))
                         .foregroundStyle(Color.primary)
-                    Text("无水印视频 · 直播拉流 · 一条链接搞定")
-                        .font(.system(size: 12))
+                    Text(L("无水印视频 · 直播拉流 · 一条链接搞定"))
+                        .font(AppFont.s(size: 12))
                         .foregroundStyle(Color.primary.opacity(0.55))
                 }
                 Spacer(minLength: 0)
@@ -125,9 +125,9 @@ struct HomeView: View {
                 } label: {
                     HStack(spacing: 5) {
                         Image(systemName: item.icon)
-                            .font(.system(size: 12, weight: .bold))
+                            .font(AppFont.s(size: 12, weight: .bold))
                         Text(item.title)
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(AppFont.s(size: 13, weight: .semibold))
                     }
                     .foregroundStyle(mode == item ? DSTheme.systemBlue : Color.primary.opacity(0.55))
                     .frame(maxWidth: .infinity)
@@ -150,22 +150,22 @@ struct HomeView: View {
     private func failureBar(_ d: ParseDiagnostics) -> some View {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 13))
+                .font(AppFont.s(size: 13))
                 .foregroundStyle(DSTheme.systemBlue)
             VStack(alignment: .leading, spacing: 2) {
-                Text("这次没解析出来")
-                    .font(.system(size: 12.5, weight: .semibold))
+                Text(L("这次没解析出来"))
+                    .font(AppFont.s(size: 12.5, weight: .semibold))
                     .foregroundStyle(Color.primary.opacity(0.8))
                 Text("HTTP \(d.httpStatus) · 点右边看接口原始返回")
-                    .font(.system(size: 11))
+                    .font(AppFont.s(size: 11))
                     .foregroundStyle(Color.primary.opacity(0.4))
             }
             Spacer(minLength: 6)
             Button {
                 showDiag = true
             } label: {
-                Text("诊断")
-                    .font(.system(size: 12, weight: .bold))
+                Text(L("诊断"))
+                    .font(AppFont.s(size: 12, weight: .bold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 7)
@@ -187,8 +187,8 @@ struct HomeView: View {
         GlassCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Label("视频链接", systemImage: "link")
-                        .font(.system(size: 13, weight: .semibold))
+                    Label(L("视频链接"), systemImage: "link")
+                        .font(AppFont.s(size: 13, weight: .semibold))
                         .foregroundStyle(Color.primary.opacity(0.7))
                     Spacer()
                     Button {
@@ -196,9 +196,9 @@ struct HomeView: View {
                     } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "doc.on.clipboard.fill")
-                            Text("粘贴")
+                            Text(L("粘贴"))
                         }
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(AppFont.s(size: 12, weight: .semibold))
                         .foregroundStyle(DSTheme.systemBlue)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
@@ -219,7 +219,7 @@ struct HomeView: View {
                 }
 
                 TextField("https://v.douyin.com/…", text: $text, axis: .vertical)
-                    .font(.system(size: 15))
+                    .font(AppFont.s(size: 15))
                     .foregroundStyle(Color.primary)
                     .lineLimit(2...5)
                     .textInputAutocapitalization(.never)
@@ -234,15 +234,15 @@ struct HomeView: View {
         GlassCard(padding: 14, corner: 22, style: .solid, shadow: false) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Label("最近解析", systemImage: "clock.arrow.circlepath")
-                        .font(.system(size: 13, weight: .semibold))
+                    Label(L("最近解析"), systemImage: "clock.arrow.circlepath")
+                        .font(AppFont.s(size: 13, weight: .semibold))
                         .foregroundStyle(Color.primary.opacity(0.7))
                     Spacer()
-                    Button("清空") {
+                    Button(L("清空")) {
                         HistoryStore.clear()
                         withAnimation { history = [] }
                     }
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(AppFont.s(size: 12, weight: .semibold))
                     .foregroundStyle(Color.primary.opacity(0.55))
                 }
 
@@ -256,13 +256,13 @@ struct HomeView: View {
                                 .frame(width: 44, height: 44)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(item.title)
-                                    .font(.system(size: 13, weight: .medium))
+                                    .font(AppFont.s(size: 13, weight: .medium))
                                     .foregroundStyle(Color.primary.opacity(0.85))
                                     .lineLimit(1)
                             }
                             Spacer(minLength: 0)
                             Image(systemName: "arrow.up.right")
-                                .font(.system(size: 11, weight: .bold))
+                                .font(AppFont.s(size: 11, weight: .bold))
                                 .foregroundStyle(Color.primary.opacity(0.3))
                         }
                         .padding(.vertical, 4)
@@ -277,17 +277,17 @@ struct HomeView: View {
         guard force || (autoClipboard && text.isEmpty && result == nil) else { return }
         guard let clip = UIPasteboard.general.string,
               let link = DouyinAPI.extractLink(from: clip) else {
-            if force { toast.show("剪贴板里没有找到链接") }
+            if force { toast.show(L("剪贴板里没有找到链接")) }
             return
         }
         text = link
-        if force { toast.show("已粘贴链接") }
+        if force { toast.show(L("已粘贴链接")) }
     }
 
     private func parse() {
         let input = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !input.isEmpty else {
-            toast.show("先粘贴一条抖音分享链接")
+            toast.show(L("先粘贴一条抖音分享链接"))
             return
         }
         hideKeyboard()
@@ -329,12 +329,12 @@ struct HomeView: View {
                 let file = try await MediaSaver.downloadWithProgress(item.url) { value in
                     download.update(value)
                 }
-                download.update(0.99, detail: "写入相册…")
+                download.update(0.99, detail: L("写入相册…"))
                 try await MediaSaver.saveVideoFile(file)
                 await MainActor.run {
                     busyID = nil
                     download.finish("已保存到相册")
-                    toast.show("视频已保存到相册")
+                    toast.show(L("视频已保存到相册"))
                 }
             } catch {
                 await MainActor.run {
@@ -353,7 +353,7 @@ struct HomeView: View {
                 try await MediaSaver.saveImage(from: urlString)
                 await MainActor.run {
                     busyID = nil
-                    toast.show("封面已保存到相册")
+                    toast.show(L("封面已保存到相册"))
                 }
             } catch {
                 await MainActor.run {
@@ -399,13 +399,13 @@ struct PlayerSheet: View {
                 if isAudio {
                     VStack(spacing: 22) {
                         Image(systemName: "music.note")
-                            .font(.system(size: 46, weight: .semibold))
+                            .font(AppFont.s(size: 46, weight: .semibold))
                             .foregroundStyle(.white)
                             .frame(width: 120, height: 120)
                             .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
 
-                        Text("音频预览")
-                            .font(.system(size: 14, weight: .medium))
+                        Text(L("音频预览"))
+                            .font(AppFont.s(size: 14, weight: .medium))
                             .foregroundStyle(.white.opacity(0.65))
 
                         Button {
@@ -417,7 +417,7 @@ struct PlayerSheet: View {
                             isPlaying.toggle()
                         } label: {
                             Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                                .font(.system(size: 62))
+                                .font(AppFont.s(size: 62))
                                 .foregroundStyle(.white)
                         }
                         .buttonStyle(.plain)
@@ -431,7 +431,7 @@ struct PlayerSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("关闭") {
+                    Button(L("关闭")) {
                         player.pause()
                         dismiss()
                     }
@@ -452,8 +452,8 @@ enum HomeMode: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .video: return "视频解析"
-        case .live: return "直播拉流"
+        case .video: return L("视频解析")
+        case .live: return L("直播拉流")
         }
     }
 
@@ -485,11 +485,11 @@ struct DiagSheet: View {
                     .padding(18)
                 }
             }
-            .navigationTitle("解析诊断")
+            .navigationTitle(L("解析诊断"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("关闭") { dismiss() }
+                    Button(L("关闭")) { dismiss() }
                         .foregroundStyle(DSTheme.systemBlue)
                 }
             }
@@ -499,10 +499,10 @@ struct DiagSheet: View {
     private func block(_ title: String, _ body: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.system(size: 11, weight: .semibold))
+                .font(AppFont.s(size: 11, weight: .semibold))
                 .foregroundStyle(DSTheme.systemBlue)
             Text(body)
-                .font(.system(size: 11.5, design: .monospaced))
+                .font(AppFont.s(size: 11.5, design: .monospaced))
                 .foregroundStyle(Color.primary.opacity(0.75))
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)

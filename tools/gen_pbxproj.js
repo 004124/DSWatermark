@@ -8,11 +8,16 @@ const srcDir = path.join(root, 'DSWatermark');
 const projDir = path.join(root, 'DSWatermark.xcodeproj');
 
 const swiftFiles = fs.readdirSync(srcDir).filter(f => f.endsWith('.swift')).sort();
+const resDir = path.join(srcDir, 'Resources');
+const resFiles = fs.existsSync(resDir) ? fs.readdirSync(resDir).filter(f => !f.startsWith('.')).sort() : [];
 let counter = 0;
 const nid = () => (++counter).toString(16).toUpperCase().padStart(24, '0');
 
 const ids = {};
 swiftFiles.forEach(f => { ids[f] = { ref: nid(), build: nid() }; });
+const resIds = {};
+resFiles.forEach(f => { resIds[f] = { ref: nid(), build: nid() }; });
+
 const assetRef = nid(), assetBuild = nid(), plistRef = nid(), productRef = nid();
 const grpRoot = nid(), grpSrc = nid(), grpProducts = nid();
 const targetId = nid(), projectId = nid();
@@ -36,6 +41,10 @@ const srcChildren = swiftFiles
   .concat([`\t\t\t\t${assetRef} /* Assets.xcassets */,`, `\t\t\t\t${plistRef} /* Info.plist */,`])
   .join('\n');
 
+const resBuild = resFiles.map(f => '\t\t' + resIds[f].build + ' /* ' + f + ' in Resources */ = {isa = PBXBuildFile; fileRef = ' + resIds[f].ref + ' /* ' + f + ' */; };').join('\n');
+const resRefs = resFiles.map(f => '\t\t' + resIds[f].ref + ' /* ' + f + ' */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/' + f + '; sourceTree = "<group>"; };').join('\n');
+const resChildren = resFiles.map(f => '\t\t\t\t' + resIds[f].ref + ' /* ' + f + ' */,').join('\n');
+const resPhase = resFiles.map(f => '\t\t\t\t' + resIds[f].build + ' /* ' + f + ' in Resources */,').join('\n');
 const pbx = `// !$*UTF8*$!
 {
 \tarchiveVersion = 1;
@@ -46,11 +55,13 @@ const pbx = `// !$*UTF8*$!
 
 /* Begin PBXBuildFile section */
 ${buildFiles}
+${resBuild}
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 \t\t${productRef} /* DSWatermark.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DSWatermark.app; sourceTree = BUILT_PRODUCTS_DIR; };
 ${swiftRefs}
+${resRefs}
 \t\t${assetRef} /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 \t\t${plistRef} /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -78,6 +89,7 @@ ${swiftRefs}
 \t\t\tisa = PBXGroup;
 \t\t\tchildren = (
 ${srcChildren}
+${resChildren}
 \t\t\t);
 \t\t\tpath = DSWatermark;
 \t\t\tsourceTree = "<group>";
@@ -150,6 +162,7 @@ ${srcChildren}
 \t\t\tbuildActionMask = 2147483647;
 \t\t\tfiles = (
 \t\t\t\t${assetBuild} /* Assets.xcassets in Resources */,
+${resPhase}
 \t\t\t);
 \t\t\trunOnlyForDeploymentPostprocessing = 0;
 \t\t};
@@ -224,7 +237,7 @@ ${sourceSection}
 \t\t\t\tASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 \t\t\t\tASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 \t\t\t\tCODE_SIGN_STYLE = Automatic;
-\t\t\t\tCURRENT_PROJECT_VERSION = 34;
+\t\t\t\tCURRENT_PROJECT_VERSION = 35;
 \t\t\t\tENABLE_PREVIEWS = YES;
 \t\t\t\tGENERATE_INFOPLIST_FILE = NO;
 \t\t\t\tINFOPLIST_FILE = DSWatermark/Info.plist;
@@ -233,7 +246,7 @@ ${sourceSection}
 \t\t\t\t\t"$(inherited)",
 \t\t\t\t\t"@executable_path/Frameworks",
 \t\t\t\t);
-\t\t\t\tMARKETING_VERSION = 1.24.0;
+\t\t\t\tMARKETING_VERSION = 1.25.0;
 \t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.dsh.nowatermark;
 \t\t\t\tPRODUCT_NAME = "$(TARGET_NAME)";
 \t\t\t\tSUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -249,7 +262,7 @@ ${sourceSection}
 \t\t\t\tASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 \t\t\t\tASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 \t\t\t\tCODE_SIGN_STYLE = Automatic;
-\t\t\t\tCURRENT_PROJECT_VERSION = 34;
+\t\t\t\tCURRENT_PROJECT_VERSION = 35;
 \t\t\t\tENABLE_PREVIEWS = YES;
 \t\t\t\tGENERATE_INFOPLIST_FILE = NO;
 \t\t\t\tINFOPLIST_FILE = DSWatermark/Info.plist;
@@ -258,7 +271,7 @@ ${sourceSection}
 \t\t\t\t\t"$(inherited)",
 \t\t\t\t\t"@executable_path/Frameworks",
 \t\t\t\t);
-\t\t\t\tMARKETING_VERSION = 1.24.0;
+\t\t\t\tMARKETING_VERSION = 1.25.0;
 \t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.dsh.nowatermark;
 \t\t\t\tPRODUCT_NAME = "$(TARGET_NAME)";
 \t\t\t\tSUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

@@ -98,8 +98,8 @@ struct SplashView: View {
                     .opacity(logoOpacity)
 
                 VStack(spacing: 8) {
-                    Text("轻而巧")
-                        .font(.system(size: 12, weight: .medium))
+                    Text(L("轻而巧"))
+                        .font(AppFont.s(size: 12, weight: .medium))
                         .tracking(3.2)
                         .foregroundStyle(Color.primary.opacity(0.42))
 
@@ -117,7 +117,7 @@ struct SplashView: View {
             VStack {
                 Spacer()
                 Text("Greasy Tool")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(AppFont.s(size: 13, weight: .semibold))
                     .tracking(1.0)
                     .foregroundStyle(Color.primary.opacity(0.35))
                     .padding(.bottom, 18)
@@ -141,10 +141,10 @@ struct SplashView: View {
 private func feature(_ icon: String, _ text: String) -> some View {
     HStack(spacing: 4) {
         Image(systemName: icon)
-            .font(.system(size: 10, weight: .semibold))
+            .font(AppFont.s(size: 10, weight: .semibold))
             .foregroundStyle(DSTheme.systemBlue)
         Text(text)
-            .font(.system(size: 11, weight: .medium))
+            .font(AppFont.s(size: 11, weight: .medium))
             .foregroundStyle(Color.primary.opacity(0.5))
     }
 }
@@ -170,17 +170,17 @@ struct TermsGateView: View {
             VStack(spacing: 16) {
                 VStack(spacing: 8) {
                     Image(systemName: "hand.raised.fill")
-                        .font(.system(size: 24, weight: .bold))
+                        .font(AppFont.s(size: 24, weight: .bold))
                         .foregroundStyle(.white)
                         .frame(width: 58, height: 58)
                         .background(DSTheme.systemBlue, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                         .shadow(color: DSTheme.systemBlue.opacity(0.25), radius: 12, y: 6)
 
-                    Text("用户协议与隐私政策")
-                        .font(.system(size: 19, weight: .heavy))
+                    Text(L("用户协议与隐私政策"))
+                        .font(AppFont.s(size: 19, weight: .heavy))
                         .foregroundStyle(Color.primary)
-                    Text("使用前请阅读并同意以下条款（条款已随新功能更新）")
-                        .font(.system(size: 12))
+                    Text(L("使用前请阅读并同意以下条款（条款已随新功能更新）"))
+                        .font(AppFont.s(size: 12))
                         .foregroundStyle(Color.primary.opacity(0.45))
                 }
                 .padding(.top, 18)
@@ -198,10 +198,10 @@ struct TermsGateView: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: confirmed ? "checkmark.square.fill" : "square")
-                            .font(.system(size: 17, weight: .semibold))
+                            .font(AppFont.s(size: 17, weight: .semibold))
                             .foregroundStyle(confirmed ? DSTheme.systemBlue : Color.primary.opacity(0.35))
-                        Text("我已阅读并同意《用户协议》与《隐私政策》")
-                            .font(.system(size: 12.5, weight: .medium))
+                        Text(L("我已阅读并同意《用户协议》与《隐私政策》"))
+                            .font(AppFont.s(size: 12.5, weight: .medium))
                             .foregroundStyle(Color.primary.opacity(0.8))
                         Spacer(minLength: 0)
                     }
@@ -211,8 +211,8 @@ struct TermsGateView: View {
 
                 HStack(spacing: 10) {
                     Button(action: onDecline) {
-                        Text("不同意")
-                            .font(.system(size: 16, weight: .semibold))
+                        Text(L("不同意"))
+                            .font(AppFont.s(size: 16, weight: .semibold))
                             .foregroundStyle(Color.primary.opacity(0.7))
                             .frame(maxWidth: .infinity)
                             .frame(height: 50)
@@ -224,8 +224,8 @@ struct TermsGateView: View {
                         guard confirmed else { return }
                         onAgree()
                     } label: {
-                        Text("同意并继续")
-                            .font(.system(size: 16, weight: .bold))
+                        Text(L("同意并继续"))
+                            .font(AppFont.s(size: 16, weight: .bold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .frame(height: 50)
@@ -236,8 +236,8 @@ struct TermsGateView: View {
                     .disabled(!confirmed)
                 }
 
-                Text("不同意将无法使用本软件，点击后自动退出")
-                    .font(.system(size: 10.5))
+                Text(L("不同意将无法使用本软件，点击后自动退出"))
+                    .font(AppFont.s(size: 10.5))
                     .foregroundStyle(Color.primary.opacity(0.32))
                     .padding(.bottom, 6)
             }
@@ -260,11 +260,11 @@ struct TermsDocView: View {
                         .padding(18)
                 }
             }
-            .navigationTitle("用户协议与隐私政策")
+            .navigationTitle(L("用户协议与隐私政策"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("关闭") { dismiss() }
+                    Button(L("关闭")) { dismiss() }
                         .foregroundStyle(DSTheme.systemBlue)
                 }
             }
@@ -275,29 +275,29 @@ struct TermsDocView: View {
 struct TermsContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            block(title: "一、服务说明",
+            block(title: L("一、服务说明"),
                   body: "Greasy Tool 是一款本地运行的视频与工具类应用，提供以下功能：\n\n1. 抖音视频无水印解析、封面下载、保存到相册、复制文案与直链；\n2. 抖音直播间拉流地址提取（HLS / FLV / RTMP），可复制与在线播放；\n3. 视频号、汽水音乐、网易云音乐解析（通过第三方接口），支持在线预览、音频播放器（模糊封面背景、进度条、上一首/下一首）；\n4. 本地工具箱：证件照制作与换底色、图片压缩 / 改尺寸 / 格式转换 / 裁剪 / 加水印 / 模糊 / 旋转翻转 / 扫描件滤镜 / 取色，二维码生成与识别，视频压缩，以及 Base64 编解码、时间戳转换、颜色转换、随机密码、人民币大写、字数统计、JSON 格式化、摩斯电码等文本工具；\n5. 解析历史记录（视频 / 直播 / 音乐 / 工具），支持多选删除与再次预览。\n\n其中解析类功能依赖第三方接口，本软件不对第三方接口的可用性、稳定性作任何承诺。")
 
-            block(title: "二、使用规范",
+            block(title: L("二、使用规范"),
                   body: "你承诺仅将解析结果用于个人学习、研究与备份自己拥有权利的作品。不得将本软件用于侵犯他人著作权、肖像权、隐私权或其他合法权益的行为，不得用于商业转售、批量抓取或任何违反法律法规的用途。因使用本软件产生的全部法律责任由使用者自行承担。")
 
-            block(title: "三、隐私与数据",
+            block(title: L("三、隐私与数据"),
                   body: "1. 本软件不收集、不上传你的个人信息，不申请通讯录、定位、麦克风、相机权限。\n\n2. 解析记录、工具使用统计（常用 / 最近使用）、设置项全部只保存在本机应用沙盒内，随卸载一并删除。\n\n3. 网络访问说明：\n· 使用解析功能时，你粘贴的分享链接会作为查询参数发送给你所选择的第三方接口（api.qsy.ink、pan.hlywlkjj.cn），用于换取视频、直播或音乐地址；\n· 打开赞赏页、加载赞赏码与支付平台图标时，会访问 ab.tizkornews.top 与支付平台图标地址；\n· 除此之外不会向任何服务器发送数据。\n\n4. 图片与视频类工具（压缩、裁剪、水印、换底色、二维码、视频压缩等）全部在你的设备本地离线处理，相关图片、视频不会上传。\n\n5. 权限使用：保存视频、封面、图片与二维码时申请「添加到相册」权限，仅在你主动点击保存时使用；从相册选择图片、视频使用系统选择器，不需要授予完整相册读取权限。\n\n6. 推送、定位、广告追踪：本软件不包含广告 SDK，不进行行为追踪，不发送推送。")
 
-            block(title: "四、内容与版权",
+            block(title: L("四、内容与版权"),
                   body: "软件内不提供、不分发任何视频、音乐内容。所有视频与音乐版权归原作者及版权方所有。你应尊重创作者权益，不得去除他人作品署名、不得二次传播他人作品。")
 
-            block(title: "五、第三方接口",
+            block(title: L("五、第三方接口"),
                   body: "解析结果由第三方接口返回，接口可能随时变更字段、限流或停止服务，由此导致的解析失败不视为软件缺陷。第三方接口的数据处理行为受其自身规则约束。")
 
-            block(title: "六、免责声明",
+            block(title: L("六、免责声明"),
                   body: "本软件按「现状」提供，不对因使用或无法使用本软件造成的任何直接或间接损失负责。使用本软件即表示你理解并接受上述全部条款。")
 
-            block(title: "七、协议变更",
+            block(title: L("七、协议变更"),
                   body: "本协议可能随版本更新调整（例如新增功能时同步更新条款），更新后会在启动时重新提示，需你再次阅读并同意后方可继续使用。拒绝接受变更后的条款可点击「不同意」，软件将退出。")
 
-            Text("协议版本 v2 · 最后更新：2026-12-15 · 对应软件版本 v1.24.0")
-                .font(.system(size: 11))
+            Text(L("协议版本 v2 · 最后更新：2026-12-15 · 对应软件版本 v1.24.0"))
+                .font(AppFont.s(size: 11))
                 .foregroundStyle(Color.primary.opacity(0.3))
                 .padding(.top, 4)
         }
@@ -307,10 +307,10 @@ struct TermsContent: View {
     private func block(title: String, body: String) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(title)
-                .font(.system(size: 13, weight: .semibold))
+                .font(AppFont.s(size: 13, weight: .semibold))
                 .foregroundStyle(DSTheme.systemBlue)
             Text(body)
-                .font(.system(size: 12))
+                .font(AppFont.s(size: 12))
                 .lineSpacing(3)
                 .foregroundStyle(Color.primary.opacity(0.7))
                 .fixedSize(horizontal: false, vertical: true)

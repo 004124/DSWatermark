@@ -62,13 +62,13 @@ struct HistoryTabView: View {
                 } else if filtered.isEmpty {
                     VStack(spacing: 8) {
                         Image(systemName: emptyIcon)
-                            .font(.system(size: 34, weight: .light))
+                            .font(AppFont.s(size: 34, weight: .light))
                             .foregroundStyle(Color.primary.opacity(0.2))
                         Text(emptyTitle)
-                            .font(.system(size: 13, weight: .medium))
+                            .font(AppFont.s(size: 13, weight: .medium))
                             .foregroundStyle(Color.primary.opacity(0.45))
                         Text(emptyHint)
-                            .font(.system(size: 11))
+                            .font(AppFont.s(size: 11))
                             .foregroundStyle(Color.primary.opacity(0.32))
                     }
                     .frame(maxWidth: .infinity)
@@ -106,23 +106,23 @@ struct HistoryTabView: View {
         .confirmationDialog("删除选中的 \(selected.count) 条记录？",
                             isPresented: $confirmDelete,
                             titleVisibility: .visible) {
-            Button("删除", role: .destructive) { deleteSelected() }
-            Button("取消", role: .cancel) {}
+            Button(L("删除"), role: .destructive) { deleteSelected() }
+            Button(L("取消"), role: .cancel) {}
         } message: {
-            Text("只删除本机的记录，不会影响已经保存到相册的文件。")
+            Text(L("只删除本机的记录，不会影响已经保存到相册的文件。"))
         }
     }
 
     private var header: some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("历史记录")
-                    .font(.system(size: 26, weight: .heavy))
+                Text(L("历史记录"))
+                    .font(AppFont.s(size: 26, weight: .heavy))
                     .foregroundStyle(Color.primary)
                 Text(items.isEmpty
                      ? "解析过的视频、直播和音乐会出现在这里"
                      : "视频 \(videoCount) · 直播 \(liveCount) · 音乐 \(musicCount) · 点一下看详情")
-                    .font(.system(size: 12))
+                    .font(AppFont.s(size: 12))
                     .foregroundStyle(Color.primary.opacity(0.45))
             }
             Spacer(minLength: 0)
@@ -135,7 +135,7 @@ struct HistoryTabView: View {
                     }
                 } label: {
                     Text(editing ? "完成" : "编辑")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(AppFont.s(size: 13, weight: .semibold))
                         .foregroundStyle(DSTheme.systemBlue)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 7)
@@ -164,7 +164,7 @@ struct HistoryTabView: View {
                             Image(systemName: allSelected ? "checkmark.circle.fill" : "circle")
                             Text(allSelected ? "取消全选" : "全选")
                         }
-                        .font(.system(size: 12.5, weight: .semibold))
+                        .font(AppFont.s(size: 12.5, weight: .semibold))
                         .foregroundStyle(DSTheme.systemBlue)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
@@ -182,7 +182,7 @@ struct HistoryTabView: View {
                             Image(systemName: "trash.fill")
                             Text("删除\(selected.isEmpty ? "" : " (\(selected.count))")")
                         }
-                        .font(.system(size: 12.5, weight: .semibold))
+                        .font(AppFont.s(size: 12.5, weight: .semibold))
                         .foregroundStyle(selected.isEmpty ? Color.primary.opacity(0.3) : Color.red)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
@@ -205,30 +205,30 @@ struct HistoryTabView: View {
 
     private var emptyTitle: String {
         switch filter {
-        case 0: return "还没有视频解析记录"
-        case 1: return "还没有直播拉流记录"
-        default: return "还没有音乐解析记录"
+        case 0: return L("还没有视频解析记录")
+        case 1: return L("还没有直播拉流记录")
+        default: return L("还没有音乐解析记录")
         }
     }
 
     private var emptyHint: String {
         switch filter {
-        case 0: return "回主页解析一条视频"
-        case 1: return "到主页切到「直播拉流」提取一次"
-        default: return "工具里用网易云 / 汽水音乐解析一首歌"
+        case 0: return L("回主页解析一条视频")
+        case 1: return L("到主页切到「直播拉流」提取一次")
+        default: return L("工具里用网易云 / 汽水音乐解析一首歌")
         }
     }
 
     private var emptyState: some View {
         VStack(spacing: 12) {
             Image(systemName: "clock.arrow.circlepath")
-                .font(.system(size: 40, weight: .light))
+                .font(AppFont.s(size: 40, weight: .light))
                 .foregroundStyle(Color.primary.opacity(0.22))
-            Text("还没有任何记录")
-                .font(.system(size: 14, weight: .medium))
+            Text(L("还没有任何记录"))
+                .font(AppFont.s(size: 14, weight: .medium))
                 .foregroundStyle(Color.primary.opacity(0.5))
-            Text("主页解析视频或提取直播流后会出现在这里")
-                .font(.system(size: 11))
+            Text(L("主页解析视频或提取直播流后会出现在这里"))
+                .font(AppFont.s(size: 11))
                 .foregroundStyle(Color.primary.opacity(0.32))
         }
         .frame(maxWidth: .infinity)
@@ -252,13 +252,13 @@ struct HistoryTabView: View {
             if recentTools.isEmpty {
                 VStack(spacing: 8) {
                     Image(systemName: "wrench.and.screwdriver")
-                        .font(.system(size: 34, weight: .light))
+                        .font(AppFont.s(size: 34, weight: .light))
                         .foregroundStyle(Color.primary.opacity(0.2))
-                    Text("还没有使用过工具")
-                        .font(.system(size: 13, weight: .medium))
+                    Text(L("还没有使用过工具"))
+                        .font(AppFont.s(size: 13, weight: .medium))
                         .foregroundStyle(Color.primary.opacity(0.45))
-                    Text("去「工具」里随便用几个，这里会记下来")
-                        .font(.system(size: 11))
+                    Text(L("去「工具」里随便用几个，这里会记下来"))
+                        .font(AppFont.s(size: 11))
                         .foregroundStyle(Color.primary.opacity(0.32))
                 }
                 .frame(maxWidth: .infinity)
@@ -280,7 +280,7 @@ struct HistoryTabView: View {
 
     private func toolGroupTitle(_ text: String, icon: String, color: Color) -> some View {
         Label(text, systemImage: icon)
-            .font(.system(size: 12, weight: .semibold))
+            .font(AppFont.s(size: 12, weight: .semibold))
             .foregroundStyle(color)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 4)
@@ -295,17 +295,17 @@ struct HistoryTabView: View {
                     RoundedRectangle(cornerRadius: 11, style: .continuous)
                         .fill(tool.color.opacity(0.16))
                     Image(systemName: tool.icon)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(AppFont.s(size: 16, weight: .semibold))
                         .foregroundStyle(tool.color)
                 }
                 .frame(width: 40, height: 40)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(tool.title)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(AppFont.s(size: 14, weight: .semibold))
                         .foregroundStyle(Color.primary.opacity(0.9))
                     Text(tool.desc)
-                        .font(.system(size: 11))
+                        .font(AppFont.s(size: 11))
                         .foregroundStyle(Color.primary.opacity(0.4))
                 }
 
@@ -313,7 +313,7 @@ struct HistoryTabView: View {
 
                 if let badge {
                     Text(badge)
-                        .font(.system(size: 9.5, weight: .bold))
+                        .font(AppFont.s(size: 9.5, weight: .bold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3)
@@ -321,7 +321,7 @@ struct HistoryTabView: View {
                 }
 
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(AppFont.s(size: 11, weight: .bold))
                     .foregroundStyle(Color.primary.opacity(0.22))
             }
             .padding(10)
@@ -383,7 +383,7 @@ struct HistoryTabRow: View {
             HStack(spacing: 12) {
                 if editing {
                     Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(AppFont.s(size: 20, weight: .semibold))
                         .foregroundStyle(isSelected ? DSTheme.systemBlue : Color.primary.opacity(0.25))
                         .transition(.scale.combined(with: .opacity))
                 }
@@ -396,7 +396,7 @@ struct HistoryTabRow: View {
                             .frame(width: 58, height: 58)
                     } else {
                         Image(systemName: glyph)
-                            .font(.system(size: 20, weight: .semibold))
+                            .font(AppFont.s(size: 20, weight: .semibold))
                             .foregroundStyle(accent)
                     }
                 }
@@ -404,17 +404,17 @@ struct HistoryTabRow: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.title)
-                        .font(.system(size: 13.5, weight: .medium))
+                        .font(AppFont.s(size: 13.5, weight: .medium))
                         .foregroundStyle(Color.primary.opacity(0.9))
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                     HStack(spacing: 6) {
                         Text(item.date.formatted(date: .numeric, time: .shortened))
-                            .font(.system(size: 10.5))
+                            .font(AppFont.s(size: 10.5))
                             .foregroundStyle(Color.primary.opacity(0.35))
                         if let badge {
                             Text(badge.text)
-                                .font(.system(size: 9.5, weight: .semibold))
+                                .font(AppFont.s(size: 9.5, weight: .semibold))
                                 .foregroundStyle(badge.color)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
@@ -427,7 +427,7 @@ struct HistoryTabRow: View {
 
                 if !editing {
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(AppFont.s(size: 11, weight: .bold))
                         .foregroundStyle(Color.primary.opacity(0.22))
                 }
             }
@@ -488,7 +488,7 @@ struct HistoryDetailView: View {
                                         previewURL = playURL
                                     } label: {
                                         Image(systemName: "play.fill")
-                                            .font(.system(size: 18, weight: .bold))
+                                            .font(AppFont.s(size: 18, weight: .bold))
                                             .foregroundStyle(.white)
                                             .frame(width: 46, height: 46)
                                             .background(Color.black.opacity(0.5), in: Circle())
@@ -500,7 +500,7 @@ struct HistoryDetailView: View {
 
                         VStack(alignment: .leading, spacing: 8) {
                             Text(item.title)
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(AppFont.s(size: 16, weight: .semibold))
                                 .foregroundStyle(Color.primary.opacity(0.92))
                                 .fixedSize(horizontal: false, vertical: true)
 
@@ -515,7 +515,7 @@ struct HistoryDetailView: View {
                             }
 
                             Text(item.link)
-                                .font(.system(size: 11, design: .monospaced))
+                                .font(AppFont.s(size: 11, design: .monospaced))
                                 .foregroundStyle(Color.primary.opacity(0.35))
                                 .lineLimit(2)
                         }
@@ -538,7 +538,7 @@ struct HistoryDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("关闭") { dismiss() }
+                    Button(L("关闭")) { dismiss() }
                         .foregroundStyle(DSTheme.systemBlue)
                 }
             }
@@ -579,7 +579,7 @@ struct HistoryDetailView: View {
     private var musicActions: some View {
         VStack(spacing: 12) {
             HStack(spacing: 10) {
-                ActionChip(title: "播放", systemImage: "play.fill",
+                ActionChip(title: L("播放"), systemImage: "play.fill",
                            tint: Color(red: 0.55, green: 0.36, blue: 0.96)) {
                     if musicTracks.isEmpty {
                         resolveMusic()
@@ -587,18 +587,18 @@ struct HistoryDetailView: View {
                         showMusic = true
                     }
                 }
-                ActionChip(title: "复制直链", systemImage: "doc.on.doc",
+                ActionChip(title: L("复制直链"), systemImage: "doc.on.doc",
                            tint: Color(red: 0.00, green: 0.62, blue: 0.72)) {
                     let target = musicTracks.first?.url ?? item.link
                     UIPasteboard.general.string = target
-                    toast.show("直链已复制")
+                    toast.show(L("直链已复制"))
                 }
-                ActionChip(title: "分享", systemImage: "square.and.arrow.up",
+                ActionChip(title: L("分享"), systemImage: "square.and.arrow.up",
                            tint: Color(red: 0.90, green: 0.30, blue: 0.42)) {
                     if let first = musicTracks.first, let url = URL(string: first.url) {
                         shareURL = url
                     } else {
-                        toast.show("还没有直链，先解析一次")
+                        toast.show(L("还没有直链，先解析一次"))
                     }
                 }
             }
@@ -638,19 +638,19 @@ struct HistoryDetailView: View {
     private var videoActions: some View {
         VStack(spacing: 12) {
             HStack(spacing: 10) {
-                ActionChip(title: "播放", systemImage: "play.fill", tint: DSTheme.systemBlue) {
+                ActionChip(title: L("播放"), systemImage: "play.fill", tint: DSTheme.systemBlue) {
                     if let url = playURL { previewURL = url } else { resolve() }
                 }
-                ActionChip(title: "保存视频", systemImage: "arrow.down.to.line",
+                ActionChip(title: L("保存视频"), systemImage: "arrow.down.to.line",
                            tint: DSTheme.systemBlue, busy: isSaving) {
                     saveVideo()
                 }
-                ActionChip(title: "复制直链", systemImage: "doc.on.doc") {
+                ActionChip(title: L("复制直链"), systemImage: "doc.on.doc") {
                     UIPasteboard.general.string = videoURL ?? item.link
-                    toast.show("直链已复制")
+                    toast.show(L("直链已复制"))
                 }
-                ActionChip(title: "分享", systemImage: "square.and.arrow.up") {
-                    if let url = playURL { shareURL = url } else { toast.show("还没有直链，先解析一次") }
+                ActionChip(title: L("分享"), systemImage: "square.and.arrow.up") {
+                    if let url = playURL { shareURL = url } else { toast.show(L("还没有直链，先解析一次")) }
                 }
             }
 
@@ -677,17 +677,17 @@ struct HistoryDetailView: View {
                     ForEach(Array(streams.enumerated()), id: \.offset) { index, urlString in
                         HStack(spacing: 10) {
                             Text("\(index + 1)")
-                                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                .font(AppFont.s(size: 11, weight: .bold, design: .monospaced))
                                 .foregroundStyle(Color(red: 0.90, green: 0.30, blue: 0.42))
                                 .frame(width: 22, height: 22)
                                 .background(Color(red: 0.90, green: 0.30, blue: 0.42).opacity(0.12), in: Circle())
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(streamLabel(urlString))
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(AppFont.s(size: 12, weight: .semibold))
                                     .foregroundStyle(Color.primary.opacity(0.85))
                                 Text(urlString)
-                                    .font(.system(size: 10, design: .monospaced))
+                                    .font(AppFont.s(size: 10, design: .monospaced))
                                     .foregroundStyle(Color.primary.opacity(0.35))
                                     .lineLimit(1)
                                     .truncationMode(.middle)
@@ -697,10 +697,10 @@ struct HistoryDetailView: View {
 
                             Button {
                                 UIPasteboard.general.string = urlString
-                                toast.show("拉流地址已复制")
+                                toast.show(L("拉流地址已复制"))
                             } label: {
                                 Image(systemName: "doc.on.doc")
-                                    .font(.system(size: 14, weight: .semibold))
+                                    .font(AppFont.s(size: 14, weight: .semibold))
                                     .foregroundStyle(DSTheme.systemBlue)
                                     .frame(width: 32, height: 32)
                                     .background(DSTheme.systemBlue.opacity(0.12), in: Circle())
@@ -711,7 +711,7 @@ struct HistoryDetailView: View {
                                 if let url = URL(string: urlString) { previewURL = url }
                             } label: {
                                 Image(systemName: "play.fill")
-                                    .font(.system(size: 12, weight: .bold))
+                                    .font(AppFont.s(size: 12, weight: .bold))
                                     .foregroundStyle(.white)
                                     .frame(width: 32, height: 32)
                                     .background(DSTheme.systemBlue, in: Circle())
@@ -724,14 +724,14 @@ struct HistoryDetailView: View {
                 }
 
                 HStack(spacing: 10) {
-                    ActionChip(title: "复制全部", systemImage: "doc.on.doc.fill", tint: DSTheme.systemBlue) {
+                    ActionChip(title: L("复制全部"), systemImage: "doc.on.doc.fill", tint: DSTheme.systemBlue) {
                         UIPasteboard.general.string = streams.joined(separator: "\n")
                         toast.show("已复制 \(streams.count) 条地址")
                     }
-                    ActionChip(title: "重新提取", systemImage: "arrow.clockwise") {
+                    ActionChip(title: L("重新提取"), systemImage: "arrow.clockwise") {
                         resolveLive()
                     }
-                    ActionChip(title: "分享", systemImage: "square.and.arrow.up") {
+                    ActionChip(title: L("分享"), systemImage: "square.and.arrow.up") {
                         if let first = streams.first, let url = URL(string: first) { shareURL = url }
                     }
                 }
@@ -741,10 +741,10 @@ struct HistoryDetailView: View {
 
     private func streamLabel(_ url: String) -> String {
         let l = url.lowercased()
-        if l.contains(".flv") { return "FLV 拉流" }
-        if l.contains(".m3u8") { return "HLS 拉流" }
-        if l.contains("rtmp") { return "RTMP 拉流" }
-        return "拉流地址"
+        if l.contains(".flv") { return L("FLV 拉流") }
+        if l.contains(".m3u8") { return L("HLS 拉流") }
+        if l.contains("rtmp") { return L("RTMP 拉流") }
+        return L("拉流地址")
     }
 
     private func resolve() {
@@ -810,7 +810,7 @@ struct HistoryDetailView: View {
                 await MainActor.run {
                     isSaving = false
                     download.finish("已保存到相册")
-                    toast.show("视频已保存到相册")
+                    toast.show(L("视频已保存到相册"))
                 }
             } catch {
                 await MainActor.run {

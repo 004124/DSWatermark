@@ -136,7 +136,7 @@ struct MusicPlayerSheet: View {
                             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                     } else {
                         Image(systemName: "music.note")
-                            .font(.system(size: 64, weight: .semibold))
+                            .font(AppFont.s(size: 64, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.8))
                     }
                 }
@@ -151,7 +151,7 @@ struct MusicPlayerSheet: View {
                 // 歌名 / 音质
                 VStack(spacing: 5) {
                     Text(title)
-                        .font(.system(size: 19, weight: .bold))
+                        .font(AppFont.s(size: 19, weight: .bold))
                         .foregroundStyle(.white)
                         .lineLimit(2)
                         .multilineTextAlignment(.center)
@@ -160,7 +160,7 @@ struct MusicPlayerSheet: View {
                         Text(tracks.count > 1
                              ? "\(track.quality) · \(index + 1)/\(tracks.count)"
                              : track.quality)
-                            .font(.system(size: 12.5, weight: .medium))
+                            .font(AppFont.s(size: 12.5, weight: .medium))
                             .foregroundStyle(.white.opacity(0.62))
                     }
                 }
@@ -176,7 +176,7 @@ struct MusicPlayerSheet: View {
                         Spacer(minLength: 0)
                         Text(formatTime(duration))
                     }
-                    .font(.system(size: 11.5, weight: .medium, design: .monospaced))
+                    .font(AppFont.s(size: 11.5, weight: .medium, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.62))
                 }
                 .padding(.horizontal, 28)
@@ -188,7 +188,7 @@ struct MusicPlayerSheet: View {
                         previous()
                     } label: {
                         Image(systemName: "backward.fill")
-                            .font(.system(size: 27, weight: .semibold))
+                            .font(AppFont.s(size: 27, weight: .semibold))
                             .foregroundStyle(tracks.count > 1 ? .white : .white.opacity(0.25))
                             .frame(width: 52, height: 52)
                     }
@@ -199,7 +199,7 @@ struct MusicPlayerSheet: View {
                         toggle()
                     } label: {
                         Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                            .font(.system(size: 76))
+                            .font(AppFont.s(size: 76))
                             .foregroundStyle(.white)
                             .shadow(color: Color.black.opacity(0.35), radius: 14, x: 0, y: 7)
                     }
@@ -209,7 +209,7 @@ struct MusicPlayerSheet: View {
                         next()
                     } label: {
                         Image(systemName: "forward.fill")
-                            .font(.system(size: 27, weight: .semibold))
+                            .font(AppFont.s(size: 27, weight: .semibold))
                             .foregroundStyle(tracks.count > 1 ? .white : .white.opacity(0.25))
                             .frame(width: 52, height: 52)
                     }
@@ -232,8 +232,8 @@ struct MusicPlayerSheet: View {
 
     private var topBar: some View {
         ZStack {
-            Text("正在播放")
-                .font(.system(size: 13, weight: .semibold))
+            Text(L("正在播放"))
+                .font(AppFont.s(size: 13, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.7))
 
             HStack {
@@ -243,9 +243,9 @@ struct MusicPlayerSheet: View {
                 } label: {
                     HStack(spacing: 3) {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 16, weight: .semibold))
-                        Text("返回")
-                            .font(.system(size: 15, weight: .medium))
+                            .font(AppFont.s(size: 16, weight: .semibold))
+                        Text(L("返回"))
+                            .font(AppFont.s(size: 15, weight: .medium))
                     }
                     .foregroundStyle(.white)
                     .padding(.vertical, 6)

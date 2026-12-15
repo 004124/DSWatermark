@@ -11,19 +11,19 @@ enum HomePlatform: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .douyin: return "抖音"
-        case .channels: return "视频号解析"
-        case .qishui: return "汽水音乐解析"
-        case .netease: return "网易云音乐解析"
+        case .douyin: return L("抖音")
+        case .channels: return L("视频号解析")
+        case .qishui: return L("汽水音乐解析")
+        case .netease: return L("网易云音乐解析")
         }
     }
 
     var shortTitle: String {
         switch self {
-        case .douyin: return "抖音"
-        case .channels: return "视频号"
-        case .qishui: return "汽水"
-        case .netease: return "网易云"
+        case .douyin: return L("抖音")
+        case .channels: return L("视频号")
+        case .qishui: return L("汽水")
+        case .netease: return L("网易云")
         }
     }
 
@@ -56,19 +56,19 @@ enum HomePlatform: String, CaseIterable, Identifiable {
 
     var desc: String {
         switch self {
-        case .douyin: return "抖音无水印解析"
-        case .channels: return "视频号分享链接解析"
-        case .qishui: return "汽水音乐分享链接"
-        case .netease: return "歌曲链接 / 分享文案"
+        case .douyin: return L("抖音无水印解析")
+        case .channels: return L("视频号分享链接解析")
+        case .qishui: return L("汽水音乐分享链接")
+        case .netease: return L("歌曲链接 / 分享文案")
         }
     }
 
     var placeholder: String {
         switch self {
         case .douyin: return "https://v.douyin.com/…"
-        case .channels: return "粘贴视频号分享链接或文案"
-        case .qishui: return "粘贴汽水音乐分享链接"
-        case .netease: return "粘贴网易云歌曲链接或分享文案"
+        case .channels: return L("粘贴视频号分享链接或文案")
+        case .qishui: return L("粘贴汽水音乐分享链接")
+        case .netease: return L("粘贴网易云歌曲链接或分享文案")
         }
     }
 

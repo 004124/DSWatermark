@@ -66,12 +66,12 @@ struct TipSheet: View {
     @State private var savedIDs: Set<UUID> = []
 
     private let items: [QRTarget] = [
-        QRTarget(title: "微信赞赏",
-                 subtitle: "赞赏请个咖啡",
+        QRTarget(title: L("微信赞赏"),
+                 subtitle: L("赞赏请个咖啡"),
                  urlString: "https://ab.tizkornews.top/WeChat.JPG",
                  brand: .wechat),
-        QRTarget(title: "支付宝",
-                 subtitle: "赞赏请个咖啡",
+        QRTarget(title: L("支付宝"),
+                 subtitle: L("赞赏请个咖啡"),
                  urlString: "https://ab.tizkornews.top/zfb.jpg",
                  brand: .alipay)
     ]
@@ -97,21 +97,21 @@ struct TipSheet: View {
                             }
                         }
 
-                        Text("赞赏码会保存到相册，用微信或支付宝扫一扫即可")
-                            .font(.system(size: 11))
+                        Text(L("赞赏码会保存到相册，用微信或支付宝扫一扫即可"))
+                            .font(AppFont.s(size: 11))
                             .foregroundStyle(Color.primary.opacity(0.38))
                             .multilineTextAlignment(.center)
 
-                        Text("为爱发电 · 你的支持是更新的动力")
-                            .font(.system(size: 12, weight: .medium))
+                        Text(L("为爱发电 · 你的支持是更新的动力"))
+                            .font(AppFont.s(size: 12, weight: .medium))
                             .foregroundStyle(Color.primary.opacity(0.45))
                             .padding(.top, 2)
 
                         Button {
                             dismiss()
                         } label: {
-                            Text("知道了")
-                                .font(.system(size: 16, weight: .bold))
+                            Text(L("知道了"))
+                                .font(AppFont.s(size: 16, weight: .bold))
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 50)
@@ -124,11 +124,11 @@ struct TipSheet: View {
                     .padding(.bottom, 28)
                 }
             }
-            .navigationTitle("赞赏作者")
+            .navigationTitle(L("赞赏作者"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("关闭") { dismiss() }
+                    Button(L("关闭")) { dismiss() }
                         .foregroundStyle(DSTheme.systemBlue)
                 }
             }
@@ -140,11 +140,11 @@ struct TipSheet: View {
         VStack(spacing: 8) {
             AppMark(size: 62)
 
-            Text("赞赏 Greasy Tool")
-                .font(.system(size: 18, weight: .heavy))
+            Text(L("赞赏 Greasy Tool"))
+                .font(AppFont.s(size: 18, weight: .heavy))
                 .foregroundStyle(Color.primary)
-            Text("如果这个 App 对你有用，欢迎扫码支持")
-                .font(.system(size: 12))
+            Text(L("如果这个 App 对你有用，欢迎扫码支持"))
+                .font(AppFont.s(size: 12))
                 .foregroundStyle(Color.primary.opacity(0.45))
         }
         .padding(.top, 4)
@@ -188,10 +188,10 @@ struct TipRow: View {
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(item.title)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(AppFont.s(size: 15, weight: .semibold))
                         .foregroundStyle(Color.primary.opacity(0.9))
                     Text(item.subtitle)
-                        .font(.system(size: 11))
+                        .font(AppFont.s(size: 11))
                         .foregroundStyle(Color.primary.opacity(0.42))
                 }
 
@@ -243,11 +243,11 @@ struct BrandBadge: View {
                 switch brand {
                 case .wechat:
                     Image(systemName: "bubble.left.and.bubble.right.fill")
-                        .font(.system(size: 19, weight: .semibold))
+                        .font(AppFont.s(size: 19, weight: .semibold))
                         .foregroundStyle(.white)
                 case .alipay:
-                    Text("支")
-                        .font(.system(size: 21, weight: .heavy))
+                    Text(L("支"))
+                        .font(AppFont.s(size: 21, weight: .heavy))
                         .foregroundStyle(.white)
                 }
             }

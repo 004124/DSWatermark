@@ -83,10 +83,10 @@ struct GradientButton: View {
                 if isLoading {
                     ProgressView().progressViewStyle(.circular).tint(.white)
                 } else {
-                    Image(systemName: systemImage).font(.system(size: 16, weight: .bold))
+                    Image(systemName: systemImage).font(AppFont.s(size: 16, weight: .bold))
                         .foregroundStyle(.white)
                 }
-                Text(title).font(.system(size: 17, weight: .bold))
+                Text(title).font(AppFont.s(size: 17, weight: .bold))
                     .foregroundStyle(.white)
             }
             .frame(maxWidth: .infinity)
@@ -117,9 +117,9 @@ struct ActionChip: View {
                 if busy {
                     ProgressView().tint(tint).frame(height: 20)
                 } else {
-                    Image(systemName: systemImage).font(.system(size: 18, weight: .semibold)).frame(height: 20)
+                    Image(systemName: systemImage).font(AppFont.s(size: 18, weight: .semibold)).frame(height: 20)
                 }
-                Text(title).font(.system(size: 12, weight: .medium)).lineLimit(1)
+                Text(title).font(AppFont.s(size: 12, weight: .medium)).lineLimit(1)
             }
             .foregroundStyle(tint)
             .frame(maxWidth: .infinity)
@@ -149,7 +149,7 @@ struct ToastView: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "checkmark.circle.fill").foregroundStyle(DSTheme.systemBlue)
-            Text(text).font(.system(size: 14, weight: .medium)).foregroundStyle(Color.primary)
+            Text(text).font(AppFont.s(size: 14, weight: .medium)).foregroundStyle(Color.primary)
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 12)

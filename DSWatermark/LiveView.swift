@@ -33,8 +33,8 @@ struct LiveSection: View {
                                             removal: .opacity))
             }
 
-            Text("支持 live.douyin.com 直播间链接，或直接粘 19 位 room_id")
-                .font(.system(size: 11))
+            Text(L("支持 live.douyin.com 直播间链接，或直接粘 19 位 room_id"))
+                .font(AppFont.s(size: 11))
                 .foregroundStyle(Color.primary.opacity(0.50))
                 .frame(maxWidth: .infinity, alignment: .center)
         }
@@ -55,8 +55,8 @@ struct LiveSection: View {
         GlassCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Label("直播间链接 / room_id", systemImage: "antenna.radiowaves.left.and.right")
-                        .font(.system(size: 13, weight: .semibold))
+                    Label(L("直播间链接 / room_id"), systemImage: "antenna.radiowaves.left.and.right")
+                        .font(AppFont.s(size: 13, weight: .semibold))
                         .foregroundStyle(Color.primary.opacity(0.7))
                     Spacer()
                     Button {
@@ -64,9 +64,9 @@ struct LiveSection: View {
                     } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "doc.on.clipboard.fill")
-                            Text("粘贴")
+                            Text(L("粘贴"))
                         }
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(AppFont.s(size: 12, weight: .semibold))
                         .foregroundStyle(DSTheme.systemBlue)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
@@ -86,8 +86,8 @@ struct LiveSection: View {
                     }
                 }
 
-                TextField("https://live.douyin.com/… 或 19 位 room_id", text: $text, axis: .vertical)
-                    .font(.system(size: 15))
+                TextField(L("https://live.douyin.com/… 或 19 位 room_id"), text: $text, axis: .vertical)
+                    .font(AppFont.s(size: 15))
                     .foregroundStyle(Color.primary)
                     .lineLimit(2...4)
                     .textInputAutocapitalization(.never)
@@ -101,22 +101,22 @@ struct LiveSection: View {
     private func failureBar(_ d: ParseDiagnostics) -> some View {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 13))
+                .font(AppFont.s(size: 13))
                 .foregroundStyle(DSTheme.systemBlue)
             VStack(alignment: .leading, spacing: 2) {
-                Text("这次没提取到拉流地址")
-                    .font(.system(size: 12.5, weight: .semibold))
+                Text(L("这次没提取到拉流地址"))
+                    .font(AppFont.s(size: 12.5, weight: .semibold))
                     .foregroundStyle(Color.primary.opacity(0.8))
                 Text("HTTP \(d.httpStatus) · 点右边看接口原始返回")
-                    .font(.system(size: 11))
+                    .font(AppFont.s(size: 11))
                     .foregroundStyle(Color.primary.opacity(0.4))
             }
             Spacer(minLength: 6)
             Button {
                 showDiag = true
             } label: {
-                Text("诊断")
-                    .font(.system(size: 12, weight: .bold))
+                Text(L("诊断"))
+                    .font(AppFont.s(size: 12, weight: .bold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 7)
@@ -143,7 +143,7 @@ struct LiveSection: View {
 
                     VStack(alignment: .leading, spacing: 6) {
                         Text(result.title)
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(AppFont.s(size: 15, weight: .semibold))
                             .foregroundStyle(Color.primary.opacity(0.92))
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -157,7 +157,7 @@ struct LiveSection: View {
 
                         if let room = result.roomID {
                             Text("ROOM \(room)")
-                                .font(.system(size: 10, design: .monospaced))
+                                .font(AppFont.s(size: 10, design: .monospaced))
                                 .foregroundStyle(Color.primary.opacity(0.3))
                                 .lineLimit(1)
                         }
@@ -171,10 +171,10 @@ struct LiveSection: View {
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(stream.name)
-                                    .font(.system(size: 12.5, weight: .semibold))
+                                    .font(AppFont.s(size: 12.5, weight: .semibold))
                                     .foregroundStyle(Color.primary.opacity(0.88))
                                 Text(stream.url)
-                                    .font(.system(size: 10, design: .monospaced))
+                                    .font(AppFont.s(size: 10, design: .monospaced))
                                     .foregroundStyle(Color.primary.opacity(0.50))
                                     .lineLimit(1)
                                     .truncationMode(.middle)
@@ -183,10 +183,10 @@ struct LiveSection: View {
 
                             Button {
                                 UIPasteboard.general.string = stream.url
-                                toast.show("拉流地址已复制")
+                                toast.show(L("拉流地址已复制"))
                             } label: {
                                 Image(systemName: "doc.on.doc")
-                                    .font(.system(size: 15, weight: .semibold))
+                                    .font(AppFont.s(size: 15, weight: .semibold))
                                     .foregroundStyle(Color.primary.opacity(0.75))
                                     .frame(width: 34, height: 34)
                                     .background(Color.primary.opacity(0.07), in: Circle())
@@ -197,7 +197,7 @@ struct LiveSection: View {
                                 if let url = URL(string: stream.url) { previewURL = url }
                             } label: {
                                 Image(systemName: "play.fill")
-                                    .font(.system(size: 13, weight: .bold))
+                                    .font(AppFont.s(size: 13, weight: .bold))
                                     .foregroundStyle(.white)
                                     .frame(width: 34, height: 34)
                                     .background(DSTheme.systemBlue, in: Circle())
@@ -215,16 +215,16 @@ struct LiveSection: View {
                 }
 
                 HStack(spacing: 10) {
-                    ActionChip(title: "复制全部", systemImage: "doc.on.doc.fill", tint: DSTheme.systemBlue) {
+                    ActionChip(title: L("复制全部"), systemImage: "doc.on.doc.fill", tint: DSTheme.systemBlue) {
                         UIPasteboard.general.string = result.streams.map { $0.url }.joined(separator: "\n")
                         toast.show("已复制 \(result.streams.count) 条地址")
                     }
-                    ActionChip(title: "分享", systemImage: "square.and.arrow.up") {
+                    ActionChip(title: L("分享"), systemImage: "square.and.arrow.up") {
                         if let first = result.streams.first, let url = URL(string: first.url) {
                             shareURL = url
                         }
                     }
-                    ActionChip(title: "原始返回", systemImage: "curlybraces") {
+                    ActionChip(title: L("原始返回"), systemImage: "curlybraces") {
                         diag = ParseDiagnostics(requestURL: "直播接口", httpStatus: 200, rawResponse: result.raw, note: "直播解析原始返回")
                         showDiag = true
                     }
@@ -241,12 +241,12 @@ struct LiveSection: View {
 
     private func pasteClipboard() {
         guard let clip = UIPasteboard.general.string, !clip.isEmpty else {
-            toast.show("剪贴板是空的")
+            toast.show(L("剪贴板是空的"))
             return
         }
         if let target = LiveAPI.extractTarget(from: clip) {
             text = target
-            toast.show("已识别直播间目标")
+            toast.show(L("已识别直播间目标"))
         } else {
             text = clip
         }
@@ -255,7 +255,7 @@ struct LiveSection: View {
     private func parse() {
         let raw = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !raw.isEmpty else {
-            toast.show("先粘贴直播间链接或 room_id")
+            toast.show(L("先粘贴直播间链接或 room_id"))
             return
         }
         if let target = LiveAPI.extractTarget(from: raw), target != raw {

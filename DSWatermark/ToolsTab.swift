@@ -31,61 +31,61 @@ enum ToolKind: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .idPhoto: return "证件照制作"
-        case .idPhotoBG: return "证件照换底色"
-        case .compress: return "图片压缩"
-        case .resize: return "图片改尺寸"
-        case .convert: return "格式转换"
-        case .crop: return "图片裁剪"
-        case .watermark: return "图片加水印"
-        case .scan: return "扫描件滤镜"
-        case .qrGen: return "二维码生成"
-        case .qrScan: return "二维码识别"
-        case .colorPicker: return "图片取色"
-        case .videoCompress: return "视频压缩"
-        case .rotate: return "旋转翻转"
-        case .blur: return "图片模糊"
-        case .base64: return "Base64 编解码"
-        case .timestamp: return "时间戳转换"
-        case .colorConvert: return "颜色转换"
-        case .password: return "随机密码"
-        case .rmbUpper: return "人民币大写"
-        case .wordCount: return "字数统计"
-        case .jsonFormat: return "JSON 格式化"
-        case .morse: return "摩斯电码"
-        case .channels: return "视频号解析"
-        case .qishui: return "汽水音乐解析"
-        case .netease: return "网易云音乐解析"
+        case .idPhoto: return L("证件照制作")
+        case .idPhotoBG: return L("证件照换底色")
+        case .compress: return L("图片压缩")
+        case .resize: return L("图片改尺寸")
+        case .convert: return L("格式转换")
+        case .crop: return L("图片裁剪")
+        case .watermark: return L("图片加水印")
+        case .scan: return L("扫描件滤镜")
+        case .qrGen: return L("二维码生成")
+        case .qrScan: return L("二维码识别")
+        case .colorPicker: return L("图片取色")
+        case .videoCompress: return L("视频压缩")
+        case .rotate: return L("旋转翻转")
+        case .blur: return L("图片模糊")
+        case .base64: return L("Base64 编解码")
+        case .timestamp: return L("时间戳转换")
+        case .colorConvert: return L("颜色转换")
+        case .password: return L("随机密码")
+        case .rmbUpper: return L("人民币大写")
+        case .wordCount: return L("字数统计")
+        case .jsonFormat: return L("JSON 格式化")
+        case .morse: return L("摩斯电码")
+        case .channels: return L("视频号解析")
+        case .qishui: return L("汽水音乐解析")
+        case .netease: return L("网易云音乐解析")
         }
     }
 
     var desc: String {
         switch self {
-        case .idPhoto: return "1寸 / 小2寸 / 2寸"
-        case .idPhotoBG: return "白 / 蓝 / 红底"
-        case .compress: return "调质量，体积立减"
-        case .resize: return "按比例改分辨率"
+        case .idPhoto: return L("1寸 / 小2寸 / 2寸")
+        case .idPhotoBG: return L("白 / 蓝 / 红底")
+        case .compress: return L("调质量，体积立减")
+        case .resize: return L("按比例改分辨率")
         case .convert: return "PNG ↔ JPEG"
         case .crop: return "1:1 / 4:3 / 16:9"
-        case .watermark: return "右下角加文字"
-        case .scan: return "黑白、增强对比"
-        case .qrGen: return "文字转二维码"
-        case .qrScan: return "从图片里读码"
-        case .colorPicker: return "点图取 HEX 色值"
-        case .videoCompress: return "中等 / 低质量导出"
-        case .rotate: return "左转右转 / 翻转"
-        case .blur: return "调节高斯模糊强度"
-        case .base64: return "文本 ↔ Base64"
-        case .timestamp: return "秒 / 毫秒 ↔ 日期"
+        case .watermark: return L("右下角加文字")
+        case .scan: return L("黑白、增强对比")
+        case .qrGen: return L("文字转二维码")
+        case .qrScan: return L("从图片里读码")
+        case .colorPicker: return L("点图取 HEX 色值")
+        case .videoCompress: return L("中等 / 低质量导出")
+        case .rotate: return L("左转右转 / 翻转")
+        case .blur: return L("调节高斯模糊强度")
+        case .base64: return L("文本 ↔ Base64")
+        case .timestamp: return L("秒 / 毫秒 ↔ 日期")
         case .colorConvert: return "HEX ↔ RGB ↔ UIColor"
-        case .password: return "随机强密码，可复制"
-        case .rmbUpper: return "数字转中文大写"
-        case .wordCount: return "字数 / 行数 / 字节"
-        case .jsonFormat: return "美化与压缩 JSON"
-        case .morse: return "英文数字转电码"
-        case .channels: return "视频号分享链接解析"
-        case .qishui: return "汽水音乐分享链接"
-        case .netease: return "歌曲链接 / 分享文案"
+        case .password: return L("随机强密码，可复制")
+        case .rmbUpper: return L("数字转中文大写")
+        case .wordCount: return L("字数 / 行数 / 字节")
+        case .jsonFormat: return L("美化与压缩 JSON")
+        case .morse: return L("英文数字转电码")
+        case .channels: return L("视频号分享链接解析")
+        case .qishui: return L("汽水音乐分享链接")
+        case .netease: return L("歌曲链接 / 分享文案")
         }
     }
 
@@ -185,7 +185,7 @@ struct ToolsTabView: View {
                         emptyResult
                     } else {
                         Label("找到 \(results.count) 个工具", systemImage: "magnifyingglass")
-                            .font(.system(size: 11.5, weight: .semibold))
+                            .font(AppFont.s(size: 11.5, weight: .semibold))
                             .foregroundStyle(DSTheme.systemBlue)
                             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -197,8 +197,8 @@ struct ToolsTabView: View {
                     }
                 } else {
                     if !favorites.isEmpty {
-                        Label("常用工具", systemImage: "star.fill")
-                            .font(.system(size: 11.5, weight: .semibold))
+                        Label(L("常用工具"), systemImage: "star.fill")
+                            .font(AppFont.s(size: 11.5, weight: .semibold))
                             .foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.15))
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.top, 2)
@@ -209,8 +209,8 @@ struct ToolsTabView: View {
                             }
                         }
 
-                        Label("全部工具", systemImage: "square.grid.2x2.fill")
-                            .font(.system(size: 11.5, weight: .semibold))
+                        Label(L("全部工具"), systemImage: "square.grid.2x2.fill")
+                            .font(AppFont.s(size: 11.5, weight: .semibold))
                             .foregroundStyle(Color.primary.opacity(0.45))
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.top, 4)
@@ -222,8 +222,8 @@ struct ToolsTabView: View {
                         }
                     }
 
-                    Text("所有工具都在本机离线处理，不会上传你的图片")
-                        .font(.system(size: 11))
+                    Text(L("所有工具都在本机离线处理，不会上传你的图片"))
+                        .font(AppFont.s(size: 11))
                         .foregroundStyle(Color.primary.opacity(0.35))
                         .frame(maxWidth: .infinity, alignment: .center)
                         .padding(.top, 4)
@@ -243,11 +243,11 @@ struct ToolsTabView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text("工具箱")
-                .font(.system(size: 26, weight: .heavy))
+            Text(L("工具箱"))
+                .font(AppFont.s(size: 26, weight: .heavy))
                 .foregroundStyle(Color.primary)
             Text("\(ToolKind.allCases.count) 个本地实用工具 · 点开即用")
-                .font(.system(size: 12))
+                .font(AppFont.s(size: 12))
                 .foregroundStyle(Color.primary.opacity(0.45))
         }
         .padding(.top, 4)
@@ -256,11 +256,11 @@ struct ToolsTabView: View {
     private var searchBar: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 14, weight: .semibold))
+                .font(AppFont.s(size: 14, weight: .semibold))
                 .foregroundStyle(trimmedQuery.isEmpty ? Color.primary.opacity(0.35) : DSTheme.systemBlue)
 
-            TextField("搜索工具，如 压缩 / 二维码 / 音乐", text: $query)
-                .font(.system(size: 14))
+            TextField(L("搜索工具，如 压缩 / 二维码 / 音乐"), text: $query)
+                .font(AppFont.s(size: 14))
                 .foregroundStyle(Color.primary)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -271,7 +271,7 @@ struct ToolsTabView: View {
                     query = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 15))
+                        .font(AppFont.s(size: 15))
                         .foregroundStyle(Color.primary.opacity(0.3))
                 }
                 .buttonStyle(.plain)
@@ -290,14 +290,14 @@ struct ToolsTabView: View {
     private var emptyResult: some View {
         VStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 34, weight: .light))
+                .font(AppFont.s(size: 34, weight: .light))
                 .foregroundStyle(Color.primary.opacity(0.22))
             Text("没有找到「\(trimmedQuery)」相关的工具")
-                .font(.system(size: 13, weight: .medium))
+                .font(AppFont.s(size: 13, weight: .medium))
                 .foregroundStyle(Color.primary.opacity(0.45))
                 .multilineTextAlignment(.center)
-            Text("试试搜索 压缩、证件照、二维码、翻译、时间戳")
-                .font(.system(size: 11))
+            Text(L("试试搜索 压缩、证件照、二维码、翻译、时间戳"))
+                .font(AppFont.s(size: 11))
                 .foregroundStyle(Color.primary.opacity(0.32))
                 .multilineTextAlignment(.center)
         }
@@ -325,18 +325,18 @@ struct ToolCard: View {
                 RoundedRectangle(cornerRadius: 13, style: .continuous)
                     .fill(tool.color.opacity(0.16))
                 Image(systemName: tool.icon)
-                    .font(.system(size: 21, weight: .semibold))
+                    .font(AppFont.s(size: 21, weight: .semibold))
                     .foregroundStyle(tool.color)
             }
             .frame(width: 46, height: 46)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(tool.title)
-                    .font(.system(size: 14.5, weight: .semibold))
+                    .font(AppFont.s(size: 14.5, weight: .semibold))
                     .foregroundStyle(Color.primary.opacity(0.92))
                     .lineLimit(1)
                 Text(tool.desc)
-                    .font(.system(size: 11))
+                    .font(AppFont.s(size: 11))
                     .foregroundStyle(Color.primary.opacity(0.42))
                     .lineLimit(1)
             }
@@ -350,8 +350,8 @@ struct ToolCard: View {
         }
         .overlay(alignment: .topTrailing) {
             if isFavorite {
-                Text("常用")
-                    .font(.system(size: 9.5, weight: .bold))
+                Text(L("常用"))
+                    .font(AppFont.s(size: 9.5, weight: .bold))
                     .foregroundStyle(Color.white)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
@@ -429,7 +429,7 @@ struct ToolHostView: View {
             .onAppear { ToolUsageStore.record(kind) }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("关闭") { dismiss() }
+                    Button(L("关闭")) { dismiss() }
                         .foregroundStyle(DSTheme.systemBlue)
                 }
             }

@@ -57,7 +57,7 @@ struct CoverImage: View {
                     .scaledToFill()
             } else {
                 Image(systemName: "photo")
-                    .font(.system(size: 26, weight: .light))
+                    .font(AppFont.s(size: 26, weight: .light))
                     .foregroundStyle(Color.primary.opacity(0.50))
             }
         }

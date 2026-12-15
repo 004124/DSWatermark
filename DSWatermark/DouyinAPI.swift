@@ -10,12 +10,12 @@ enum ParseError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .emptyLink: return "先粘贴一条抖音分享链接"
-        case .badLink: return "没找到链接，请粘贴完整的分享文案"
+        case .emptyLink: return L("先粘贴一条抖音分享链接")
+        case .badLink: return L("没找到链接，请粘贴完整的分享文案")
         case .network(let m): return "网络错误：\(m)"
         case .server(let m): return "接口返回：\(m)"
-        case .noVideo: return "接口没有返回可下载的视频"
-        case .permission: return "没有相册写入权限，请到设置里打开"
+        case .noVideo: return L("接口没有返回可下载的视频")
+        case .permission: return L("没有相册写入权限，请到设置里打开")
         }
     }
 }
@@ -42,8 +42,8 @@ struct DouyinAPI {
 
         var title: String {
             switch self {
-            case .primary: return "主接口"
-            case .backup: return "备用接口"
+            case .primary: return L("主接口")
+            case .backup: return L("备用接口")
             }
         }
     }

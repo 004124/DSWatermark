@@ -18,7 +18,7 @@ struct PickImageButton: View {
                 Image(systemName: "photo.on.rectangle")
                 Text(title)
             }
-            .font(.system(size: 13, weight: .semibold))
+            .font(AppFont.s(size: 13, weight: .semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
@@ -60,7 +60,7 @@ struct ToolPreviewBox: View {
                     .padding(6)
             } else {
                 Text(placeholder)
-                    .font(.system(size: 12))
+                    .font(AppFont.s(size: 12))
                     .foregroundStyle(Color.primary.opacity(0.35))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 20)
@@ -88,7 +88,7 @@ struct ToolSaveButton: View {
             Task {
                 do {
                     try await MediaSaver.saveImage(image)
-                    await MainActor.run { toast.show("已保存到相册") }
+                    await MainActor.run { toast.show(L("已保存到相册")) }
                 } catch {
                     await MainActor.run { toast.show(error.localizedDescription) }
                 }
@@ -126,11 +126,11 @@ struct ToolChipPicker: View {
                                 }
                         } else if let icon = opt.icon {
                             Image(systemName: icon)
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(AppFont.s(size: 12, weight: .semibold))
                                 .foregroundStyle(opt.color ?? DSTheme.systemBlue)
                         }
                         Text(opt.title)
-                            .font(.system(size: 12.5, weight: .semibold))
+                            .font(AppFont.s(size: 12.5, weight: .semibold))
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
                     }
@@ -174,22 +174,22 @@ struct IDPhotoTool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                PickImageButton(image: $image, title: "选择一张正面照")
+                PickImageButton(image: $image, title: L("选择一张正面照"))
 
                 ToolChipPicker(options: [
-                    ToolChip(id: 0, title: "1寸", icon: "person.crop.rectangle", color: Color(red: 0.10, green: 0.47, blue: 0.95)),
-                    ToolChip(id: 1, title: "小2寸", icon: "person.crop.rectangle", color: Color(red: 0.55, green: 0.36, blue: 0.96)),
-                    ToolChip(id: 2, title: "2寸", icon: "person.crop.rectangle", color: Color(red: 0.13, green: 0.72, blue: 0.45))
+                    ToolChip(id: 0, title: L("1寸"), icon: "person.crop.rectangle", color: Color(red: 0.10, green: 0.47, blue: 0.95)),
+                    ToolChip(id: 1, title: L("小2寸"), icon: "person.crop.rectangle", color: Color(red: 0.55, green: 0.36, blue: 0.96)),
+                    ToolChip(id: 2, title: L("2寸"), icon: "person.crop.rectangle", color: Color(red: 0.13, green: 0.72, blue: 0.45))
                 ], selection: $specIndex)
 
                 ToolPreviewBox(image: result, placeholder: "选一张人像照片，自动居中裁切到证件照比例")
 
                 Label("输出尺寸 \(Int(specs[specIndex].size.width)) × \(Int(specs[specIndex].size.height)) px",
                       systemImage: "ruler")
-                    .font(.system(size: 11))
+                    .font(AppFont.s(size: 11))
                     .foregroundStyle(Color.primary.opacity(0.45))
 
-                ToolSaveButton(title: "保存证件照", image: result)
+                ToolSaveButton(title: L("保存证件照"), image: result)
             }
             .padding(.horizontal, toolHorizontalPadding)
             .padding(.vertical, 16)
@@ -216,13 +216,13 @@ struct IDPhotoBGTool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                PickImageButton(image: $image, title: "选择需要换底的照片")
+                PickImageButton(image: $image, title: L("选择需要换底的照片"))
 
                 ToolChipPicker(options: [
-                    ToolChip(id: 0, title: "白底", color: Color.primary.opacity(0.55), swatch: .white),
-                    ToolChip(id: 1, title: "蓝底", color: Color(red: 0.10, green: 0.47, blue: 0.95),
+                    ToolChip(id: 0, title: L("白底"), color: Color.primary.opacity(0.55), swatch: .white),
+                    ToolChip(id: 1, title: L("蓝底"), color: Color(red: 0.10, green: 0.47, blue: 0.95),
                              swatch: Color(red: 0.10, green: 0.47, blue: 0.95)),
-                    ToolChip(id: 2, title: "红底", color: Color(red: 0.85, green: 0.15, blue: 0.18),
+                    ToolChip(id: 2, title: L("红底"), color: Color(red: 0.85, green: 0.15, blue: 0.18),
                              swatch: Color(red: 0.85, green: 0.15, blue: 0.18))
                 ], selection: $bgIndex)
 
@@ -240,11 +240,11 @@ struct IDPhotoBGTool: View {
                 }
 
                 if result != nil {
-                    ToolSaveButton(title: "保存换底照片", image: result)
+                    ToolSaveButton(title: L("保存换底照片"), image: result)
                 }
 
-                Label("使用本机人像分割换底，适合纯色背景的半身证件照", systemImage: "person.crop.rectangle")
-                    .font(.system(size: 11))
+                Label(L("使用本机人像分割换底，适合纯色背景的半身证件照"), systemImage: "person.crop.rectangle")
+                    .font(AppFont.s(size: 11))
                     .foregroundStyle(Color.primary.opacity(0.42))
             }
             .padding(.horizontal, toolHorizontalPadding)
@@ -264,7 +264,7 @@ struct IDPhotoBGTool: View {
                 working = false
                 result = output ?? image
                 if output == nil {
-                    toast.show("没识别到人像，换一张更清晰的照片试试")
+                    toast.show(L("没识别到人像，换一张更清晰的照片试试"))
                 }
             }
         }
@@ -299,16 +299,16 @@ struct CompressTool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                PickImageButton(image: $image, title: "选择要压缩的图片")
+                PickImageButton(image: $image, title: L("选择要压缩的图片"))
 
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Label("压缩质量", systemImage: "slider.horizontal.3")
-                            .font(.system(size: 13, weight: .medium))
+                        Label(L("压缩质量"), systemImage: "slider.horizontal.3")
+                            .font(AppFont.s(size: 13, weight: .medium))
                             .foregroundStyle(Color.primary.opacity(0.75))
                         Spacer()
                         Text("\(Int(quality * 100))%")
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .font(AppFont.s(size: 13, weight: .semibold, design: .rounded))
                             .foregroundStyle(DSTheme.systemBlue)
                     }
                     Slider(value: $quality, in: 0.05...1.0)
@@ -320,14 +320,14 @@ struct CompressTool: View {
                         Label("压缩后 \(compressedText)", systemImage: "arrow.down.right.and.arrow.up.left")
                             .foregroundStyle(DSTheme.systemBlue)
                     }
-                    .font(.system(size: 11))
+                    .font(AppFont.s(size: 11))
                 }
                 .padding(14)
                 .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
                 ToolPreviewBox(image: resultImage ?? image, placeholder: "选一张图，拖动质量滑块看体积变化")
 
-                ToolSaveButton(title: "保存压缩结果", image: resultImage)
+                ToolSaveButton(title: L("保存压缩结果"), image: resultImage)
             }
             .padding(.horizontal, toolHorizontalPadding)
             .padding(.vertical, 16)
@@ -354,22 +354,22 @@ struct ResizeTool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                PickImageButton(image: $image, title: "选择图片")
+                PickImageButton(image: $image, title: L("选择图片"))
 
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Label("缩放比例", systemImage: "aspectratio")
-                            .font(.system(size: 13, weight: .medium))
+                        Label(L("缩放比例"), systemImage: "aspectratio")
+                            .font(AppFont.s(size: 13, weight: .medium))
                             .foregroundStyle(Color.primary.opacity(0.75))
                         Spacer()
                         Text("\(Int(factor * 100))%")
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .font(AppFont.s(size: 13, weight: .semibold, design: .rounded))
                             .foregroundStyle(DSTheme.systemBlue)
                     }
                     Slider(value: $factor, in: 0.1...2.0, step: 0.05)
                         .tint(DSTheme.systemBlue)
                     Label("输出尺寸：\(sizeText)", systemImage: "ruler")
-                        .font(.system(size: 11))
+                        .font(AppFont.s(size: 11))
                         .foregroundStyle(Color.primary.opacity(0.45))
                 }
                 .padding(14)
@@ -377,7 +377,7 @@ struct ResizeTool: View {
 
                 ToolPreviewBox(image: result ?? image, placeholder: "选一张图，拖动比例缩放")
 
-                ToolSaveButton(title: "保存缩放结果", image: result)
+                ToolSaveButton(title: L("保存缩放结果"), image: result)
             }
             .padding(.horizontal, toolHorizontalPadding)
             .padding(.vertical, 16)
@@ -399,7 +399,7 @@ struct ConvertTool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                PickImageButton(image: $image, title: "选择图片")
+                PickImageButton(image: $image, title: L("选择图片"))
 
                 ToolChipPicker(options: [
                     ToolChip(id: 0, title: "PNG", icon: "photo", color: Color(red: 0.10, green: 0.47, blue: 0.95)),
@@ -409,24 +409,24 @@ struct ConvertTool: View {
                 ToolPreviewBox(image: image, placeholder: "选一张图，选择输出格式后保存")
 
                 HStack {
-                    Label("目标格式", systemImage: "doc")
+                    Label(L("目标格式"), systemImage: "doc")
                         .foregroundStyle(DSTheme.systemBlue)
                     Spacer()
                     Text(toPNG ? "PNG（无损，可透明）" : "JPEG（质量 92%，体积小）")
                         .foregroundStyle(DSTheme.systemBlue)
                 }
-                .font(.system(size: 12))
+                .font(AppFont.s(size: 12))
                 .foregroundStyle(Color.primary.opacity(0.5))
                 .padding(.horizontal, 4)
 
                 HStack {
-                    Label("转换后大小", systemImage: "internaldrive")
+                    Label(L("转换后大小"), systemImage: "internaldrive")
                         .foregroundStyle(DSTheme.systemBlue)
                     Spacer()
                     Text(ImageOps.fileSizeText(outputData))
                         .foregroundStyle(DSTheme.systemBlue)
                 }
-                .font(.system(size: 12))
+                .font(AppFont.s(size: 12))
                 .foregroundStyle(Color.primary.opacity(0.5))
                 .padding(.horizontal, 4)
 
@@ -459,7 +459,7 @@ struct CropTool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                PickImageButton(image: $image, title: "选择图片")
+                PickImageButton(image: $image, title: L("选择图片"))
 
                 ToolChipPicker(options: [
                     ToolChip(id: 0, title: "1:1", icon: "square", color: Color(red: 0.10, green: 0.47, blue: 0.95)),
@@ -472,11 +472,11 @@ struct CropTool: View {
 
                 if let result {
                     Label("裁切结果 \(Int(result.size.width)) × \(Int(result.size.height)) px", systemImage: "crop")
-                        .font(.system(size: 11))
+                        .font(AppFont.s(size: 11))
                         .foregroundStyle(Color.primary.opacity(0.45))
                 }
 
-                ToolSaveButton(title: "保存裁切结果", image: result)
+                ToolSaveButton(title: L("保存裁切结果"), image: result)
             }
             .padding(.horizontal, toolHorizontalPadding)
             .padding(.vertical, 16)
@@ -499,15 +499,15 @@ struct WatermarkTool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                PickImageButton(image: $image, title: "选择图片")
+                PickImageButton(image: $image, title: L("选择图片"))
 
-                Label("水印文字", systemImage: "textformat.alt")
-                    .font(.system(size: 12.5, weight: .semibold))
+                Label(L("水印文字"), systemImage: "textformat.alt")
+                    .font(AppFont.s(size: 12.5, weight: .semibold))
                     .foregroundStyle(DSTheme.systemBlue)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                TextField("水印文字", text: $text)
-                    .font(.system(size: 15))
+                TextField(L("水印文字"), text: $text)
+                    .font(AppFont.s(size: 15))
                     .foregroundStyle(Color.primary)
                     .padding(12)
                     .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -518,7 +518,7 @@ struct WatermarkTool: View {
 
                 ToolPreviewBox(image: result ?? image, placeholder: "选图后输入水印文字，预览在右下角")
 
-                ToolSaveButton(title: "保存带水印图片", image: result)
+                ToolSaveButton(title: L("保存带水印图片"), image: result)
             }
             .padding(.horizontal, toolHorizontalPadding)
             .padding(.vertical, 16)
@@ -544,17 +544,17 @@ struct ScanTool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                PickImageButton(image: $image, title: "选择文档 / 纸张照片")
+                PickImageButton(image: $image, title: L("选择文档 / 纸张照片"))
 
                 ToolChipPicker(options: [
-                    ToolChip(id: 0, title: "原图", icon: "photo", color: Color(red: 0.10, green: 0.47, blue: 0.95)),
-                    ToolChip(id: 1, title: "黑白", icon: "circle.lefthalf.filled", color: Color.primary.opacity(0.65)),
-                    ToolChip(id: 2, title: "增强", icon: "wand.and.stars", color: Color(red: 0.95, green: 0.55, blue: 0.15))
+                    ToolChip(id: 0, title: L("原图"), icon: "photo", color: Color(red: 0.10, green: 0.47, blue: 0.95)),
+                    ToolChip(id: 1, title: L("黑白"), icon: "circle.lefthalf.filled", color: Color.primary.opacity(0.65)),
+                    ToolChip(id: 2, title: L("增强"), icon: "wand.and.stars", color: Color(red: 0.95, green: 0.55, blue: 0.15))
                 ], selection: $style)
 
                 ToolPreviewBox(image: result, placeholder: "选一张纸质文件照片，试试扫描滤镜")
 
-                ToolSaveButton(title: "保存扫描件", image: result)
+                ToolSaveButton(title: L("保存扫描件"), image: result)
             }
             .padding(.horizontal, toolHorizontalPadding)
             .padding(.vertical, 16)
@@ -571,13 +571,13 @@ struct QRGenTool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                Label("内容", systemImage: "text.alignleft")
-                    .font(.system(size: 12.5, weight: .semibold))
+                Label(L("内容"), systemImage: "text.alignleft")
+                    .font(AppFont.s(size: 12.5, weight: .semibold))
                     .foregroundStyle(DSTheme.systemBlue)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                TextField("输入文字或链接", text: $text)
-                    .font(.system(size: 15))
+                TextField(L("输入文字或链接"), text: $text)
+                    .font(AppFont.s(size: 15))
                     .foregroundStyle(Color.primary)
                     .padding(12)
                     .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -588,7 +588,7 @@ struct QRGenTool: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
 
-                GradientButton(title: "生成二维码",
+                GradientButton(title: L("生成二维码"),
                                systemImage: "qrcode",
                                enabled: !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) {
                     result = ImageOps.qrCode(from: text)
@@ -597,7 +597,7 @@ struct QRGenTool: View {
                 ToolPreviewBox(image: result, placeholder: "输入内容后点「生成二维码」")
 
                 if result != nil {
-                    ToolSaveButton(title: "保存二维码到相册", image: result)
+                    ToolSaveButton(title: L("保存二维码到相册"), image: result)
                 }
             }
             .padding(.horizontal, toolHorizontalPadding)
@@ -616,7 +616,7 @@ struct QRScanTool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                PickImageButton(image: $image, title: "选择含二维码的图片") { picked in
+                PickImageButton(image: $image, title: L("选择含二维码的图片")) { picked in
                     results = ImageOps.detectQR(picked)
                     scanned = true
                 }
@@ -624,29 +624,29 @@ struct QRScanTool: View {
                 ToolPreviewBox(image: image, placeholder: "选一张带二维码的图，自动识别")
 
                 if scanned {
-                    Label("识别结果", systemImage: results.isEmpty ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                        .font(.system(size: 12.5, weight: .semibold))
+                    Label(L("识别结果"), systemImage: results.isEmpty ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                        .font(AppFont.s(size: 12.5, weight: .semibold))
                         .foregroundStyle(results.isEmpty ? Color.red : DSTheme.systemBlue)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                     if results.isEmpty {
-                        Text("没有识别到二维码")
-                            .font(.system(size: 13))
+                        Text(L("没有识别到二维码"))
+                            .font(AppFont.s(size: 13))
                             .foregroundStyle(Color.primary.opacity(0.45))
                     } else {
                         VStack(alignment: .leading, spacing: 10) {
                             ForEach(results, id: \.self) { value in
                                 VStack(alignment: .leading, spacing: 6) {
                                     Text(value)
-                                        .font(.system(size: 12.5))
+                                        .font(AppFont.s(size: 12.5))
                                         .foregroundStyle(Color.primary.opacity(0.85))
                                         .textSelection(.enabled)
                                     HStack(spacing: 10) {
                                         Button {
                                             UIPasteboard.general.string = value
                                         } label: {
-                                            Label("复制内容", systemImage: "doc.on.doc")
-                                                .font(.system(size: 12, weight: .semibold))
+                                            Label(L("复制内容"), systemImage: "doc.on.doc")
+                                                .font(AppFont.s(size: 12, weight: .semibold))
                                                 .foregroundStyle(DSTheme.systemBlue)
                                         }
                                         .buttonStyle(.plain)
@@ -655,8 +655,8 @@ struct QRScanTool: View {
                                             Button {
                                                 UIApplication.shared.open(url)
                                             } label: {
-                                                Label("打开链接", systemImage: "safari")
-                                                    .font(.system(size: 12, weight: .semibold))
+                                                Label(L("打开链接"), systemImage: "safari")
+                                                    .font(AppFont.s(size: 12, weight: .semibold))
                                                     .foregroundStyle(DSTheme.systemBlue)
                                             }
                                             .buttonStyle(.plain)
@@ -697,7 +697,7 @@ struct ColorPickTool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                PickImageButton(image: $image, title: "选择图片") { _ in
+                PickImageButton(image: $image, title: L("选择图片")) { _ in
                     picked = nil
                     hex = ""
                     rgbText = ""
@@ -747,8 +747,8 @@ struct ColorPickTool: View {
                             .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
                     }
 
-                    Label("按住图片拖动，放大镜中心就是取色点", systemImage: "eyedropper")
-                        .font(.system(size: 11))
+                    Label(L("按住图片拖动，放大镜中心就是取色点"), systemImage: "eyedropper")
+                        .font(AppFont.s(size: 11))
                         .foregroundStyle(Color.primary.opacity(0.42))
 
                     if let picked {
@@ -817,19 +817,19 @@ struct ColorPickTool: View {
                 }
             VStack(alignment: .leading, spacing: 3) {
                 Text(hex)
-                    .font(.system(size: 17, weight: .bold, design: .monospaced))
+                    .font(AppFont.s(size: 17, weight: .bold, design: .monospaced))
                     .foregroundStyle(Color.primary)
                 Text("RGB \(rgbText)")
-                    .font(.system(size: 11, design: .monospaced))
+                    .font(AppFont.s(size: 11, design: .monospaced))
                     .foregroundStyle(Color.primary.opacity(0.45))
             }
             Spacer(minLength: 0)
             Button {
                 UIPasteboard.general.string = hex
-                toast.show("色值已复制")
+                toast.show(L("色值已复制"))
             } label: {
-                Text("复制")
-                    .font(.system(size: 12.5, weight: .semibold))
+                Text(L("复制"))
+                    .font(AppFont.s(size: 12.5, weight: .semibold))
                     .foregroundStyle(DSTheme.systemBlue)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
@@ -843,8 +843,8 @@ struct ColorPickTool: View {
 
     private var recentRow: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("最近取色", systemImage: "clock")
-                .font(.system(size: 11, weight: .semibold))
+            Label(L("最近取色"), systemImage: "clock")
+                .font(AppFont.s(size: 11, weight: .semibold))
                 .foregroundStyle(Color.primary.opacity(0.42))
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -952,9 +952,9 @@ struct VideoCompressTool: View {
                 PhotosPicker(selection: $item, matching: .videos, photoLibrary: .shared()) {
                     HStack(spacing: 6) {
                         Image(systemName: "video.on.rectangle")
-                        Text("选择视频")
+                        Text(L("选择视频"))
                     }
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(AppFont.s(size: 13, weight: .semibold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
@@ -963,18 +963,18 @@ struct VideoCompressTool: View {
                 .buttonStyle(.plain)
 
                 ToolChipPicker(options: [
-                    ToolChip(id: 0, title: "中等", icon: "film", color: Color(red: 0.58, green: 0.40, blue: 0.85)),
-                    ToolChip(id: 1, title: "低质量", icon: "arrow.down.right.and.arrow.up.left", color: Color(red: 0.13, green: 0.72, blue: 0.45)),
+                    ToolChip(id: 0, title: L("中等"), icon: "film", color: Color(red: 0.58, green: 0.40, blue: 0.85)),
+                    ToolChip(id: 1, title: L("低质量"), icon: "arrow.down.right.and.arrow.up.left", color: Color(red: 0.13, green: 0.72, blue: 0.45)),
                     ToolChip(id: 2, title: "640×480", icon: "aspectratio", color: Color(red: 0.10, green: 0.47, blue: 0.95))
                 ], selection: $presetIndex)
 
                 VStack(alignment: .leading, spacing: 8) {
                     Label(status, systemImage: working ? "hourglass" : "info.circle.fill")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(AppFont.s(size: 13, weight: .medium))
                         .foregroundStyle(Color.primary.opacity(0.75))
                     if inputSize > 0 {
                         Label("原视频 \(ByteCountFormatter.string(fromByteCount: inputSize, countStyle: .file))", systemImage: "film")
-                            .font(.system(size: 11))
+                            .font(AppFont.s(size: 11))
                             .foregroundStyle(Color.primary.opacity(0.45))
                     }
                 }
@@ -989,8 +989,8 @@ struct VideoCompressTool: View {
                     start()
                 }
 
-                Text("压缩后的视频会直接存入相册（替换前请自行备份原片）")
-                    .font(.system(size: 11))
+                Text(L("压缩后的视频会直接存入相册（替换前请自行备份原片）"))
+                    .font(AppFont.s(size: 11))
                     .foregroundStyle(Color.primary.opacity(0.38))
                     .multilineTextAlignment(.center)
             }
@@ -1034,7 +1034,7 @@ struct VideoCompressTool: View {
                 await MainActor.run {
                     working = false
                     status = "完成：\(ByteCountFormatter.string(fromByteCount: inputSize, countStyle: .file)) → \(ByteCountFormatter.string(fromByteCount: outSize, countStyle: .file))，已存入相册"
-                    toast.show("视频已压缩并保存到相册")
+                    toast.show(L("视频已压缩并保存到相册"))
                 }
             } catch {
                 await MainActor.run {
@@ -1056,7 +1056,7 @@ struct RotateTool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                PickImageButton(image: $image, title: "选择图片") { picked in
+                PickImageButton(image: $image, title: L("选择图片")) { picked in
                     result = picked
                 }
 
@@ -1064,16 +1064,16 @@ struct RotateTool: View {
 
                 if result != nil {
                     HStack(spacing: 10) {
-                        ActionChip(title: "左转 90°", systemImage: "rotate.left", tint: DSTheme.systemBlue) {
+                        ActionChip(title: L("左转 90°"), systemImage: "rotate.left", tint: DSTheme.systemBlue) {
                             if let current = result { result = ImageOps.rotated(current, clockwise: false) }
                         }
-                        ActionChip(title: "右转 90°", systemImage: "rotate.right", tint: DSTheme.systemBlue) {
+                        ActionChip(title: L("右转 90°"), systemImage: "rotate.right", tint: DSTheme.systemBlue) {
                             if let current = result { result = ImageOps.rotated(current, clockwise: true) }
                         }
-                        ActionChip(title: "水平翻转", systemImage: "arrow.left.and.right.righttriangle.left.righttriangle.right", tint: DSTheme.systemBlue) {
+                        ActionChip(title: L("水平翻转"), systemImage: "arrow.left.and.right.righttriangle.left.righttriangle.right", tint: DSTheme.systemBlue) {
                             if let current = result { result = ImageOps.flipped(current, horizontal: true) }
                         }
-                        ActionChip(title: "垂直翻转", systemImage: "arrow.up.and.down.righttriangle.up.righttriangle.down", tint: DSTheme.systemBlue) {
+                        ActionChip(title: L("垂直翻转"), systemImage: "arrow.up.and.down.righttriangle.up.righttriangle.down", tint: DSTheme.systemBlue) {
                             if let current = result { result = ImageOps.flipped(current, horizontal: false) }
                         }
                     }
@@ -1081,11 +1081,11 @@ struct RotateTool: View {
                     if let result {
                         Label("当前结果 \(Int(result.size.width)) × \(Int(result.size.height)) px",
                               systemImage: "ruler")
-                            .font(.system(size: 11))
+                            .font(AppFont.s(size: 11))
                             .foregroundStyle(Color.primary.opacity(0.45))
                     }
 
-                    ToolSaveButton(title: "保存旋转结果", image: result)
+                    ToolSaveButton(title: L("保存旋转结果"), image: result)
                 }
             }
             .padding(.horizontal, toolHorizontalPadding)
@@ -1108,21 +1108,21 @@ struct BlurTool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                PickImageButton(image: $image, title: "选择图片")
+                PickImageButton(image: $image, title: L("选择图片"))
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("模糊强度", systemImage: "camera.filters")
-                        .font(.system(size: 13, weight: .medium))
+                    Label(L("模糊强度"), systemImage: "camera.filters")
+                        .font(AppFont.s(size: 13, weight: .medium))
                         .foregroundStyle(Color.primary.opacity(0.75))
                     Slider(value: $radius, in: 0...60, step: 1)
                         .tint(DSTheme.systemBlue)
                     HStack {
-                        Label("半径", systemImage: "circle.dotted")
-                            .font(.system(size: 11))
+                        Label(L("半径"), systemImage: "circle.dotted")
+                            .font(AppFont.s(size: 11))
                             .foregroundStyle(Color.primary.opacity(0.45))
                         Spacer()
                         Text("\(Int(radius)) px")
-                            .font(.system(size: 12, weight: .semibold, design: .rounded))
+                            .font(AppFont.s(size: 12, weight: .semibold, design: .rounded))
                             .foregroundStyle(DSTheme.systemBlue)
                     }
                 }
@@ -1131,7 +1131,7 @@ struct BlurTool: View {
 
                 ToolPreviewBox(image: result ?? image, placeholder: "选一张图，拖动滑块调整模糊程度")
 
-                ToolSaveButton(title: "保存模糊结果", image: result)
+                ToolSaveButton(title: L("保存模糊结果"), image: result)
             }
             .padding(.horizontal, toolHorizontalPadding)
             .padding(.vertical, 16)
@@ -1151,13 +1151,13 @@ struct Base64Tool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                Label("输入内容", systemImage: "text.alignleft")
-                    .font(.system(size: 12.5, weight: .semibold))
+                Label(L("输入内容"), systemImage: "text.alignleft")
+                    .font(AppFont.s(size: 12.5, weight: .semibold))
                     .foregroundStyle(DSTheme.systemBlue)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 TextEditor(text: $input)
-                    .font(.system(size: 14, design: .monospaced))
+                    .font(AppFont.s(size: 14, design: .monospaced))
                     .foregroundStyle(Color.primary)
                     .scrollContentBackground(.hidden)
                     .frame(height: 120)
@@ -1171,24 +1171,24 @@ struct Base64Tool: View {
                     .autocorrectionDisabled()
 
                 HStack(spacing: 10) {
-                    GradientButton(title: "编码", systemImage: "lock.fill",
+                    GradientButton(title: L("编码"), systemImage: "lock.fill",
                                    enabled: !input.isEmpty) {
                         encode()
                     }
-                    GradientButton(title: "解码", systemImage: "lock.open.fill",
+                    GradientButton(title: L("解码"), systemImage: "lock.open.fill",
                                    enabled: !input.isEmpty) {
                         decode()
                     }
                 }
 
-                Label("结果", systemImage: isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                    .font(.system(size: 12.5, weight: .semibold))
+                Label(L("结果"), systemImage: isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                    .font(AppFont.s(size: 12.5, weight: .semibold))
                     .foregroundStyle(isError ? Color.red : DSTheme.systemBlue)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 ScrollView {
                     Text(output.isEmpty ? "结果会显示在这里" : output)
-                        .font(.system(size: 13, design: .monospaced))
+                        .font(AppFont.s(size: 13, design: .monospaced))
                         .foregroundStyle(output.isEmpty ? Color.primary.opacity(0.35) : Color.primary.opacity(0.85))
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1199,11 +1199,11 @@ struct Base64Tool: View {
 
                 if !output.isEmpty {
                     HStack(spacing: 10) {
-                        ActionChip(title: "复制结果", systemImage: "doc.on.doc.fill", tint: DSTheme.systemBlue) {
+                        ActionChip(title: L("复制结果"), systemImage: "doc.on.doc.fill", tint: DSTheme.systemBlue) {
                             UIPasteboard.general.string = output
-                            toast.show("结果已复制")
+                            toast.show(L("结果已复制"))
                         }
-                        ActionChip(title: "清空", systemImage: "trash") {
+                        ActionChip(title: L("清空"), systemImage: "trash") {
                             input = ""
                             output = ""
                             isError = false
@@ -1252,21 +1252,21 @@ struct TimestampTool: View {
             VStack(spacing: 14) {
                 GlassCard(padding: 14, corner: 18, style: .solid, shadow: false) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Label("当前时间", systemImage: "clock.fill")
-                            .font(.system(size: 12.5, weight: .semibold))
+                        Label(L("当前时间"), systemImage: "clock.fill")
+                            .font(AppFont.s(size: 12.5, weight: .semibold))
                             .foregroundStyle(DSTheme.systemBlue)
                         Text("\(Int(now.timeIntervalSince1970))")
-                            .font(.system(size: 22, weight: .bold, design: .monospaced))
+                            .font(AppFont.s(size: 22, weight: .bold, design: .monospaced))
                             .foregroundStyle(Color.primary)
                         Text(now.formatted(date: .numeric, time: .standard))
-                            .font(.system(size: 11))
+                            .font(AppFont.s(size: 11))
                             .foregroundStyle(Color.primary.opacity(0.45))
                         Button {
                             UIPasteboard.general.string = "\(Int(now.timeIntervalSince1970))"
-                            toast.show("时间戳已复制")
+                            toast.show(L("时间戳已复制"))
                         } label: {
-                            Label("复制时间戳", systemImage: "doc.on.doc")
-                                .font(.system(size: 12, weight: .semibold))
+                            Label(L("复制时间戳"), systemImage: "doc.on.doc")
+                                .font(AppFont.s(size: 12, weight: .semibold))
                                 .foregroundStyle(DSTheme.systemBlue)
                         }
                         .buttonStyle(.plain)
@@ -1275,25 +1275,25 @@ struct TimestampTool: View {
                 }
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Label("时间戳 → 时间", systemImage: "arrow.right.circle")
-                        .font(.system(size: 12.5, weight: .semibold))
+                    Label(L("时间戳 → 时间"), systemImage: "arrow.right.circle")
+                        .font(AppFont.s(size: 12.5, weight: .semibold))
                         .foregroundStyle(DSTheme.systemBlue)
 
-                    TextField("输入秒或毫秒时间戳，如 1797220360", text: $tsInput)
-                        .font(.system(size: 14, design: .monospaced))
+                    TextField(L("输入秒或毫秒时间戳，如 1797220360"), text: $tsInput)
+                        .font(AppFont.s(size: 14, design: .monospaced))
                         .foregroundStyle(Color.primary)
                         .keyboardType(.numberPad)
                         .padding(12)
                         .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
 
-                    GradientButton(title: "转换", systemImage: "arrow.triangle.2.circlepath",
+                    GradientButton(title: L("转换"), systemImage: "arrow.triangle.2.circlepath",
                                    enabled: !tsInput.isEmpty) {
                         convert()
                     }
 
                     if !dateResult.isEmpty {
                         Label(dateResult, systemImage: "calendar")
-                            .font(.system(size: 13, weight: .medium))
+                            .font(AppFont.s(size: 13, weight: .medium))
                             .foregroundStyle(Color.primary.opacity(0.85))
                             .textSelection(.enabled)
                     }
@@ -1303,26 +1303,26 @@ struct TimestampTool: View {
                             in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Label("时间 → 时间戳", systemImage: "calendar.badge.clock")
-                        .font(.system(size: 12.5, weight: .semibold))
+                    Label(L("时间 → 时间戳"), systemImage: "calendar.badge.clock")
+                        .font(AppFont.s(size: 12.5, weight: .semibold))
                         .foregroundStyle(DSTheme.systemBlue)
 
                     DatePicker("选择时间", selection: $pickDate)
                         .datePickerStyle(.compact)
-                        .font(.system(size: 13))
+                        .font(AppFont.s(size: 13))
 
                     HStack {
                         Text("\(Int(pickDate.timeIntervalSince1970))")
-                            .font(.system(size: 15, weight: .semibold, design: .monospaced))
+                            .font(AppFont.s(size: 15, weight: .semibold, design: .monospaced))
                             .foregroundStyle(Color.primary)
                             .textSelection(.enabled)
                         Spacer()
                         Button {
                             UIPasteboard.general.string = "\(Int(pickDate.timeIntervalSince1970))"
-                            toast.show("时间戳已复制")
+                            toast.show(L("时间戳已复制"))
                         } label: {
-                            Label("复制", systemImage: "doc.on.doc")
-                                .font(.system(size: 12, weight: .semibold))
+                            Label(L("复制"), systemImage: "doc.on.doc")
+                                .font(AppFont.s(size: 12, weight: .semibold))
                                 .foregroundStyle(DSTheme.systemBlue)
                         }
                         .buttonStyle(.plain)
@@ -1379,12 +1379,12 @@ struct ColorConvertTool: View {
                     }
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("输入颜色（HEX 或 RGB）", systemImage: "eyedropper.halffull")
-                        .font(.system(size: 12.5, weight: .semibold))
+                    Label(L("输入颜色（HEX 或 RGB）"), systemImage: "eyedropper.halffull")
+                        .font(AppFont.s(size: 12.5, weight: .semibold))
                         .foregroundStyle(DSTheme.systemBlue)
 
-                    TextField("如 #007AFF 或 0,122,255", text: $hexInput)
-                        .font(.system(size: 14, design: .monospaced))
+                    TextField(L("如 #007AFF 或 0,122,255"), text: $hexInput)
+                        .font(AppFont.s(size: 14, design: .monospaced))
                         .foregroundStyle(Color.primary)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
@@ -1394,14 +1394,14 @@ struct ColorConvertTool: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                GradientButton(title: "转换", systemImage: "paintpalette.fill",
+                GradientButton(title: L("转换"), systemImage: "paintpalette.fill",
                                enabled: !hexInput.isEmpty) {
                     parse()
                 }
 
                 if !valid {
-                    Label("格式无法识别，试试 #RRGGBB 或 r,g,b", systemImage: "exclamationmark.triangle.fill")
-                        .font(.system(size: 12))
+                    Label(L("格式无法识别，试试 #RRGGBB 或 r,g,b"), systemImage: "exclamationmark.triangle.fill")
+                        .font(AppFont.s(size: 12))
                         .foregroundStyle(Color.red)
                 }
 
@@ -1431,11 +1431,11 @@ struct ColorConvertTool: View {
     private func resultRow(title: String, value: String, icon: String) -> some View {
         HStack(spacing: 10) {
             Label(title, systemImage: icon)
-                .font(.system(size: 11.5, weight: .semibold))
+                .font(AppFont.s(size: 11.5, weight: .semibold))
                 .foregroundStyle(Color.primary.opacity(0.45))
                 .frame(width: 86, alignment: .leading)
             Text(value)
-                .font(.system(size: 12, design: .monospaced))
+                .font(AppFont.s(size: 12, design: .monospaced))
                 .foregroundStyle(Color.primary.opacity(0.88))
                 .textSelection(.enabled)
                 .lineLimit(2)
@@ -1446,7 +1446,7 @@ struct ColorConvertTool: View {
                 toast.show("\(title) 已复制")
             } label: {
                 Image(systemName: "doc.on.doc")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(AppFont.s(size: 13, weight: .semibold))
                     .foregroundStyle(DSTheme.systemBlue)
                     .frame(width: 30, height: 30)
                     .background(DSTheme.systemBlue.opacity(0.12), in: Circle())
@@ -1503,13 +1503,13 @@ struct PasswordTool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                Label("生成结果", systemImage: "key.fill")
-                    .font(.system(size: 12.5, weight: .semibold))
+                Label(L("生成结果"), systemImage: "key.fill")
+                    .font(AppFont.s(size: 12.5, weight: .semibold))
                     .foregroundStyle(DSTheme.systemBlue)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 Text(result.isEmpty ? "点下面「生成密码」" : result)
-                    .font(.system(size: 17, weight: .semibold, design: .monospaced))
+                    .font(AppFont.s(size: 17, weight: .semibold, design: .monospaced))
                     .foregroundStyle(result.isEmpty ? Color.primary.opacity(0.35) : Color.primary)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity)
@@ -1521,13 +1521,13 @@ struct PasswordTool: View {
                     }
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("长度", systemImage: "ruler")
-                        .font(.system(size: 13, weight: .medium))
+                    Label(L("长度"), systemImage: "ruler")
+                        .font(AppFont.s(size: 13, weight: .medium))
                         .foregroundStyle(Color.primary.opacity(0.75))
                     Slider(value: $length, in: 6...32, step: 1)
                         .tint(DSTheme.systemBlue)
                     Text("\(Int(length)) 位")
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(AppFont.s(size: 12, weight: .semibold, design: .rounded))
                         .foregroundStyle(DSTheme.systemBlue)
                 }
                 .padding(14)
@@ -1535,32 +1535,32 @@ struct PasswordTool: View {
 
                 VStack(spacing: 4) {
                     Toggle(isOn: $useUpper) {
-                        Label("包含大写字母 A-Z", systemImage: "textformat.abc")
-                            .font(.system(size: 13))
+                        Label(L("包含大写字母 A-Z"), systemImage: "textformat.abc")
+                            .font(AppFont.s(size: 13))
                     }
                     .tint(DSTheme.systemBlue)
                     Toggle(isOn: $useDigits) {
-                        Label("包含数字 0-9", systemImage: "number")
-                            .font(.system(size: 13))
+                        Label(L("包含数字 0-9"), systemImage: "number")
+                            .font(AppFont.s(size: 13))
                     }
                     .tint(DSTheme.systemBlue)
                     Toggle(isOn: $useSymbols) {
-                        Label("包含符号 !@#$", systemImage: "asterisk")
-                            .font(.system(size: 13))
+                        Label(L("包含符号 !@#$"), systemImage: "asterisk")
+                            .font(AppFont.s(size: 13))
                     }
                     .tint(DSTheme.systemBlue)
                 }
                 .padding(14)
                 .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
-                GradientButton(title: "生成密码", systemImage: "arrow.clockwise") {
+                GradientButton(title: L("生成密码"), systemImage: "arrow.clockwise") {
                     result = makePassword()
                 }
 
                 if !result.isEmpty {
-                    ActionChip(title: "复制密码", systemImage: "doc.on.doc.fill", tint: DSTheme.systemBlue) {
+                    ActionChip(title: L("复制密码"), systemImage: "doc.on.doc.fill", tint: DSTheme.systemBlue) {
                         UIPasteboard.general.string = result
-                        toast.show("密码已复制")
+                        toast.show(L("密码已复制"))
                     }
                 }
             }
@@ -1583,7 +1583,7 @@ struct PasswordTool: View {
             let index = Int.random(in: 0..<chars.count)
             output.append(chars[index])
         }
-        guard !output.isEmpty else { return "请至少勾选一项字符类型" }
+        guard !output.isEmpty else { return L("请至少勾选一项字符类型") }
         return output
     }
 }
@@ -1600,13 +1600,13 @@ struct RmbUpperTool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                Label("输入金额", systemImage: "yensign.circle")
-                    .font(.system(size: 12.5, weight: .semibold))
+                Label(L("输入金额"), systemImage: "yensign.circle")
+                    .font(AppFont.s(size: 12.5, weight: .semibold))
                     .foregroundStyle(DSTheme.systemBlue)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                TextField("如 1234.56", text: $input)
-                    .font(.system(size: 18, weight: .semibold, design: .monospaced))
+                TextField(L("如 1234.56"), text: $input)
+                    .font(AppFont.s(size: 18, weight: .semibold, design: .monospaced))
                     .foregroundStyle(Color.primary)
                     .keyboardType(.decimalPad)
                     .padding(14)
@@ -1616,33 +1616,33 @@ struct RmbUpperTool: View {
                             .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
                     }
 
-                GradientButton(title: "转换大写", systemImage: "textformat.123",
+                GradientButton(title: L("转换大写"), systemImage: "textformat.123",
                                enabled: !input.trimmingCharacters(in: .whitespaces).isEmpty) {
                     convert()
                 }
 
                 if !errorText.isEmpty {
                     Label(errorText, systemImage: "exclamationmark.triangle.fill")
-                        .font(.system(size: 12))
+                        .font(AppFont.s(size: 12))
                         .foregroundStyle(Color.red)
                 }
 
                 if !output.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
-                        Label("大写金额", systemImage: "doc.text.fill")
-                            .font(.system(size: 12, weight: .semibold))
+                        Label(L("大写金额"), systemImage: "doc.text.fill")
+                            .font(AppFont.s(size: 12, weight: .semibold))
                             .foregroundStyle(DSTheme.systemBlue)
                         Text(output)
-                            .font(.system(size: 18, weight: .bold))
+                            .font(AppFont.s(size: 18, weight: .bold))
                             .foregroundStyle(Color.primary)
                             .textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
                         Button {
                             UIPasteboard.general.string = output
-                            toast.show("已复制大写金额")
+                            toast.show(L("已复制大写金额"))
                         } label: {
-                            Label("复制结果", systemImage: "doc.on.doc")
-                                .font(.system(size: 12, weight: .semibold))
+                            Label(L("复制结果"), systemImage: "doc.on.doc")
+                                .font(AppFont.s(size: 12, weight: .semibold))
                                 .foregroundStyle(DSTheme.systemBlue)
                         }
                         .buttonStyle(.plain)
@@ -1652,8 +1652,8 @@ struct RmbUpperTool: View {
                     .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
 
-                Label("支持到亿级，自动四舍五入到分", systemImage: "info.circle")
-                    .font(.system(size: 11))
+                Label(L("支持到亿级，自动四舍五入到分"), systemImage: "info.circle")
+                    .font(AppFont.s(size: 11))
                     .foregroundStyle(Color.primary.opacity(0.4))
             }
             .padding(.horizontal, toolHorizontalPadding)
@@ -1680,7 +1680,7 @@ enum RmbConverter {
         let bigUnits = ["", "万", "亿", "万亿"]
 
         var cents = Int((amount * 100).rounded())
-        if cents <= 0 { return "零元整" }
+        if cents <= 0 { return L("零元整") }
         let yuan = cents / 100
         let jiao = (cents / 10) % 10
         let fen = cents % 10
@@ -1774,13 +1774,13 @@ struct WordCountTool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                Label("输入文本", systemImage: "text.alignleft")
-                    .font(.system(size: 12.5, weight: .semibold))
+                Label(L("输入文本"), systemImage: "text.alignleft")
+                    .font(AppFont.s(size: 12.5, weight: .semibold))
                     .foregroundStyle(DSTheme.systemBlue)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 TextEditor(text: $input)
-                    .font(.system(size: 14))
+                    .font(AppFont.s(size: 14))
                     .foregroundStyle(Color.primary)
                     .scrollContentBackground(.hidden)
                     .frame(height: 180)
@@ -1795,11 +1795,11 @@ struct WordCountTool: View {
                     ForEach(stats, id: \.0) { item in
                         HStack(spacing: 10) {
                             Label(item.0, systemImage: item.2)
-                                .font(.system(size: 12, weight: .medium))
+                                .font(AppFont.s(size: 12, weight: .medium))
                                 .foregroundStyle(Color.primary.opacity(0.55))
                             Spacer()
                             Text(item.1)
-                                .font(.system(size: 15, weight: .bold, design: .rounded))
+                                .font(AppFont.s(size: 15, weight: .bold, design: .rounded))
                                 .foregroundStyle(DSTheme.systemBlue)
                         }
                         .padding(10)
@@ -1808,7 +1808,7 @@ struct WordCountTool: View {
                 }
 
                 if !input.isEmpty {
-                    ActionChip(title: "清空文本", systemImage: "trash", tint: Color.red) {
+                    ActionChip(title: L("清空文本"), systemImage: "trash", tint: Color.red) {
                         input = ""
                     }
                 }
@@ -1831,13 +1831,13 @@ struct JsonTool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                Label("输入 JSON", systemImage: "curlybraces")
-                    .font(.system(size: 12.5, weight: .semibold))
+                Label(L("输入 JSON"), systemImage: "curlybraces")
+                    .font(AppFont.s(size: 12.5, weight: .semibold))
                     .foregroundStyle(DSTheme.systemBlue)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 TextEditor(text: $input)
-                    .font(.system(size: 13, design: .monospaced))
+                    .font(AppFont.s(size: 13, design: .monospaced))
                     .foregroundStyle(Color.primary)
                     .scrollContentBackground(.hidden)
                     .frame(height: 160)
@@ -1851,10 +1851,10 @@ struct JsonTool: View {
                     .autocorrectionDisabled()
 
                 HStack(spacing: 10) {
-                    GradientButton(title: "格式化", systemImage: "text.line.spacing") {
+                    GradientButton(title: L("格式化"), systemImage: "text.line.spacing") {
                         process(pretty: true)
                     }
-                    GradientButton(title: "压缩", systemImage: "arrow.down.right.and.arrow.up.left") {
+                    GradientButton(title: L("压缩"), systemImage: "arrow.down.right.and.arrow.up.left") {
                         process(pretty: false)
                     }
                 }
@@ -1863,7 +1863,7 @@ struct JsonTool: View {
 
                 if !errorText.isEmpty {
                     Label(errorText, systemImage: "exclamationmark.triangle.fill")
-                        .font(.system(size: 12))
+                        .font(AppFont.s(size: 12))
                         .foregroundStyle(Color.red)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -1871,22 +1871,22 @@ struct JsonTool: View {
                 if !output.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Label("结果", systemImage: "checkmark.circle.fill")
-                                .font(.system(size: 12.5, weight: .semibold))
+                            Label(L("结果"), systemImage: "checkmark.circle.fill")
+                                .font(AppFont.s(size: 12.5, weight: .semibold))
                                 .foregroundStyle(DSTheme.systemBlue)
                             Spacer()
                             Button {
                                 UIPasteboard.general.string = output
-                                toast.show("结果已复制")
+                                toast.show(L("结果已复制"))
                             } label: {
-                                Label("复制", systemImage: "doc.on.doc")
-                                    .font(.system(size: 12, weight: .semibold))
+                                Label(L("复制"), systemImage: "doc.on.doc")
+                                    .font(AppFont.s(size: 12, weight: .semibold))
                                     .foregroundStyle(DSTheme.systemBlue)
                             }
                             .buttonStyle(.plain)
                         }
                         Text(output)
-                            .font(.system(size: 12, design: .monospaced))
+                            .font(AppFont.s(size: 12, design: .monospaced))
                             .foregroundStyle(Color.primary.opacity(0.85))
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1942,13 +1942,13 @@ struct MorseTool: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
-                Label("输入英文或数字", systemImage: "waveform")
-                    .font(.system(size: 12.5, weight: .semibold))
+                Label(L("输入英文或数字"), systemImage: "waveform")
+                    .font(AppFont.s(size: 12.5, weight: .semibold))
                     .foregroundStyle(DSTheme.systemBlue)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 TextField("SOS 123", text: $input)
-                    .font(.system(size: 16, design: .monospaced))
+                    .font(AppFont.s(size: 16, design: .monospaced))
                     .foregroundStyle(Color.primary)
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
@@ -1959,27 +1959,27 @@ struct MorseTool: View {
                             .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
                     }
 
-                GradientButton(title: "转换电码", systemImage: "arrow.right.arrow.left",
+                GradientButton(title: L("转换电码"), systemImage: "arrow.right.arrow.left",
                                enabled: !input.trimmingCharacters(in: .whitespaces).isEmpty) {
                     output = encode(input)
                 }
 
                 if !output.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
-                        Label("摩斯电码", systemImage: "waveform.path.ecg")
-                            .font(.system(size: 12, weight: .semibold))
+                        Label(L("摩斯电码"), systemImage: "waveform.path.ecg")
+                            .font(AppFont.s(size: 12, weight: .semibold))
                             .foregroundStyle(DSTheme.systemBlue)
                         Text(output)
-                            .font(.system(size: 15, weight: .semibold, design: .monospaced))
+                            .font(AppFont.s(size: 15, weight: .semibold, design: .monospaced))
                             .foregroundStyle(Color.primary)
                             .textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
                         Button {
                             UIPasteboard.general.string = output
-                            toast.show("摩斯电码已复制")
+                            toast.show(L("摩斯电码已复制"))
                         } label: {
-                            Label("复制结果", systemImage: "doc.on.doc")
-                                .font(.system(size: 12, weight: .semibold))
+                            Label(L("复制结果"), systemImage: "doc.on.doc")
+                                .font(AppFont.s(size: 12, weight: .semibold))
                                 .foregroundStyle(DSTheme.systemBlue)
                         }
                         .buttonStyle(.plain)
@@ -1989,8 +1989,8 @@ struct MorseTool: View {
                     .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
 
-                Label("字母之间用空格分隔，单词之间用 / 分隔；中文会跳过", systemImage: "info.circle")
-                    .font(.system(size: 11))
+                Label(L("字母之间用空格分隔，单词之间用 / 分隔；中文会跳过"), systemImage: "info.circle")
+                    .font(AppFont.s(size: 11))
                     .foregroundStyle(Color.primary.opacity(0.4))
             }
             .padding(.horizontal, toolHorizontalPadding)

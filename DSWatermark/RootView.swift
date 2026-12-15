@@ -11,10 +11,10 @@ enum AppTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .home: return "主页"
-        case .tools: return "工具"
-        case .history: return "记录"
-        case .settings: return "设置"
+        case .home: return L("主页")
+        case .tools: return L("工具")
+        case .history: return L("记录")
+        case .settings: return L("设置")
         }
     }
 
@@ -120,10 +120,10 @@ struct TabBar: View {
         } label: {
             VStack(spacing: 3) {
                 Image(systemName: isSelected ? item.icon : item.icon.replacingOccurrences(of: ".fill", with: ""))
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(AppFont.s(size: 17, weight: .semibold))
                     .frame(height: 20)
                 Text(item.title)
-                    .font(.system(size: 10.5, weight: isSelected ? .semibold : .medium))
+                    .font(AppFont.s(size: 10.5, weight: isSelected ? .semibold : .medium))
             }
             .foregroundStyle(isSelected ? DSTheme.systemBlue : Color.primary.opacity(0.45))
             .frame(maxWidth: .infinity)
@@ -153,24 +153,24 @@ struct DynamicIslandHUD: View {
                     .rotationEffect(.degrees(-90))
                     .animation(.linear(duration: 0.25), value: progress)
                 Image(systemName: progress >= 1 ? "checkmark" : "arrow.down")
-                    .font(.system(size: 9, weight: .heavy))
+                    .font(AppFont.s(size: 9, weight: .heavy))
                     .foregroundStyle(.white)
             }
             .frame(width: 28, height: 28)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(AppFont.s(size: 12, weight: .semibold))
                     .foregroundStyle(.white)
                 Text(detail)
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                    .font(AppFont.s(size: 10, weight: .medium, design: .rounded))
                     .foregroundStyle(.white.opacity(0.65))
             }
 
             Spacer(minLength: 0)
 
             Text("\(Int(progress * 100))%")
-                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .font(AppFont.s(size: 11, weight: .bold, design: .rounded))
                 .foregroundStyle(.white.opacity(0.85))
         }
         .padding(.horizontal, 12)
