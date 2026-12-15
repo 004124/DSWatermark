@@ -83,7 +83,7 @@ struct SettingsView: View {
                         ToolChip(id: 2, title: "ئۇيغۇرچە", icon: "globe", color: Color(red: 0.55, green: 0.36, blue: 0.96))
                     ], selection: Binding(
                         get: { AppLanguage.allCases.firstIndex(of: AppLanguage(rawValue: appLang) ?? .zh) ?? 0 },
-                        set: { AppLanguage.set(AppLanguage.allCases[$0]) }
+                        set: { LanguageStore.set(AppLanguage.allCases[$0]) }
                     ))
                 }
 

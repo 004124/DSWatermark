@@ -54,7 +54,7 @@ func L(_ zh: String) -> String {
     }
 }
 
-private let enTable: [String: String] = {
+private let enTable: [String: String] = [
   "主页": "Home",
   "工具": "Tools",
   "记录": "History",
@@ -261,9 +261,9 @@ private let enTable: [String: String] = {
   "确定": "OK",
   "成功": "Success",
   "提示": "Notice"
-}
+]
 
-private let ugTable: [String: String] = {
+private let ugTable: [String: String] = [
   "主页": "باش بەت",
   "工具": "قوراللار",
   "记录": "خاتىرە",
@@ -466,7 +466,7 @@ private let ugTable: [String: String] = {
   "确定": "بولىدۇ",
   "成功": "مۇۋەپپەقىيەتلىك",
   "提示": "ئەسكەرتىش"
-}
+]
 
 /// 全局字体：维吾尔语使用内置 Uyfonts11.ttf，其余使用系统字体
 enum AppFont {
