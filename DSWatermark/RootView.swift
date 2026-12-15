@@ -184,3 +184,52 @@ struct TabBar: View {
         .animation(.easeOut(duration: 0.2), value: isSelected)
     }
 }
+struct DynamicIslandHUD: View {
+    let progress: Double
+    let title: String
+    let detail: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            ZStack {
+                Circle()
+                    .stroke(Color.white.opacity(0.16), lineWidth: 3)
+                Circle()
+                    .trim(from: 0, to: max(0.02, progress))
+                    .stroke(DSTheme.systemBlue,
+                            style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(.linear(duration: 0.25), value: progress)
+                Image(systemName: progress >= 1 ? "checkmark" : "arrow.down")
+                    .font(AppFont.s(size: 9, weight: .heavy))
+                    .foregroundStyle(.white)
+            }
+            .frame(width: 28, height: 28)
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(AppFont.s(size: 12, weight: .semibold))
+                    .foregroundStyle(.white)
+                Text(detail)
+                    .font(AppFont.s(size: 10, weight: .medium, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.65))
+            }
+
+            Spacer(minLength: 0)
+
+            Text("\(Int(progress * 100))%")
+                .font(AppFont.s(size: 11, weight: .bold, design: .rounded))
+                .foregroundStyle(.white.opacity(0.85))
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .frame(width: 232)
+        .background {
+            Capsule().fill(Color.black.opacity(0.88))
+        }
+        .overlay {
+            Capsule().strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
+        }
+        .shadow(color: Color.black.opacity(0.35), radius: 18, x: 0, y: 8)
+    }
+}
