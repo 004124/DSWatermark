@@ -1,15 +1,32 @@
 #!/usr/bin/env bash
 # 一键构建未签名 IPA（macOS + Xcode 15/16，无需开发者账号）
+#   ./build.sh          → 完整功能版 DSWatermark-unsigned.ipa
+#   ./build.sh store    → App Store 审核版 GreasyTool-AppStore-unsigned.ipa
+#                          （编译宏 APPSTORE：隐藏解析/下载/赞赏/外链，仅 iPhone）
 set -euo pipefail
 cd "$(dirname "$0")"
 
 APP="DSWatermark"
-OUT="$APP-unsigned.ipa"
+MODE="${1:-dev}"
 BUILD="build"
+
+if [ "$MODE" = "store" ]; then
+  OUT="GreasyTool-AppStore-unsigned.ipa"
+  EXTRA_SETTINGS=(
+    "SWIFT_ACTIVE_COMPILATION_CONDITIONS=APPSTORE"
+    "TARGETED_DEVICE_FAMILY=1"
+    "PRODUCT_BUNDLE_IDENTIFIER=com.greasy.tool"
+    "MARKETING_VERSION=2.0.0"
+    "CURRENT_PROJECT_VERSION=40"
+  )
+else
+  OUT="DSWatermark-unsigned.ipa"
+  EXTRA_SETTINGS=()
+fi
 
 rm -rf "$BUILD" "$OUT"
 
-echo "==> 编译 (Release, arm64, 不签名)"
+echo "==> 编译 ($MODE, Release, arm64, 不签名)"
 xcodebuild \
   -project "$APP.xcodeproj" \
   -target "$APP" \
@@ -20,6 +37,7 @@ xcodebuild \
   CODE_SIGNING_ALLOWED=NO \
   CODE_SIGNING_REQUIRED=NO \
   CODE_SIGN_IDENTITY="" \
+  "${EXTRA_SETTINGS[@]}" \
   build
 
 APP_PATH="$BUILD/Release-iphoneos/$APP.app"
@@ -37,4 +55,3 @@ echo "==> 打包"
 
 SIZE=$(du -h "$OUT" | cut -f1)
 echo "==> 完成：$(pwd)/$OUT ($SIZE)"
-echo "    下一步：用 Sideloadly / AltStore / TrollStore 签名安装"

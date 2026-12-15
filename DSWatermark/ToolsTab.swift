@@ -119,6 +119,14 @@ enum ToolKind: String, CaseIterable, Identifiable {
         }
     }
 
+    /// 上架审核版隐藏依赖第三方平台解析的工具
+    static var availableCases: [ToolKind] {
+        if isAppStoreBuild {
+            return allCases.filter { $0 != .channels && $0 != .qishui && $0 != .netease }
+        }
+        return allCases
+    }
+
     var color: Color {
         switch self {
         case .idPhoto: return Color(red: 0.10, green: 0.47, blue: 0.95)
@@ -168,7 +176,7 @@ struct ToolsTabView: View {
 
     private var results: [ToolKind] {
         let q = trimmedQuery.lowercased()
-        return ToolKind.allCases.filter {
+        return ToolKind.availableCases.filter {
             $0.title.lowercased().contains(q) || $0.desc.lowercased().contains(q)
         }
     }
@@ -217,7 +225,7 @@ struct ToolsTabView: View {
                     }
 
                     LazyVGrid(columns: columns, spacing: 12) {
-                        ForEach(ToolKind.allCases) { tool in
+                        ForEach(ToolKind.availableCases) { tool in
                             toolButton(tool, badge: false)
                         }
                     }
@@ -246,7 +254,7 @@ struct ToolsTabView: View {
             Text(L("工具箱"))
                 .font(AppFont.s(size: 26, weight: .heavy))
                 .foregroundStyle(Color.primary)
-            Text("\(ToolKind.allCases.count) 个本地实用工具 · 点开即用")
+            Text("\(ToolKind.availableCases.count) 个本地实用工具 · 点开即用")
                 .font(AppFont.s(size: 12))
                 .foregroundStyle(Color.primary.opacity(0.45))
         }

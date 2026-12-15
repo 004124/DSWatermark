@@ -183,13 +183,13 @@ enum ToolUsageStore {
     }
 
     static func recent() -> [ToolKind] {
-        recentRaw().compactMap { ToolKind(rawValue: $0) }
+        recentRaw().compactMap { ToolKind(rawValue: $0) }.filter { ToolKind.availableCases.contains($0) }
     }
 
     /// 常用：使用次数前 3（至少用过 1 次）
     static func favorites() -> [ToolKind] {
         let c = counts()
-        let sorted = ToolKind.allCases
+        let sorted = ToolKind.availableCases
             .filter { (c[$0.rawValue] ?? 0) > 0 }
             .sorted { (c[$0.rawValue] ?? 0) > (c[$1.rawValue] ?? 0) }
         return Array(sorted.prefix(3))

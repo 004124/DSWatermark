@@ -32,6 +32,7 @@ struct SettingsView: View {
             LazyVStack(spacing: 14) {
                 profileHeader
 
+                if !isAppStoreBuild {
                 section(title: L("解析设置")) {
                     toggleRow(icon: "doc.on.clipboard.fill", tint: DSTheme.systemBlue,
                               title: L("自动读取剪贴板"), subtitle: L("进主页自动填入抖音链接"),
@@ -78,6 +79,8 @@ struct SettingsView: View {
                         UIPasteboard.general.string = liveBase
                         toast.show(L("直播接口地址已复制"))
                     }
+                }
+
                 }
 
                 section(title: L("语言")) {
@@ -134,15 +137,17 @@ struct SettingsView: View {
                         detail: version) {
                         showAbout = true
                     }
-                    divider
-                    row(icon: "person.2.fill", tint: DSTheme.systemBlue, title: L("开发者"),
-                        detail: "Greasy") {
-                        openDeveloper()
-                    }
-                    divider
-                    row(icon: "heart.fill", tint: Color(red: 0.95, green: 0.30, blue: 0.42),
-                        title: L("赞赏作者"), detail: L("为爱发电")) {
-                        showTip = true
+                    if !isAppStoreBuild {
+                        divider
+                        row(icon: "person.2.fill", tint: DSTheme.systemBlue, title: L("开发者"),
+                            detail: "Greasy") {
+                            openDeveloper()
+                        }
+                        divider
+                        row(icon: "heart.fill", tint: Color(red: 0.95, green: 0.30, blue: 0.42),
+                            title: L("赞赏作者"), detail: L("为爱发电")) {
+                            showTip = true
+                        }
                     }
                     divider
                     row(icon: "doc.text.fill", tint: DSTheme.systemBlue,
@@ -341,12 +346,16 @@ struct AboutSheet: View {
                             Text(L("软件说明"))
                                 .font(AppFont.s(size: 13, weight: .semibold))
                                 .foregroundStyle(DSTheme.systemBlue)
-                            Text(L("粘贴抖音分享文案会自动识别链接，解析无水印视频与封面，支持保存相册、复制直链、系统分享；另支持直播间拉流地址提取（HLS / FLV / RTMP）。"))
+                            Text(isAppStoreBuild
+                                 ? "Greasy Tool 是一款本地工具箱：证件照制作与换底色、图片压缩 / 改尺寸 / 格式转换 / 裁剪 / 加水印 / 模糊 / 旋转翻转 / 扫描件滤镜 / 取色，二维码生成与识别，视频压缩，以及 Base64、时间戳、颜色、随机密码、人民币大写、字数统计、JSON 格式化、摩斯电码等文本工具。所有处理都在本机离线完成，不上传任何图片或视频。"
+                                 : L("粘贴抖音分享文案会自动识别链接，解析无水印视频与封面，支持保存相册、复制直链、系统分享；另支持直播间拉流地址提取（HLS / FLV / RTMP）。"))
                                 .font(AppFont.s(size: 13))
                                 .foregroundStyle(Color.primary.opacity(0.75))
                                 .fixedSize(horizontal: false, vertical: true)
                             Divider().overlay(Color.primary.opacity(0.08))
-                            Text(L("视频解析走主接口 + 备用接口双线路，解析服务由第三方提供。"))
+                            Text(isAppStoreBuild
+                                 ? "本机不收集、不上传任何个人信息。"
+                                 : L("视频解析走主接口 + 备用接口双线路，解析服务由第三方提供。"))
                                 .font(AppFont.s(size: 12))
                                 .foregroundStyle(Color.primary.opacity(0.55))
                                 .fixedSize(horizontal: false, vertical: true)

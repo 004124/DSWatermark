@@ -5,6 +5,9 @@ const path = require('path');
 const zp = require(path.resolve(__dirname, '../../../zip.js'));
 const TOKEN = process.env.GITHUB_TOKEN || '';
 const REPO = process.env.REPO || 'DSWatermark';
+const WORKFLOW = process.env.WORKFLOW || 'build-ipa';
+const ARTIFACT_KEY = process.env.ARTIFACT_KEY || 'ipa';
+const OUT_NAME = process.env.OUT_NAME || 'DSWatermark-unsigned.ipa';
 const API = 'https://api.github.com';
 
 (async () => {
@@ -13,14 +16,14 @@ const API = 'https://api.github.com';
   const runs = await (await fetch(API + base + '/actions/runs?per_page=10', {
     headers: { Authorization: 'Bearer ' + TOKEN, 'User-Agent': 'dsh' },
   })).json();
-  const run = (runs.workflow_runs || []).find(r => r.conclusion === 'success');
+  const run = (runs.workflow_runs || []).find(r => r.conclusion === 'success' && (r.name === WORKFLOW || r.path.includes(WORKFLOW)));
   if (!run) throw new Error('没有成功的 run');
   console.log('==> run', run.id, run.head_sha.slice(0, 8), run.created_at);
 
   const arts = await (await fetch(API + base + '/actions/runs/' + run.id + '/artifacts', {
     headers: { Authorization: 'Bearer ' + TOKEN, 'User-Agent': 'dsh' },
   })).json();
-  const art = (arts.artifacts || []).find(a => a.name.includes('ipa'));
+  const art = (arts.artifacts || []).find(a => a.name.includes(ARTIFACT_KEY));
   if (!art) throw new Error('没有产物');
   console.log('==> artifact', art.name, (art.size_in_bytes / 1024).toFixed(0) + ' KB');
 
@@ -36,7 +39,7 @@ const API = 'https://api.github.com';
   const es = zp.readZip(buf);
   const ipaEntry = es.find(e => e.name.endsWith('.ipa'));
   if (!ipaEntry) throw new Error('压缩包里没有 .ipa');
-  const out = path.resolve(__dirname, '..', '..', 'DSWatermark-unsigned.ipa');
+  const out = path.resolve(__dirname, '..', '..', OUT_NAME);
   fs.writeFileSync(out, zp.entryData(buf, ipaEntry));
   console.log('==> 写入', out, (fs.statSync(out).size / 1024).toFixed(0) + ' KB');
 

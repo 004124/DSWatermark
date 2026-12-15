@@ -1,0 +1,24 @@
+name: build-appstore
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 构建 App Store 审核版（未签名）
+        run: |
+          chmod +x build.sh
+          ./build.sh store
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: GreasyTool-AppStore-unsigned-ipa
+          path: GreasyTool-AppStore-unsigned.ipa
+          if-no-files-found: error

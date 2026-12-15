@@ -7,7 +7,7 @@ struct HistoryTabView: View {
     @EnvironmentObject private var toast: ToastCenter
 
     @State private var items: [HistoryItem] = HistoryStore.load()
-    @State private var filter = 0
+    @State private var filter = isAppStoreBuild ? 3 : 0
     @State private var editing = false
     @State private var selected: Set<UUID> = []
     @State private var detail: HistoryItem?
@@ -16,9 +16,23 @@ struct HistoryTabView: View {
     @State private var recentTools: [ToolKind] = ToolUsageStore.recent()
     @State private var openedTool: ToolKind?
 
-    private var videoCount: Int { items.filter { $0.kind == .video }.count }
-    private var liveCount: Int { items.filter { $0.isLive }.count }
-    private var musicCount: Int { items.filter { $0.isMusic }.count }
+    private var videoCount: Int { isAppStoreBuild ? 0 : items.filter { $0.kind == .video }.count }
+    private var liveCount: Int { isAppStoreBuild ? 0 : items.filter { $0.isLive }.count }
+    private var musicCount: Int { isAppStoreBuild ? 0 : items.filter { $0.isMusic }.count }
+
+    private var chipOptions: [ToolChip] {
+        if isAppStoreBuild {
+            return [ToolChip(id: 3, title: "工具 \(recentTools.count)",
+                             icon: "wrench.and.screwdriver.fill",
+                             color: Color(red: 0.95, green: 0.55, blue: 0.15))]
+        }
+        return [
+            ToolChip(id: 0, title: "视频 \(videoCount)", icon: "play.rectangle.fill", color: DSTheme.systemBlue),
+            ToolChip(id: 1, title: "直播 \(liveCount)", icon: "dot.radiowaves.left.and.right", color: Color(red: 0.90, green: 0.30, blue: 0.42)),
+            ToolChip(id: 2, title: "音乐 \(musicCount)", icon: "music.note", color: Color(red: 0.55, green: 0.36, blue: 0.96)),
+            ToolChip(id: 3, title: "工具 \(recentTools.count)", icon: "wrench.and.screwdriver.fill", color: Color(red: 0.95, green: 0.55, blue: 0.15))
+        ]
+    }
 
     private var filtered: [HistoryItem] {
         switch filter {
@@ -38,20 +52,7 @@ struct HistoryTabView: View {
                 header
 
                 if !items.isEmpty || !recentTools.isEmpty {
-                    ToolChipPicker(options: [
-                        ToolChip(id: 0, title: "视频 \(videoCount)",
-                                 icon: "play.rectangle.fill",
-                                 color: DSTheme.systemBlue),
-                        ToolChip(id: 1, title: "直播 \(liveCount)",
-                                 icon: "dot.radiowaves.left.and.right",
-                                 color: Color(red: 0.90, green: 0.30, blue: 0.42)),
-                        ToolChip(id: 2, title: "音乐 \(musicCount)",
-                                 icon: "music.note",
-                                 color: Color(red: 0.55, green: 0.36, blue: 0.96)),
-                        ToolChip(id: 3, title: "工具 \(recentTools.count)",
-                                 icon: "wrench.and.screwdriver.fill",
-                                 color: Color(red: 0.95, green: 0.55, blue: 0.15))
-                    ], selection: $filter)
+                    ToolChipPicker(options: chipOptions, selection: $filter)
                     .onChange(of: filter) { _ in selected.removeAll(); editing = false }
                 }
 
@@ -119,9 +120,11 @@ struct HistoryTabView: View {
                 Text(L("历史记录"))
                     .font(AppFont.s(size: 26, weight: .heavy))
                     .foregroundStyle(Color.primary)
-                Text(items.isEmpty
-                     ? "解析过的视频、直播和音乐会出现在这里"
-                     : "视频 \(videoCount) · 直播 \(liveCount) · 音乐 \(musicCount) · 点一下看详情")
+                Text(isAppStoreBuild
+                     ? (recentTools.isEmpty ? L("还没有任何记录") : "\(recentTools.count) 条工具使用记录")
+                     : (items.isEmpty
+                        ? "解析过的视频、直播和音乐会出现在这里"
+                        : "视频 \(videoCount) · 直播 \(liveCount) · 音乐 \(musicCount) · 点一下看详情"))
                     .font(AppFont.s(size: 12))
                     .foregroundStyle(Color.primary.opacity(0.45))
             }

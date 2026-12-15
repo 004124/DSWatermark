@@ -26,10 +26,15 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .settings: return "gearshape.fill"
         }
     }
+
+    static var visibleTabs: [AppTab] {
+        if isAppStoreBuild { return [.tools, .history, .settings] }
+        return [.home, .tools, .history, .settings]
+    }
 }
 
 struct RootView: View {
-    @State private var tab: AppTab = .home
+    @State private var tab: AppTab = isAppStoreBuild ? .tools : .home
     @State private var homeMode: HomeMode = .video
     @State private var keyboardShown = false
 
@@ -42,9 +47,11 @@ struct RootView: View {
 
             // 两个页面常驻：切 tab 只切显示，解析结果/输入内容/滚动位置都保留
             ZStack {
-                HomeView(mode: $homeMode)
-                    .opacity(tab == .home ? 1 : 0)
-                    .allowsHitTesting(tab == .home)
+                if !isAppStoreBuild {
+                    HomeView(mode: $homeMode)
+                        .opacity(tab == .home ? 1 : 0)
+                        .allowsHitTesting(tab == .home)
+                }
 
                 ToolsTabView()
                     .opacity(tab == .tools ? 1 : 0)
@@ -93,7 +100,7 @@ struct TabBar: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(AppTab.allCases) { item in
+            ForEach(AppTab.visibleTabs) { item in
                 tabButton(item)
             }
         }
